@@ -3515,3 +3515,22 @@ html.am-open,body.am-open{overflow:hidden}
 .adh .ad-dlbar{height:6px;border-radius:99px;background:#EFE6CE;overflow:hidden;margin-top:8px}
 .adh .ad-dlbar i{display:block;height:100%;width:0;background:#0F5B41;transition:width .25s}
 .adh .ad-dlnote{margin:6px 0 0;font-size:11px;color:#6E7C70}
+
+/* ---------- features card: live text instead of raster (crisp at any DPR) ---------- */
+.three .feat{aspect-ratio:584/288;line-height:1.3;
+  background:radial-gradient(115% 95% at 0% 100%,rgba(11,74,52,.10),rgba(11,74,52,0) 58%),
+             linear-gradient(180deg,#FDFBF5 0%,#F8F3E8 100%)}
+.three .feat .featcard{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:3.4cqw 5cqw}
+.three .feat h3{margin:0 0 3.4cqw;font-size:7.3cqw;line-height:1.1;font-weight:800;color:#0B4A34;text-align:right;letter-spacing:0}
+.three .feat ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2.3cqw}
+.three .feat li{display:flex;align-items:center;gap:2.4cqw;font-size:3.6cqw;font-weight:600;color:#1B3A2D;text-align:right}
+.three .feat .ck{flex:0 0 auto;width:4.8cqw;height:4.8cqw;border-radius:50%;background:#12805C;color:#fff;
+  display:grid;place-items:center;font-size:2.9cqw;font-style:normal;font-weight:700;line-height:1}
+@media (max-width:1000px){
+  .three .feat{aspect-ratio:auto}
+  .three .feat .featcard{position:static;padding:20px 18px}
+  .three .feat h3{font-size:21px;margin:0 0 14px}
+  .three .feat ul{gap:11px}
+  .three .feat li{font-size:15.5px}
+  .three .feat .ck{width:22px;height:22px;font-size:14px}
+}
