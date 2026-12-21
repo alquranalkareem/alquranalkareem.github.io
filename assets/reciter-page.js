@@ -557,23 +557,6 @@
       cv.width=Math.round(r.width*DPR); cv.height=Math.round(r.height*DPR);
       cv.style.display='block'; cv.style.position='absolute'; cv.style.left='0'; cv.style.top='0';
       cv.style.width=r.width+'px'; cv.style.height=r.height+'px'; cv.style.zIndex='1';
-      if(rp){
-        var p=rp.getBoundingClientRect(), med=document.getElementById('rMed');
-        if(med&&p.width){
-          var mw=p.width*1.41;
-          med.style.width=mw.toFixed(1)+'px'; med.style.height=mw.toFixed(1)+'px';
-          med.style.left=((p.left-r.left)+p.width/2-mw/2).toFixed(1)+'px';
-          med.style.top=((p.top-r.top)+p.height/2-mw/2).toFixed(1)+'px';
-        }
-        var gd=document.getElementById('rGold');
-        if(gd&&p.width){
-          var gw=p.width+6;
-          gd.style.width=gw+'px'; gd.style.height=gw+'px';
-          gd.style.left=((p.left-r.left)+p.width/2-gw/2).toFixed(1)+'px';
-          gd.style.top=((p.top-r.top)+p.height/2-gw/2).toFixed(1)+'px';
-          gd.style.display='block';
-        }
-      }
     }
     function bandPath(cx,cy,R,base,amp,rip){
       var pts=[], i, a, r;
@@ -701,6 +684,37 @@
     }
     au.addEventListener('play',start); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
     window.__wring={real:function(){return real}, playing:function(){return !au.paused}, levels:function(){return vals.slice(0)}, peak:function(){return Math.round(lvl*1000)/1000}, level:function(){return Math.round(lvl*1000)/1000}, cost:function(){return cn?Math.round(ct/cn*100)/100:0}};
+  })();
+  /* ---------- مكان وحجم السبلتين والحلقة الذهبية: دايماً، بغض النظر عن reduce أو عرض الشاشة ---------- */
+  (function placeMarks(){
+    function place(){
+      var cov=document.querySelector('.rcov'), rp=document.querySelector('.rphoto');
+      if(!cov||!rp) return;
+      var r=cov.getBoundingClientRect(), p=rp.getBoundingClientRect();
+      if(!r.width||!p.width) return;
+      var med=document.getElementById('rMed');
+      if(med){
+        var mw=p.width*1.41;
+        med.style.width=mw.toFixed(1)+'px'; med.style.height=mw.toFixed(1)+'px';
+        med.style.left=((p.left-r.left)+p.width/2-mw/2).toFixed(1)+'px';
+        med.style.top=((p.top-r.top)+p.height/2-mw/2).toFixed(1)+'px';
+        med.style.display='block';
+      }
+      var gd=document.getElementById('rGold');
+      if(gd){
+        var gw=p.width+6;
+        gd.style.width=gw+'px'; gd.style.height=gw+'px';
+        gd.style.left=((p.left-r.left)+p.width/2-gw/2).toFixed(1)+'px';
+        gd.style.top=((p.top-r.top)+p.height/2-gw/2).toFixed(1)+'px';
+        gd.style.display='block';
+      }
+    }
+    window.addEventListener('load',place);
+    window.addEventListener('resize',function(){ place(); });
+    document.addEventListener('DOMContentLoaded',place);
+    var im=document.querySelector('.rphoto img');
+    if(im){ im.addEventListener('load',place); }
+    place(); setTimeout(place,200); setTimeout(place,900);
   })();
   au.addEventListener('ended',function(){
     var i=list.indexOf(cur);
