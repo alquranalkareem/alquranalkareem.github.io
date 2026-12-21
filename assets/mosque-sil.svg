@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 270" preserveAspectRatio="xMaxYMax meet">
+  <g fill="#032A22">
+    <!-- minaret left -->
+    <rect x="104" y="86" width="26" height="184"/>
+    <path d="M104 86h26l-13-26z"/>
+    <rect x="98" y="128" width="38" height="8"/>
+    <rect x="100" y="170" width="34" height="7"/>
+    <!-- minaret right -->
+    <rect x="772" y="70" width="28" height="200"/>
+    <path d="M772 70h28l-14-28z"/>
+    <rect x="766" y="116" width="40" height="8"/>
+    <rect x="768" y="164" width="36" height="7"/>
+    <!-- small domes -->
+    <path d="M188 196a34 34 0 0 1 68 0z"/>
+    <path d="M646 196a34 34 0 0 1 68 0z"/>
+    <!-- mid domes -->
+    <path d="M252 196a56 56 0 0 1 112 0z"/>
+    <path d="M538 196a56 56 0 0 1 112 0z"/>
+    <!-- main dome -->
+    <path d="M368 196a84 84 0 0 1 168 0z"/>
+    <path d="M446 104h12v14h-12z"/>
+    <path d="M452 78c10 8 10 20 0 26-10-6-10-18 0-26z"/>
+    <!-- wall -->
+    <rect x="52" y="192" width="800" height="78"/>
+    <!-- wall arches (cut-outs) -->
+  </g>
+  <g fill="#032A22">
+    <path d="M120 270v-46a20 20 0 0 1 40 0v46z" opacity="0"/>
+  </g>
+</svg>

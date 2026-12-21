@@ -1,0 +1,460 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحميل المصحف PDF كامل | مصحف المدينة المنورة بجودات مختلفة</title><link rel="stylesheet" href="assets/style.css"><style>
+.adh{background:#F7F5EF}
+.adh .adstrip{background:#FAF7EE;border-bottom:1px solid #EDE4D0}
+.adh .adstrip .wrap{display:flex;align-items:center;gap:22px;padding:13px 0}
+.adh .adstrip .adchips{margin-inline-start:auto}
+.adh .adhero{position:relative;height:250px;background:url(photos/adhkar-hero.jpg) center 30%/cover no-repeat;overflow:hidden}
+.adh .adhero:after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,#FAF7EE 0%,#FAF7EE 34%,rgba(250,247,238,.94) 44%,rgba(250,247,238,.45) 56%,rgba(250,247,238,0) 70%)}
+.adh .adhero .wrap{position:relative;z-index:2;height:100%;display:flex;align-items:flex-end;justify-content:flex-start;padding-bottom:34px}
+.adh .adhtext{width:660px;margin-inline-start:auto;padding-inline-end:10px}
+.adh .adbadge{display:inline-flex;align-items:center;gap:8px;background:#FBF3DF;border:1px solid #E3CE9B;color:#8A6B24;border-radius:999px;padding:7px 16px;font-size:12.5px;font-weight:700}
+.adh .adhtext h1{font-family:AmiriB,Amiri,serif;font-size:74px;line-height:1.25;margin:10px 0 4px;
+  background:linear-gradient(180deg,#DCB863 10%,#B98C34 70%,#A0742A 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.adh .adhtext p{font-size:14.5px;line-height:1.95;color:#4A5B4F;max-width:520px;margin:6px 0 18px}
+.adh .adchips{display:flex;align-items:center;gap:16px;flex-wrap:nowrap}
+.adh .adchips span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#3D5548;font-weight:600;white-space:nowrap}
+.adh .adchips span svg{color:#1F7A55}
+.adh .adchips i{width:1px;height:16px;background:#DCD3BE;display:block}
+.adh .adquote{position:absolute;z-index:3;top:24px;inset-inline-start:44px;width:250px;background:rgba(255,253,246,.93);
+  border:1px solid #E7D9B4;border-radius:18px;padding:15px 17px;box-shadow:0 16px 34px rgba(120,95,40,.14);backdrop-filter:blur(2px)}
+.adh .adquote .qh{display:flex;align-items:center;gap:7px;color:#B98C34;font-size:11.5px;font-weight:800;margin-bottom:6px}
+.adh .adquote .qt{font-family:Quran;font-size:19px;line-height:1.85;color:#2E4A3C}
+.adh .adquote .qs{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#8A7C5C}
+.adh .adtabs{background:#F7F5EF;padding:20px 0 4px}
+.adh .adtabs .wrap{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.adh .adtab{display:inline-flex;align-items:center;gap:9px;background:#FCFAF3;border:1px solid #E7E2D3;border-radius:12px;
+  padding:11px 16px;font-size:13.5px;font-weight:700;color:#2E4A3C;cursor:pointer;font-family:inherit;white-space:nowrap}
+.adh .adtab svg{color:#B98C34}
+.adh .adtab b{font-size:11px;font-weight:700;color:#8A7C5C;background:#F1EBD9;border-radius:999px;padding:2px 7px}
+.adh .adtab.on{background:#0F5B41;border-color:#0F5B41;color:#fff;box-shadow:0 8px 18px rgba(15,91,65,.22)}
+.adh .adtab.on svg{color:#E6CD92}
+.adh .adtab.on b{background:rgba(255,255,255,.16);color:#EAF3EE}
+.adh .adtotal{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#6E7C70;background:#FCFAF3;border:1px solid #E7E2D3;border-radius:999px;padding:8px 14px}
+.adh .adtotal b{color:#0F5B41;font-size:13px}
+.adh .admain{padding:18px 0 10px}
+.adh .admain .wrap{display:grid;grid-template-columns:1fr 322px;gap:22px;align-items:start}
+.adh .adcards{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.adh .adsec{display:none}
+.adh .adsec.on{display:block}
+.adh .adsh{font-family:AmiriB,Amiri,serif;font-size:22px;color:#14563D;margin:6px 2px 12px;display:flex;align-items:center;gap:9px}
+.adh .adsh:before{content:"";width:4px;height:20px;border-radius:3px;background:#C9A24C;display:block}
+.adh .adc{position:relative;background:#FCFBF7;border:1px solid #E9E3D2;border-radius:16px;padding:20px 20px 14px;
+  box-shadow:0 1px 0 #fff inset,0 6px 16px rgba(20,60,45,.04)}
+.adh .adnum{position:absolute;top:16px;inset-inline-end:16px;width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(180deg,#D9B45E,#BE9538);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+.adh .adtag{font-size:11px;font-weight:700;color:#A08447;letter-spacing:.2px;margin-bottom:8px;padding-inline-end:40px}
+.adh .adtxt{font-family:Quran;font-size:21px;line-height:2.05;color:#26402F;margin:0 0 14px;text-align:right}
+.adh .adft{display:flex;align-items:center;gap:10px;border-top:1px solid #F0EAD9;padding-top:11px}
+.adh .adring{width:40px;height:40px;border-radius:50%;border:1.5px solid #D9C48E;background:#fff;color:#8A6B24;
+  font-family:inherit;font-size:11.5px;font-weight:800;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.adh .adring.done{background:#0F5B41;border-color:#0F5B41;color:#fff}
+.adh .adbar{flex:1 1 auto;height:5px;border-radius:4px;background:#EFE8D6;overflow:hidden}
+.adh .adbar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#D9B45E,#0F5B41)}
+.adh .adpct{font-size:11px;color:#8A7C5C;min-width:30px;text-align:center}
+.adh .adclr{display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:#8A7C5C;font-size:11.5px;
+  font-family:inherit;cursor:pointer;padding:6px 4px}
+.adh .adplay{display:inline-flex;align-items:center;gap:6px;background:#0F5B41;color:#fff;border:0;border-radius:10px;
+  padding:9px 15px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;flex:0 0 auto}
+.adh .adplay.on{background:#B98C34}
+.adh .adside{display:flex;flex-direction:column;gap:14px;position:sticky;top:14px}
+.adh .adsbox{background:#FCFBF7;border:1px solid #E9E3D2;border-radius:16px;padding:16px 16px 14px}
+.adh .adsbox h4{font-size:13.5px;color:#14563D;margin:0 0 12px;display:flex;align-items:center;gap:7px;font-weight:800}
+.adh .adsbox h4 svg{color:#B98C34}
+.adh .adprog{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.adh .adring2{position:relative;width:78px;height:78px;flex:0 0 auto}
+.adh .adring2 svg{transform:rotate(-90deg)}
+.adh .adring2 b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:#0F5B41;font-weight:800}
+.adh .adprogtx b{display:block;font-size:14px;color:#14563D;margin-bottom:2px}
+.adh .adprogtx span{font-size:11.5px;color:#7C8878;line-height:1.7;display:block}
+.adh .adrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #F1EBDC;font-size:12px;color:#3D5548;cursor:pointer;text-decoration:none}
+.adh .adrow .adrc{color:#B98C34;display:flex}
+.adh .adrow b{font-weight:700}
+.adh .adrow i{margin-inline-start:auto;font-style:normal;font-size:11px;color:#8A7C5C}
+.adh .adrow:hover b{color:#0F5B41}
+.adh .addays{display:flex;justify-content:space-between;gap:6px;margin:4px 0 10px}
+.adh .addays span{width:30px;height:30px;border-radius:50%;border:1px dashed #DCCFAE;display:grid;place-items:center;
+  font-size:11px;color:#A7976F;background:#FBF8EF}
+.adh .adnote{font-size:11.5px;color:#7C8878;line-height:1.8;margin:0}
+.adh .adlisten{background:linear-gradient(180deg,#0F5B41,#0A4632);border:0;color:#EAF3EE}
+.adh .adlisten h4{color:#fff}.adh .adlisten h4 svg{color:#E6CD92}
+.adh .adlisten p{font-size:11.5px;color:#BFD6C7;line-height:1.8;margin:0 0 11px}
+.adh .adlisten a{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(180deg,#D9B45E,#BE9538);color:#2E2408;
+  font-size:12.5px;font-weight:800;border-radius:10px;padding:9px 15px;text-decoration:none}
+.adh .adshare{display:flex;gap:8px;margin-bottom:10px}
+.adh .adshare a,.adh .adcopy{width:34px;height:34px;border-radius:50%;background:#F1EBD9;border:1px solid #E3D8BC;
+  display:grid;place-items:center;color:#0F5B41;cursor:pointer}
+.adh .adcopy{width:auto;border-radius:999px;padding:0 13px;gap:6px;display:inline-flex;align-items:center;font-size:11.5px;font-family:inherit}
+.adh .adband{background:linear-gradient(90deg,#0A4632,#0F5B41);margin-top:26px}
+.adh .adband .wrap{display:flex;align-items:center;gap:18px;padding:22px 26px}
+.adh .adband .bic{width:44px;height:44px;border-radius:50%;background:rgba(230,205,146,.14);border:1px solid rgba(230,205,146,.35);
+  display:grid;place-items:center;color:#E6CD92;flex:0 0 auto}
+.adh .adband p{margin:0;color:#E4F0E8;font-size:14.5px;line-height:1.9;flex:1 1 auto}
+.adh .adband a{background:#E6CD92;color:#2E2408;border-radius:11px;padding:11px 20px;font-size:13px;font-weight:800;text-decoration:none;flex:0 0 auto}
+.adh .adfade{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:24px;background:#0F5B41;color:#fff;
+  padding:10px 20px;border-radius:999px;font-size:12.5px;z-index:99;opacity:0;pointer-events:none;transition:.25s}
+.adh .adfade.on{opacity:1}
+
+@media(max-width:640px){
+ .adcards{grid-template-columns:1fr !important}
+ .adchips{flex-wrap:wrap !important;gap:8px !important}
+ .adside{position:static !important;width:auto !important;max-width:100% !important}
+ .adtabs{padding:14px 0 4px !important}
+ .adtabs .wrap{flex-wrap:wrap !important}
+ .adc{padding:14px !important}
+ .wrap{width:auto !important;max-width:100% !important;padding-left:12px !important;padding-right:12px !important}
+}
+</style><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>.mscover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;border-radius:2px 5px 5px 2px}</style>
+<meta name="description" content="حمّل المصحف كاملًا في ملف واحد — نسخ PDF من مصحف المدينة المنورة بجودات مختلفة.">
+<meta name="keywords" content="مكتبة المصاحف، تحميل المصحف pdf، مصحف المدينة، مصحف كامل، القرآن الكريم، المصحف الشريف، تحميل المصحف كامل، مصحف pdf مجانا، نسخ المصحف">
+<style>.seoh1{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}</style>
+<link rel="canonical" href="https://alqurankareem.github.io/mushaf.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="تحميل المصحف PDF كامل | مصحف المدينة المنورة بجودات مختلفة">
+<meta property="og:description" content="حمّل المصحف كاملًا في ملف واحد — نسخ PDF من مصحف المدينة المنورة بجودات مختلفة.">
+<meta property="og:image" content="https://alqurankareem.github.io/assets/hero-ref2.webp">
+<meta property="og:url" content="https://alqurankareem.github.io/mushaf.html">
+<meta property="og:site_name" content="القرآن الكريم — استماع وتحميل">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="تحميل المصحف PDF كامل | مصحف المدينة المنورة بجودات مختلفة">
+<meta name="twitter:description" content="حمّل المصحف كاملًا في ملف واحد — نسخ PDF من مصحف المدينة المنورة بجودات مختلفة.">
+<meta name="twitter:image" content="https://alqurankareem.github.io/assets/hero-ref2.webp">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://alqurankareem.github.io/"}, {"@type": "ListItem", "position": 2, "name": "تحميل المصحف PDF كامل", "item": "https://alqurankareem.github.io/mushaf.html"}]}]}</script>
+</head><style>
+.msx{background:#F7F5EF}
+.msx .mshero{background:linear-gradient(180deg,#FAF7EE,#F3EBD7);border-bottom:1px solid #EDE4D0;padding:30px 0 34px;text-align:center}
+.msx .msbadge{display:inline-flex;align-items:center;gap:8px;background:#FBF3DF;border:1px solid #E3CE9B;color:#8A6B24;border-radius:999px;padding:7px 16px;font-size:12.5px;font-weight:700}
+.msx .mshero h1{font-family:AmiriB,Amiri,serif;font-size:56px;color:#14563D;margin:14px 0 10px;line-height:1.25}
+.msx .mshero h1 b{color:#B8892F}
+.msx .mshero p{font-size:15px;line-height:1.95;color:#4A5B4F;max-width:640px;margin:0 auto 18px}
+.msx .mschips0{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+.msx .mschips0 span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#3D5548;font-weight:600}
+.msx .msbar{background:#fff;border-bottom:1px solid #EDE4D0}
+.msx .msbar .in{display:flex;align-items:center;gap:12px;padding:14px 0}
+.msx .msq{flex:1 1 auto;display:flex;align-items:center;gap:9px;background:#F7F5EF;border:1px solid #E4DCC8;border-radius:12px;padding:10px 14px;color:#8A9A8E}
+.msx .msq input{border:0;outline:0;font-family:inherit;font-size:14px;width:100%;background:none;color:#2E4A3C}
+.msx .mssel{background:#fff;border:1px solid #E4DCC8;border-radius:12px;padding:11px 12px;font-family:inherit;font-size:13.5px;color:#2E4A3C;width:220px;flex:0 0 220px}
+.msx .msgo{display:inline-flex;align-items:center;gap:8px;background:#0F5B41;color:#fff;border:0;border-radius:12px;padding:12px 20px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.msx .mstools{display:flex;align-items:center;gap:12px;padding:20px 0 12px}
+.msx .mscount{font-size:13.5px;color:#5C6C5F;margin-inline-start:auto}
+.msx .mscount b{color:#0F5B41;font-size:16px}
+.msx .msgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;padding-bottom:30px}
+.msx .mscard{position:relative;background:#fff;border:1px solid #EDE6D4;border-radius:18px;padding:16px;display:grid;
+  grid-template-columns:172px 1fr;gap:12px;box-shadow:0 8px 22px rgba(20,86,61,.07);min-height:401px}
+.msx .msbody{display:flex;flex-direction:column;min-width:0}
+.msx .msbody h3{font-family:AmiriB,Amiri,serif;font-size:21px;color:#14563D;margin:0 0 8px;line-height:1.35}
+.msx .msbody p{font-size:13px;color:#6B7A6E;line-height:1.7;margin:0 0 14px}
+.msx .mschips{display:flex;gap:6px;flex-wrap:nowrap;margin-bottom:10px}
+.msx .mschip{display:inline-flex;align-items:center;gap:5px;background:#F4F1E8;border-radius:13px;height:26px;padding:0 9px;font-size:11.5px;color:#4A5B4F;font-weight:600;white-space:nowrap}
+.msx .msline{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4A5B4F;margin-bottom:14px}
+.msx .msline svg{color:#1F7A55}
+.msx .msfoot{margin-top:auto;display:flex;gap:8px;flex-wrap:nowrap}
+.msx .msdl{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#FFFCF2;color:#8A6B24;
+  border:1px solid #D9BE7C;border-radius:12px;height:44px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;padding:0 8px}
+.msx .msdl:hover{background:#FBF3DF}
+.msx .mssee{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #D8CEB4;color:#2E4A3C;
+  border-radius:12px;height:44px;padding:0 8px;font-size:12px;font-weight:700;text-decoration:none;background:#fff;white-space:nowrap}
+.msx .msart{display:flex;align-items:center;justify-content:center;padding:0;background:none}
+.msx .mscover{display:block;width:168px;height:274px;border-radius:2px 5px 5px 2px;
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  transform:perspective(1000px) rotateY(-9deg);transform-origin:right center;position:relative;
+  box-shadow:-16px 20px 32px rgba(6,24,18,.45), -3px 4px 10px rgba(6,24,18,.35)}
+.msx .mscover:before{content:"";position:absolute;top:0;right:-13px;width:13px;height:100%;border-radius:0 3px 3px 0;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--sp,#0E4633) 72%,#000) 0%,var(--sp,#0E4633) 46%,color-mix(in srgb,var(--sp,#0E4633) 74%,#fff) 100%);
+  box-shadow:inset -2px 0 3px rgba(255,255,255,.12), 2px 0 6px rgba(0,0,0,.35);transform:skewY(-1.2deg)}
+.msx .mscover:after{content:"";position:absolute;inset:0;border-radius:2px 5px 5px 2px;pointer-events:none;
+  background:linear-gradient(95deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.02) 7%,rgba(0,0,0,0) 30%,rgba(0,0,0,.18) 100%)}
+.msx .mscta{background:#0B4A34;border-radius:20px;padding:26px 28px;display:flex;align-items:center;gap:26px;margin:6px 0 26px;
+  background-image:radial-gradient(circle at 88% 12%,rgba(230,205,146,.18),transparent 46%)}
+.msx .mscta .t{flex:1 1 auto;color:#fff}
+.msx .mscta h2{font-family:AmiriB,Amiri,serif;font-size:30px;margin:0 0 8px;color:#fff}
+.msx .mscta p{font-size:13.5px;color:#CFE0D6;margin:0;line-height:1.8}
+.msx .mscta .btns{display:flex;gap:10px;flex:0 0 auto}
+.msx .mscta a{display:inline-flex;align-items:center;gap:8px;background:#E6CD92;color:#0B4A34;border-radius:11px;
+  padding:13px 18px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}
+.msx .msfeat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-bottom:34px}
+.msx .msfeat div{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #E9E3D2;border-radius:14px;padding:14px 16px}
+.msx .msfeat svg{color:#B8892F;flex:0 0 auto}
+.msx .msfeat b{display:block;font-size:13px;color:#22392E}
+.msx .msfeat i{display:block;font-style:normal;font-size:11px;color:#8A7C5C;margin-top:2px}
+.msx .msnote{font-size:11.5px;color:#8A7C5C;padding:0 0 26px;line-height:1.9}
+.msx .mscover.gen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:linear-gradient(160deg,#1B6A4E 0%,#0E4633 52%,#082B1F 100%);
+  border:2px solid #C8A24A;box-shadow:-10px 14px 26px rgba(0,0,0,.38), inset 0 0 0 6px rgba(200,162,74,.16), inset 0 0 40px rgba(0,0,0,.35)}
+.msx .mscover.gen:after{background:linear-gradient(100deg,rgba(0,0,0,.34) 0%,rgba(255,255,255,.10) 10%,rgba(255,255,255,0) 30%)}
+.msx .mscover.gen span{position:relative;z-index:2;font-family:AmiriB,Amiri,serif;color:#EFD79E;text-align:center;line-height:1.35}
+.msx .gc1{font-size:13px;letter-spacing:2px;color:#C8A24A}
+.msx .gc2{font-size:29px;color:#F3E3BE}
+.msx .gc3{font-size:12px;color:#D8C79B}
+.msx .gorn{font-size:16px;color:#C8A24A;margin-top:6px}
+@media(max-width:1100px){.msx .msgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){
+  .msgrid{grid-template-columns:1fr !important;gap:14px !important;padding-bottom:20px !important}
+  .mscard{grid-template-columns:104px 1fr !important;gap:10px !important;padding:12px !important}
+  .mscover{width:100px !important;height:164px !important;transform:none !important;box-shadow:0 8px 18px rgba(6,24,18,.28) !important}
+  .msart{justify-content:flex-start !important}
+  .msbody h3{font-size:16px !important;margin-bottom:6px !important}
+  .msbody p{font-size:11.5px !important;line-height:1.7 !important;margin-bottom:10px !important}
+  .mschips{flex-wrap:wrap !important;margin-bottom:8px !important}
+  .msfoot{flex-wrap:wrap !important}
+  .mssee{height:36px !important;font-size:11px !important}
+  .msbar .in{flex-wrap:wrap !important;padding:10px 0 !important;gap:8px !important}
+  .msgo{padding:10px 14px !important;font-size:12px !important}
+  .msbar select,.msbar input{max-width:100% !important}
+  .wrap{width:auto !important;max-width:100% !important;padding-left:12px !important;padding-right:12px !important}
+</style><body class="plain msx"><h1 class="seoh1">مكتبة المصاحف — تحميل المصحف كاملًا PDF</h1>
+<div class="topbar dk"><div class="wrap">
+<span><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.4-5.6 6.4-10.4A6.4 6.4 0 0 0 5.6 10.6C5.6 15.4 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.4"/></svg> موقعنا الموثوق لتحميل القرآن الكريم</span>
+<span style="margin-inline-start:auto"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.4 3.7 5.3 3.7 8.4S14.4 18 12 20.4c-2.4-2.4-3.7-5.3-3.7-8.4S9.6 6 12 3.6z"/></svg> العربية</span>
+<a class="tlink" href="terms.html"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7 2.6v5.9c0 4.4-3 7.5-7 9.4-4-1.9-7-5-7-9.4V5.8z"/></svg> الشروط والأحكام</a></div></div><div class="header"><div class="wrap">
+<div class="brand"><svg class="mark" width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#0F5B41"/><circle cx="32" cy="32" r="27" stroke="#C8A24A" stroke-width="1.1"/><path d="M18 40c5-3 9-3 14-1V26c-5-2-9-2-14 1v13z" fill="#F3E7C8"/><path d="M46 40c-5-3-9-3-14-1V26c5-2 9-2 14 1v13z" fill="#FBF3DF"/><path d="M32 25v14" stroke="#C8A24A" stroke-width="1.4"/><path d="M23 30h5M23 34h5M36 30h5M36 34h5" stroke="#D9C48E" stroke-width="1"/><path d="M32 12l2.4 3.6L38 16l-2.4 3.6L32 23l-3.6-3.4L26 16l3.6-.4z" fill="#E6CD92"/><path d="M18 44c9-4 19-4 28 0" stroke="#C8A24A" stroke-width="1.2"/></svg><div class="txt"><div class="bh1">القرآن الكريم</div>
+<div class="lat">ALQURAN ALKARIM</div><div class="tag">استماع وتحميل</div></div></div>
+<nav class="nav"><a class="" href="index.html">الرئيسية</a><a class="on" href="mushaf.html">المصحف الشريف</a><a class="" href="tilawat.html">التلاوات</a><a class="" href="reciters.html">القرّاء</a><a class="" href="surahs.html">السور</a><a class="" href="juz.html">الأجزاء</a><a class="" href="tafsir.html">التفسير</a><a class="" href="mushaf.html">الأذكار والأدعية</a><a class="" href="ruqya.html">الرقية الشرعية</a><a class="" href="library.html">مكتبتي وختمتي</a></nav>
+<div class="acts"><a class="iconbtn favic" href="library.html#fav" title="المفضلة" aria-label="المفضلة"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg></a><span class="iconbtn"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></span>
+
+<a class="btn btn-line" href="download.html"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.6h2.9l1.5 3.9-2 1.4a11.2 11.2 0 0 0 5.5 5.5l1.4-2 3.9 1.5v2.9a2 2 0 0 1-2 2C10.6 18.9 5.1 13.4 4.2 5.6a2 2 0 0 1 2-2z"/></svg> حمّل التطبيق</a><a class="btn btn-line acctbtn" id="hdrAcct" href="library.html#acctCard" title="تسجيل الدخول" aria-label="تسجيل الدخول"><svg class="acctbtn-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.8 20.2c0-3.9 3.2-6.4 7.2-6.4s7.2 2.5 7.2 6.4"/></svg><span class="acctbtn-tx">دخول</span></a></div>
+</div></div>
+
+
+<div class="crumb"><div class="wrap"><span>الرئيسية</span> / <span>المصحف الشريف</span> / <b>مكتبة المصاحف</b></div></div>
+<div class="pdbanner sbanner"><picture><source media="(max-width:900px)" srcset="assets/banner-page-mushaf-m.png"><img src="assets/banner-page-mushaf.png" alt="بانر صفحة مكتبة المصاحف" width="1400" height="248" decoding="async"></picture></div><div class="phdr"><div class="wrap"><div class="orn rule"><svg width="230" height="22" viewBox="0 0 240 20" fill="none"><path d="M8 10H96" stroke="#C8A24A" stroke-width="1.2"/><path d="M144 10H232" stroke="#C8A24A" stroke-width="1.2"/><circle cx="8" cy="10" r="2.2" fill="#C8A24A"/><circle cx="232" cy="10" r="2.2" fill="#C8A24A"/><path d="M120 2l6 8-6 8-6-8z" fill="#C8A24A"/><path d="M104 10l8-5v10z" fill="#C8A24A" opacity=".75"/><path d="M136 10l-8-5v10z" fill="#C8A24A" opacity=".75"/></svg></div><p class="psub">مصاحف من دور طباعة مختلفة، بروايات متعددة، بصيغة PDF وتحميل مباشر</p><p class="psrc"><b>ملفات PDF:</b> archive.org — نسخ مجمع الملك فهد لطباعة المصحف الشريف</p></div></div>
+<section class="mshero"><div class="wrap">
+ <span class="msbadge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c3-1.4 5.4-1.4 8 .6 2.6-2 5-2 8-.6v13.6c-3-1.4-5.4-1.4-8 .6-2.6-2-5-2-8-.6z"/><path d="M12 5.8v13.6"/></svg> مكتبة إلكترونية · PDF</span>
+  <p>مصاحف القرآن الكريم كاملة بصيغة PDF: مصحف المدينة النبوية برواياته، ومصاحف التجويد الملوّنة، وطبعات الكويت وقطر وتونس والشمرلي — تحميل مباشر ومجاني.</p>
+ <div class="mschips0"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 3L5.5 13.4h5.3L10 21l7.7-10.4h-5.3z"/></svg> تحميل مباشر بلا تسجيل</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7 2.6v5.9c0 4.4-3 7.5-7 9.4-4-1.9-7-5-7-9.4V5.8z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.6"/></svg> ملفات أصلية</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2s-7.2-4.7-7.2-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7.2 2.8c0 4.7-7.2 9.4-7.2 9.4z"/></svg> بدون إعلانات</span></div>
+</div></section>
+<section class="msbar"><div class="wrap in">
+ <label class="msq"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" type="search" placeholder="ابحث عن مصحف أو رواية..."></label>
+ <select class="mssel" id="rw"><option value="">كل الروايات</option><option value="حفص عن عاصم">حفص عن عاصم</option><option value="ورش عن نافع">ورش عن نافع</option><option value="قالون عن نافع">قالون عن نافع</option><option value="شعبة عن عاصم">شعبة عن عاصم</option><option value="الدوري">الدوري</option><option value="السوسي">السوسي</option></select>
+ <button class="msgo" id="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg> تصفية المصاحف</button>
+</div></section>
+<section><div class="wrap">
+ <div class="mstools"><span class="mscount">عرض <b id="cnt">١٢</b> مصحفًا</span></div>
+ <div class="msgrid" id="msgrid"><article class="mscard" data-rw="حفص عن عاصم" data-t="طبعة الجيب — حفص عن عاصم">
+ <div class="msart"><span class="mscover" style="--sp:#768289"><img src="photos/ms/cover-jaib.jpg" alt="غلاف طبعة الجيب — حفص عن عاصم" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>طبعة الجيب — حفص عن عاصم</h3>
+  <p>نسخة مصغّرة بمقاس الجيب، مناسبة للحمل والسفر، بنفس ترتيب صفحات مصحف المدينة.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c3-1.4 5.4-1.4 8 .6 2.6-2 5-2 8-.6v13.6c-3-1.4-5.4-1.4-8 .6-2.6-2-5-2-8-.6z"/><path d="M12 5.8v13.6"/></svg> ٦٤٠ صفحة</span><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ١١٤ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية حفص عن عاصم · مجمع الملك فهد · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://web.archive.org/web/20250420131717id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/hafs/jaib.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://web.archive.org/web/20250420131717id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/hafs/jaib.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="ورش عن نافع" data-t="مصحف المدينة — ورش عن نافع">
+ <div class="msart"><span class="mscover" style="--sp:#7C7E80"><img src="photos/ms/cover-warsh.jpg" alt="غلاف مصحف المدينة — ورش عن نافع" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف المدينة — ورش عن نافع</h3>
+  <p>المصحف كاملًا برواية ورش عن نافع، بضبط صفحاته وترقيمه.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c3-1.4 5.4-1.4 8 .6 2.6-2 5-2 8-.6v13.6c-3-1.4-5.4-1.4-8 .6-2.6-2-5-2-8-.6z"/><path d="M12 5.8v13.6"/></svg> ٦٤٠ صفحة</span><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ٢٢٣ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية ورش عن نافع · مجمع الملك فهد · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://web.archive.org/web/20250531100601id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/qiraat/warsh39.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://web.archive.org/web/20250531100601id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/qiraat/warsh39.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="قالون عن نافع" data-t="مصحف المدينة — قالون عن نافع">
+ <div class="msart"><span class="mscover" style="--sp:#858A8F"><img src="photos/ms/cover-qaloun.jpg" alt="غلاف مصحف المدينة — قالون عن نافع" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف المدينة — قالون عن نافع</h3>
+  <p>المصحف كاملًا برواية قالون عن نافع، إصدار المجمع.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c3-1.4 5.4-1.4 8 .6 2.6-2 5-2 8-.6v13.6c-3-1.4-5.4-1.4-8 .6-2.6-2-5-2-8-.6z"/><path d="M12 5.8v13.6"/></svg> ٦٤٠ صفحة</span><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ٢٣١ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية قالون عن نافع · مجمع الملك فهد · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://web.archive.org/web/20250730204127id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/qiraat/qaloun.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://web.archive.org/web/20250730204127id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/qiraat/qaloun.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="شعبة عن عاصم" data-t="مصحف المدينة — شعبة عن عاصم">
+ <div class="msart"><span class="mscover" style="--sp:#847978"><img src="photos/ms/cover-shuba.jpg" alt="غلاف مصحف المدينة — شعبة عن عاصم" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف المدينة — شعبة عن عاصم</h3>
+  <p>المصحف كاملًا برواية شعبة عن عاصم، إصدار المجمع.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c3-1.4 5.4-1.4 8 .6 2.6-2 5-2 8-.6v13.6c-3-1.4-5.4-1.4-8 .6-2.6-2-5-2-8-.6z"/><path d="M12 5.8v13.6"/></svg> ٦٤٠ صفحة</span><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ٢٢٠ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية شعبة عن عاصم · مجمع الملك فهد · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://web.archive.org/web/20250730204127id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/qiraat/shuba.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://web.archive.org/web/20250730204127id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/qiraat/shuba.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="الدوري" data-t="مصحف المدينة — الدوري عن أبي عمرو">
+ <div class="msart"><span class="mscover" style="--sp:#3F3A31"><img src="photos/ms/cover-douri.jpg" alt="غلاف مصحف المدينة — الدوري عن أبي عمرو" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف المدينة — الدوري عن أبي عمرو</h3>
+  <p>المصحف كاملًا برواية الدوري عن أبي عمرو، إصدار المجمع.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ٢٤٨ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية الدوري · مجمع الملك فهد · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://web.archive.org/web/20250531100624id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/qiraat/douri.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://web.archive.org/web/20250531100624id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/qiraat/douri.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="السوسي" data-t="مصحف المدينة — السوسي عن أبي عمرو">
+ <div class="msart"><span class="mscover" style="--sp:#1F231D"><img src="photos/ms/cover-sousi.jpg" alt="غلاف مصحف المدينة — السوسي عن أبي عمرو" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف المدينة — السوسي عن أبي عمرو</h3>
+  <p>المصحف كاملًا برواية السوسي عن أبي عمرو، إصدار المجمع.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ٢٠٣ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية السوسي · مجمع الملك فهد · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://web.archive.org/web/20250730204127id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/qiraat/sousi.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://web.archive.org/web/20250730204127id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/qiraat/sousi.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="حفص عن عاصم" data-t="مصحف التجويد الملوّن — حفص">
+ <div class="msart"><span class="mscover" style="--sp:#211D19"><img src="photos/ms/cover-tajweed.jpg" alt="غلاف مصحف التجويد الملوّن — حفص" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف التجويد الملوّن — حفص</h3>
+  <p>تلوين الكلمات حسب أحكام التجويد، لتسهيل تعلّم التجويد والقراءة الصحيحة.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ٧٩ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية حفص عن عاصم · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%AA%D8%AC%D9%88%D9%8A%D8%AF%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%AA%D8%AC%D9%88%D9%8A%D8%AF%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="ورش عن نافع" data-t="مصحف التجويد — ورش">
+ <div class="msart"><span class="mscover" style="--sp:#3D3C3E"><img src="photos/ms/cover-tajweed-warsh.jpg" alt="غلاف مصحف التجويد — ورش" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف التجويد — ورش</h3>
+  <p>مصحف التجويد الملوّن بضبط رواية ورش عن نافع.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ٣٥٢ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية ورش عن نافع · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%AA%D8%AC%D9%88%D9%8A%D8%AF%20%D9%88%D8%B1%D8%B4.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%AA%D8%AC%D9%88%D9%8A%D8%AF%20%D9%88%D8%B1%D8%B4.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="حفص عن عاصم" data-t="مصحف الشمرلي">
+ <div class="msart"><span class="mscover" style="--sp:#9E9E9E"><img src="photos/ms/cover-shamarly.jpg" alt="غلاف مصحف الشمرلي" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف الشمرلي</h3>
+  <p>مصحف الشمرلي المعروف، بخط محمد سعد إبراهيم الشهير بجمال.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ١٢٣ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية حفص عن عاصم · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%B4%D9%85%D8%B1%D9%84%D9%8A.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%B4%D9%85%D8%B1%D9%84%D9%8A.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="حفص عن عاصم" data-t="مصحف الكويت بخط عثمان طه">
+ <div class="msart"><span class="mscover" style="--sp:#4D3430"><img src="photos/ms/cover-kuwait.jpg" alt="غلاف مصحف الكويت بخط عثمان طه" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف الكويت بخط عثمان طه</h3>
+  <p>طبعة دولة الكويت، بخط عثمان طه، بترقيم صفحات مصحف المدينة.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ٢١٨ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية حفص عن عاصم · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%83%D9%88%D9%8A%D8%AA%20%D8%A8%D8%AE%D8%B7%20%D8%B9%D8%AB%D9%85%D8%A7%D9%86%20%D8%B7%D9%87.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%83%D9%88%D9%8A%D8%AA%20%D8%A8%D8%AE%D8%B7%20%D8%B9%D8%AB%D9%85%D8%A7%D9%86%20%D8%B7%D9%87.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="حفص عن عاصم" data-t="مصحف قطر">
+ <div class="msart"><span class="mscover" style="--sp:#422C2D"><img src="photos/ms/cover-qatar.jpg" alt="غلاف مصحف قطر" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف قطر</h3>
+  <p>طبعة قطر من مصاحف القرآن الكريم بصيغة PDF.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ٢٤٠ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية حفص عن عاصم · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D9%82%D8%B7%D8%B1.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D9%82%D8%B7%D8%B1.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article><article class="mscard" data-rw="ورش عن نافع" data-t="مصحف تونس — ورش">
+ <div class="msart"><span class="mscover" style="--sp:#1F3126"><img src="photos/ms/cover-tunisia.jpg" alt="غلاف مصحف تونس — ورش" width="640" height="1043" loading="lazy" decoding="async"></span></div>
+ <div class="msbody">
+  <h3>مصحف تونس — ورش</h3>
+  <p>المصحف المعلّم بالرسم التونسي، مقسّم إلى أربعة أجزاء للتحفيظ.</p>
+  <div class="mschips"><span class="mschip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> ٢٦٣ ميجا</span></div>
+  <div class="msline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> رواية ورش عن نافع · عربي</div>
+  <div class="msfoot"><a class="msdl" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%AA%D9%88%D9%86%D8%B3%D9%8A%20%D9%88%D8%B1%D8%B4.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل PDF</a>
+   <a class="mssee" href="https://archive.org/download/holy-quran-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%AA%D9%88%D9%86%D8%B3%D9%8A%20%D9%88%D8%B1%D8%B4.pdf" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3.1"/></svg> معاينة</a></div>
+ </div>
+</article></div>
+ <div class="mscta">
+  <div class="t"><h2>حمّل المصحف كاملًا في ملف واحد</h2><p>اختر الطبعة أو الرواية، والملف يفتح على أي جهاز ويُنقل للطباعة.</p></div>
+  <div class="btns"><a href="https://web.archive.org/web/20250420131717id_/qurancomplex.gov.sa/wp-content/uploads/isdarat/hafs/jaib.pdf" download><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4.5 17.5h15"/></svg> تحميل طبعة الجيب</a></div>
+ </div>
+ <div class="msfeat">
+  <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7 2.6v5.9c0 4.4-3 7.5-7 9.4-4-1.9-7-5-7-9.4V5.8z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.6"/></svg><span><b>مصاحف موثوقة</b><i>من إصدارات المجمع ودور النشر</i></span></div>
+  <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 3L5.5 13.4h5.3L10 21l7.7-10.4h-5.3z"/></svg><span><b>تحميل مباشر</b><i>بدون تسجيل أو إعلانات</i></span></div>
+  <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c3-1.4 5.4-1.4 8 .6 2.6-2 5-2 8-.6v13.6c-3-1.4-5.4-1.4-8 .6-2.6-2-5-2-8-.6z"/><path d="M12 5.8v13.6"/></svg><span><b>PDF عالي الجودة</b><i>للقراءة والطباعة</i></span></div>
+  <div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.6 5.6h2.8"/></svg><span><b>روايات متعددة</b><i>حفص · ورش · قالون · شعبة · الدوري · السوسي</i></span></div>
+ </div>
+ <p class="msnote">ملفات مصحف المدينة من إصدارات مجمع الملك فهد لطباعة المصحف الشريف، ومنسوخة من أرشيف الويب لأن روابط المجمع المباشرة لم تعد متاحة. وباقي الطبعات من مجموعة مصاحف PDF على archive.org.</p>
+</div></section>
+<script>
+(function(){
+ var q=document.getElementById('q'),rw=document.getElementById('rw'),cnt=document.getElementById('cnt'),
+     cards=[].slice.call(document.querySelectorAll('.mscard'));
+ function apply(){
+  var s=(q.value||'').trim(), r=rw.value, n=0;
+  cards.forEach(function(c){
+   var ok=true;
+   if(s && (c.getAttribute('data-t')||'').indexOf(s)<0 && (c.getAttribute('data-rw')||'').indexOf(s)<0) ok=false;
+   if(r && c.getAttribute('data-rw')!==r) ok=false;
+   c.style.display=ok?'':'none'; if(ok)n++;
+  });
+  cnt.textContent=String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});
+ }
+ document.getElementById('go').addEventListener('click',apply);
+ q.addEventListener('input',apply); rw.addEventListener('change',apply);
+})();
+</script><div class="footer"><div class="pat" style="background-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2288%22%20height%3D%2288%22%20viewBox%3D%220%200%2088%2088%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-opacity%3D%220.09%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M44%206l9%2012%2015%200%200%2015%209%2011-9%2011%200%2015-15%200-9%2012-9-12-15%200%200-15-9-11%209-11%200-15%2015%200z%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%2216%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%226%22/%3E%3C/g%3E%3C/svg%3E")"></div><div class="wrap">
+<div class="fcols">
+<div class="fbrand"><svg class="mark" width="52" height="52" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#0F5B41"/><circle cx="32" cy="32" r="27" stroke="#C8A24A" stroke-width="1.1"/><path d="M18 40c5-3 9-3 14-1V26c-5-2-9-2-14 1v13z" fill="#F3E7C8"/><path d="M46 40c-5-3-9-3-14-1V26c5-2 9-2 14 1v13z" fill="#FBF3DF"/><path d="M32 25v14" stroke="#C8A24A" stroke-width="1.4"/><path d="M23 30h5M23 34h5M36 30h5M36 34h5" stroke="#D9C48E" stroke-width="1"/><path d="M32 12l2.4 3.6L38 16l-2.4 3.6L32 23l-3.6-3.4L26 16l3.6-.4z" fill="#E6CD92"/><path d="M18 44c9-4 19-4 28 0" stroke="#C8A24A" stroke-width="1.2"/></svg><h4>القرآن الكريم</h4><div class="lat">ALQURAN ALKARIM</div>
+<p>منصة عربية لنشر القرآن الكريم وتسهيل الوصول إليه لكل مسلم في الشرق الأوسط والعالم.</p>
+</div>
+<div class="fcol"><h5>معلومات</h5><a href="about.html">من نحن</a><a href="contact.html">اتصل بنا</a><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">الشروط والأحكام</a><a href="faq.html">الأسئلة الشائعة</a></div><div class="fcol"><h5>خدماتنا</h5><a href="mushaf.html">تحميل القرآن كاملًا</a><a href="tafsir.html">التفسير الميسر</a><a href="adhkar.html">الأذكار والأدعية</a><a href="download.html">تحميل التطبيق</a></div><div class="fcol"><h5>روابط سريعة</h5><a href="index.html">الرئيسية</a><a href="mushaf.html">المصحف الشريف</a><a href="tilawat.html">التلاوات</a><a href="reciters.html">القرّاء</a><a href="surahs.html">السور</a><a href="juz.html">الأجزاء</a><a href="library.html">مكتبتي وختمتي</a></div>
+<div class="fcol"><h5>الأذكار والأدعية</h5><a href="adhkar.html#tab=27">أذكار الصباح والمساء</a><a href="adhkar.html#tab=25">أذكار بعد الصلاة</a><a href="adhkar.html#tab=28">أذكار النوم</a><a href="adhkar.html#tab=1">أذكار الاستيقاظ</a><a href="ruqya.html">الرقية الشرعية</a></div>
+</div>
+<div class="fbot"><span>© ٢٠٢٦ القرآن الكريم - جميع الحقوق محفوظة</span>
+<span>صنع بحب لخدمة كتاب الله ♥</span></div></div></div>
+
+
+<script>function __ar(v){return String(v).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+
+(function(){
+ var tabs=[].slice.call(document.querySelectorAll('.adtab'));
+ var secs=[].slice.call(document.querySelectorAll('.adsec'));
+ var cur='27';
+ function show(t){
+  cur=t;
+  tabs.forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
+  secs.forEach(function(s){s.classList.toggle('on',s.id==='sec-'+t)});
+  summary();
+ }
+ function act(){return document.querySelector('.adsec.on')}
+ function summary(){
+  var s=act(); if(!s)return;
+  var cs=[].slice.call(s.querySelectorAll('.adc')), done=0;
+  cs.forEach(function(c){ if(c.dataset.done==='1') done++; });
+  var pct=cs.length?Math.round(done*100/cs.length):0;
+  var r=document.querySelector('.adring2i');
+  if(r){r.setAttribute('stroke-dashoffset',201-201*pct/100);}
+  var pb=document.querySelector('.adpctbig'); if(pb)pb.textContent=__ar(pct)+'%';
+  var sm=document.querySelector('.adsum');
+  if(sm){sm.textContent=done?('أكملت '+__ar(done)+' من '+__ar(cs.length)+' ذكرًا'):'لم تبدأ بعد';}
+ }
+ tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t)})});
+ [].slice.call(document.querySelectorAll('.adrow')).forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();show(a.dataset.t);window.scrollTo({top:document.querySelector('.adtabs').offsetTop-10,behavior:'smooth'})})});
+ var btnAll=document.querySelector('.adallbtn'); if(btnAll)btnAll.addEventListener('click',function(e){e.preventDefault();show('all');window.scrollTo({top:document.querySelector('.adtabs').offsetTop-10,behavior:'smooth'})});
+ var audio=document.createElement('audio'); audio.preload='none';
+ function upd(c){
+  var rep=+c.dataset.rep, n=+(c.dataset.n||0);
+  c.querySelector('.adcnt').textContent=__ar(n)+'/'+__ar(rep);
+  c.querySelector('.adbar i').style.width=(rep?n*100/rep:0)+'%';
+  c.querySelector('.adpct').textContent=__ar(Math.round(rep?n*100/rep:0))+'%';
+  c.dataset.done=(n>=rep)?'1':'0';
+  c.querySelector('.adring').classList.toggle('done',n>=rep);
+  summary();
+ }
+ [].slice.call(document.querySelectorAll('.adc')).forEach(function(c){
+  c.dataset.n=0; upd(c);
+  c.querySelector('.adring').addEventListener('click',function(){
+   var rep=+c.dataset.rep, n=+(c.dataset.n||0);
+   c.dataset.n=(n>=rep?0:n+1); upd(c);
+  });
+  c.querySelector('.adclr').addEventListener('click',function(){c.dataset.n=0;upd(c)});
+  c.querySelector('.adplay').addEventListener('click',function(){
+   var b=c.querySelector('.adplay');
+   if(audio.dataset.card===c.dataset.idx && !audio.paused){audio.pause();return;}
+   [].slice.call(document.querySelectorAll('.adplay.on')).forEach(function(x){x.classList.remove('on')});
+   audio.src=b.dataset.audio; audio.dataset.card=c.dataset.idx; b.classList.add('on');
+   audio.play().catch(function(){});
+  });
+ });
+ audio.addEventListener('ended',function(){[].slice.call(document.querySelectorAll('.adplay.on')).forEach(function(x){x.classList.remove('on')})});
+ var toast=document.createElement('div'); toast.className='adfade'; toast.textContent='تم نسخ الرابط'; document.body.appendChild(toast);
+ var cp=document.querySelector('.adcopy');
+ if(cp)cp.addEventListener('click',function(){var _o=function(){toast.classList.add('on');setTimeout(function(){toast.classList.remove('on')},1800)};try{navigator.clipboard.writeText(location.href).then(null,function(){toast.textContent='تعذر نسخ الرابط'})}catch(e){toast.textContent='تعذر نسخ الرابط'}_o()});
+ show('27');
+})();
+</script>
+<script src="assets/account-config.js"></script>
+<script src="assets/auth.js"></script>
+<script src="assets/acct-extra.js"></script>
+<script src="assets/hdr-acct.js"></script>
+</body></html>

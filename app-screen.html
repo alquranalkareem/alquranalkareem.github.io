@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التطبيق — القرآن الكريم</title>
+<style>
+@font-face{font-family:Tajawal;src:url(fonts/Tajawal-Regular.ttf);font-weight:400}
+@font-face{font-family:Tajawal;src:url(fonts/Tajawal-Medium.ttf);font-weight:500}
+@font-face{font-family:Tajawal;src:url(fonts/Tajawal-Bold.ttf);font-weight:700}
+@font-face{font-family:Tajawal;src:url(fonts/Tajawal-ExtraBold.ttf);font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px}
+body{z-index:0;font-family:Tajawal,system-ui,sans-serif;background:#FAF7F1;color:#1E4A3A;direction:rtl;overflow:hidden;-webkit-font-smoothing:antialiased;position:relative}
+
+/* status bar */
+.status{height:46px;padding-top:6px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:10px;color:#20372E;direction:ltr}
+.status .r{display:flex;gap:5px;align-items:center}
+.bars{display:flex;gap:2px;align-items:flex-end}
+.bars i{display:block;width:3px;background:#20372E;border-radius:1px}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:6px}.bars i:nth-child(3){height:8px}.bars i:nth-child(4){height:10px}
+.batt{width:19px;height:9px;border:1.2px solid #2E7D5B;border-radius:2px;position:relative}
+.batt:after{content:"";position:absolute;inset:1.4px;right:auto;width:13px;background:#2E7D5B;border-radius:1px}
+
+/* header */
+.head{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;direction:ltr}
+.head .ic{width:21px;height:21px;color:#123F30}
+.head .mid{direction:rtl;text-align:center;line-height:1.05}
+.head .mid b{display:block;font-size:19px;font-weight:700;color:#0E5F4A}
+.head .mid span{display:block;font-size:10.5px;color:#6E8A7C;letter-spacing:.2px;margin-top:3px}
+.logo{width:29px;height:29px;border-radius:50%;background:#0E5F4A;display:grid;place-items:center;box-shadow:0 2px 5px rgba(14,95,74,.22)}
+
+/* card */
+.card{position:relative;margin:12px 14px 0;height:112px;background:#fff;border-radius:15px;padding:14px 15px;box-shadow:0 4px 14px rgba(20,50,40,.07)}
+.card h3{font-size:19px;font-weight:700;color:#16332B}
+.card .rec{font-size:11.5px;color:#6B7A72;margin-top:3px;font-weight:500}
+.play{position:absolute;left:17px;top:40px;width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:15px solid #0E5F4A}
+.prog{position:absolute;left:15px;right:15px;bottom:14px;height:6px;border-radius:4px;background:#E9E5DA;overflow:hidden;direction:ltr}
+.prog i{display:block;height:100%;width:76%;background:#0E5F4A;border-radius:4px}
+
+/* section header + gold rule */
+.sect{margin:5px 18px 0;display:flex;align-items:center;justify-content:space-between;direction:rtl;position:relative;z-index:1}
+.sect b{font-size:13.5px;font-weight:700;color:#0E5F4A;letter-spacing:.1px}
+.sect svg{width:13px;height:13px;color:#B99A52;flex:none}
+.rule{display:flex;align-items:center;gap:7px;margin:5px 18px 0;position:relative;z-index:1}
+.rule i{flex:1;height:1px;background:linear-gradient(90deg,rgba(201,168,92,0),rgba(201,168,92,.72))}
+.rule i:last-child{background:linear-gradient(90deg,rgba(201,168,92,.72),rgba(201,168,92,0))}
+.rule s{width:4.6px;height:4.6px;transform:rotate(45deg);background:#C9A85C;border-radius:.8px;flex:none}
+
+/* very light islamic pattern behind the content */
+.pat{position:absolute;left:0;right:0;top:96px;bottom:86px;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%230E5F4A' stroke-width='.8'%3E%3Cpath d='M20 2.6l4.6 8.7 9.3-3.4-3.4 9.3 8.7 4.6-8.7 4.6 3.4 9.3-9.3-3.4-4.6 8.7-4.6-8.7-9.3 3.4 3.4-9.3L1.4 20l8.7-4.6-3.4-9.3 9.3 3.4z'/%3E%3Ccircle cx='20' cy='20' r='4'/%3E%3C/g%3E%3C/svg%3E");background-size:42px 42px;opacity:.035;pointer-events:none;z-index:-1}
+
+/* list — one white card per row, cream showing between them */
+.list{margin:4px 14px 0;position:relative;z-index:1}
+.row{display:flex;align-items:center;height:54px;background:#fff;border-radius:14px;margin-bottom:8px;padding:0 12px 0 13px;box-shadow:0 2px 7px rgba(20,50,40,.055);direction:rtl}
+.row .ic2{width:17px;height:17px;color:#A9B5AC;flex:none;margin-left:12px;stroke-width:1.7}
+.row .txt{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:right;justify-content:center;min-width:0;padding-right:2px}
+.row .txt b{font-size:15px;font-weight:700;color:#16332B;line-height:1.2}
+.row .txt em{font-size:9.5px;font-style:normal;color:#8A9A8F;font-weight:500;margin-top:2px;line-height:1;letter-spacing:.1px}
+.row .num{flex:none;width:27px;height:27px;border-radius:50%;background:#F8F2E1;border:1px solid #D8BF83;color:#6E5C30;font-size:12px;font-weight:700;display:grid;place-items:center}
+
+/* tabs */
+.tabs{position:absolute;left:0;right:0;bottom:0;height:86px;background:#fff;border-top:1px solid #EFEAE0;display:flex;align-items:flex-start;justify-content:space-around;padding-top:10px;direction:ltr}
+.tab{display:flex;flex-direction:column;align-items:center;gap:4px;color:#3C4F45;font-size:10.5px;font-weight:600;font-family:Tajawal}
+.tab svg{width:21px;height:21px;stroke-width:1.9}
+.tab.on{color:#0E5F4A}
+</style>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="description" content="معاينة شاشة تطبيق القرآن الكريم: قائمة السور والقرّاء ومشغّل التلاوة كما يظهر على الهاتف.">
+<meta name="keywords" content="تطبيق القرآن الكريم، شاشة التطبيق، قائمة السور، مشغل التلاوة، استماع القرآن، استماع القرآن الكريم، القرآن الكريم">
+<style>.seoh1{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}</style>
+<link rel="canonical" href="https://alqurankareem.github.io/app-screen.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="التطبيق — القرآن الكريم">
+<meta property="og:description" content="معاينة شاشة تطبيق القرآن الكريم: قائمة السور والقرّاء ومشغّل التلاوة كما يظهر على الهاتف.">
+<meta property="og:image" content="https://alqurankareem.github.io/assets/hero-ref2.webp">
+<meta property="og:url" content="https://alqurankareem.github.io/app-screen.html">
+<meta property="og:site_name" content="القرآن الكريم — استماع وتحميل">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="التطبيق — القرآن الكريم">
+<meta name="twitter:description" content="معاينة شاشة تطبيق القرآن الكريم: قائمة السور والقرّاء ومشغّل التلاوة كما يظهر على الهاتف.">
+<meta name="twitter:image" content="https://alqurankareem.github.io/assets/hero-ref2.webp">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://alqurankareem.github.io/"}, {"@type": "ListItem", "position": 2, "name": "التطبيق — القرآن الكريم", "item": "https://alqurankareem.github.io/app-screen.html"}]}]}</script>
+</head>
+<body><h1 class="seoh1">معاينة شاشة تطبيق القرآن الكريم</h1>
+<div class="status">
+  <div class="r"><span class="bars"><i></i><i></i><i></i><i></i></span><span>٧:٤١</span></div>
+  <div class="r"><span style="font-size:10px">صباحًا</span><span class="batt"></span></div>
+</div>
+
+<div class="head">
+  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+  <div class="mid"><b>القرآن الكريم</b></div>
+  <div class="logo">
+    <svg width="21" height="21" viewBox="0 0 64 64" fill="none">
+      <path d="M14 46c6-4 12-4 18-1V24c-6-3-12-3-18 1v21z" fill="#FFFFFF"/>
+      <path d="M50 46c-6-4-12-4-18-1V24c6-3 12-3 18 1v21z" fill="#FFFFFF"/>
+      <path d="M32 23v23" stroke="#0E5F4A" stroke-width="3"/>
+    </svg>
+  </div>
+</div>
+
+<div class="card">
+  <h3>سورة البقرة</h3>
+  <div class="rec">محمود خليل الحصري</div>
+  <div class="play"></div>
+  <div class="prog"><i></i></div>
+</div>
+
+<div class="pat"></div>
+
+<div class="sect">
+  <b>آخر السور</b>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg>
+</div>
+<div class="rule"><i></i><s></s><i></i></div>
+
+<div class="list">
+  <div class="row">
+    <svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.6v4.7l3 1.8"/></svg>
+    <span class="txt"><b>يس</b><em>مكية · ٨٣ آية</em></span>
+    <span class="num">٣٦</span>
+  </div>
+  <div class="row">
+    <svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.5 5.6h11a1.4 1.4 0 0 1 1.4 1.4v9.4a2 2 0 0 1-2 2H7.1a2 2 0 0 1-2-2V7a1.4 1.4 0 0 1 1.4-1.4z"/><circle cx="12" cy="9.6" r="1.6"/><path d="M9.4 15.4h5.2"/></svg>
+    <span class="txt"><b>الكهف</b><em>مكية · ١١٠ آية</em></span>
+    <span class="num">١٨</span>
+  </div>
+  <div class="row">
+    <svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>
+    <span class="txt"><b>الملك</b><em>مكية · ٣٠ آية</em></span>
+    <span class="num">٦٧</span>
+  </div>
+  <div class="row">
+    <svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.6v4.7l3 1.8"/></svg>
+    <span class="txt"><b>الرحمن</b><em>مدنية · ٧٨ آية</em></span>
+    <span class="num">٥٥</span>
+  </div>
+  <div class="row">
+    <svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.5 5.6h11a1.4 1.4 0 0 1 1.4 1.4v9.4a2 2 0 0 1-2 2H7.1a2 2 0 0 1-2-2V7a1.4 1.4 0 0 1 1.4-1.4z"/><circle cx="12" cy="9.6" r="1.6"/><path d="M9.4 15.4h5.2"/></svg>
+    <span class="txt"><b>الواقعة</b><em>مكية · ٩٦ آية</em></span>
+    <span class="num">٩٦</span>
+  </div>
+  <div class="row">
+    <svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>
+    <span class="txt"><b>القلم</b><em>مكية · ٥٢ آية</em></span>
+    <span class="num">٦٨</span>
+  </div>
+  <div class="row">
+    <svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.6v4.7l3 1.8"/></svg>
+    <span class="txt"><b>الحاقة</b><em>مكية · ٥٢ آية</em></span>
+    <span class="num">٦٩</span>
+  </div>
+  <div class="row">
+    <svg class="ic2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.5 5.6h11a1.4 1.4 0 0 1 1.4 1.4v9.4a2 2 0 0 1-2 2H7.1a2 2 0 0 1-2-2V7a1.4 1.4 0 0 1 1.4-1.4z"/><circle cx="12" cy="9.6" r="1.6"/><path d="M9.4 15.4h5.2"/></svg>
+    <span class="txt"><b>المعارج</b><em>مكية · ٤٤ آية</em></span>
+    <span class="num">٧٠</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab on">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l8.2 6.6V20a1 1 0 0 1-1 1h-4.6v-6.2H9.4V21H4.8a1 1 0 0 1-1-1V9.8z"/></svg>
+    <span>الرئيسية</span>
+  </div>
+  <div class="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+    <span>السور</span>
+  </div>
+  <div class="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
+    <span>التلاوات</span>
+  </div>
+  <div class="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
+    <span>الأذكار</span>
+  </div>
+  <div class="tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>
+    <span>حسابي</span>
+  </div>
+</div>
+</body>
+</html>

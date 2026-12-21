@@ -1,0 +1,10 @@
+KFGQPC Naskh 2.0 (خط النسخ — الخط العادي، الإصدار 2.0)
+Publisher: King Fahd Glorious Quran Printing Complex (مجمع الملك فهد لطباعة المصحف الشريف)
+Source page: https://qurancomplex.gov.sa/fonts/naskh-regular
+File: https://qurancomplex.gov.sa/files/fonts/naskh-regular-2.0.ttf
+Retrieved: 2026-12-20
+Size: 139336 bytes
+SHA-256: f4a2b776261e390089ee108029d9a5f1ee862435ea52f571af2c5e0817c361ba
+Stored unmodified. Distributed by the Complex for free use with the Quran text.
+Verified in our render test (52px, Uthmani text with superscript alef, tanwin, shadda,
+madda and waqf marks): all marks anchor to their letters, no dropped or floating marks.

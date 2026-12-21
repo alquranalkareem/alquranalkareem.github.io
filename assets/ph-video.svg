@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14563D"/><stop offset="1" stop-color="#0B2A20"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="360" fill="url(#g)"/>
+  <g fill="none" stroke="#D9B45E" stroke-width="2" opacity=".55">
+    <circle cx="240" cy="160" r="46"/>
+  </g>
+  <path d="M228 138l40 22-40 22z" fill="#E6CD92"/>
+  <text x="240" y="248" text-anchor="middle" font-family="serif" font-size="26" fill="#E6CD92">تلاوة</text>
+</svg>

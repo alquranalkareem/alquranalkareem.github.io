@@ -1,0 +1,551 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفسير القرآن الكريم | التفسير الميسر لكل سور القرآن</title><link rel="stylesheet" href="assets/style.css">
+<style>
+body.tf .tffld .val select{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;
+  font-size:13.5px;font-weight:600;color:#17382C;appearance:none;-webkit-appearance:none;
+  outline:none;cursor:pointer;padding:0;text-overflow:ellipsis}
+body.tf .tffld .val select option{font-family:inherit;font-size:14px;color:#17382C;background:#FFFDF8}
+body.tf .tffld .val select:focus-visible{outline:2px solid #C8A24A;outline-offset:3px;border-radius:4px}
+body.tf .tfres{background:#FFFDF8;border:1px solid #EADFC4;border-radius:14px;margin-top:12px;
+  box-shadow:0 10px 26px rgba(24,56,44,.07);overflow:hidden}
+body.tf .tfreshead{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #F0E6D0;
+  font-size:12.5px;color:#17382C}
+body.tf .tfreshead b{font-size:13px}
+body.tf .tfreshead span{color:#8A7A55;font-size:12px}
+body.tf .tfreshead button{margin-inline-start:auto;border:0;background:transparent;font-size:20px;
+  line-height:1;color:#8A7A55;cursor:pointer;padding:0 4px}
+body.tf .tfrow{display:flex;gap:12px;padding:10px 16px;border-bottom:1px dashed #EFE4CB;
+  text-decoration:none;color:#17382C;font-size:13px;line-height:1.95;cursor:pointer}
+body.tf .tfrow:last-child{border-bottom:0}
+body.tf .tfrow:hover{background:#FBF6E9}
+body.tf .tfrowN{flex:0 0 auto;font-weight:700;color:#0B4A34;background:#F2EBD8;border-radius:6px;
+  padding:1px 9px;font-size:12px;height:24px;line-height:22px}
+body.tf .tfrowT{flex:1;min-width:0}
+body.tf .tfrowT mark{background:#F6E3A8;color:inherit;border-radius:3px;padding:0 2px}
+body.tf .tfempty{padding:16px;font-size:13px;color:#8A7A55;line-height:1.95;text-align:center}
+body.tf .tfachips{max-height:150px;overflow:auto;scrollbar-width:thin}
+body.tf .tfachips .achip{cursor:pointer}
+body.tf .tfasrch input{border:0;background:transparent;font-family:inherit;font-size:12.5px;
+  color:#3D5548;outline:none;flex:1;min-width:0}
+body.tf .tfqlist.all{max-height:330px;overflow:auto;scrollbar-width:thin}
+body.tf .tfqlist .qrow{cursor:pointer}
+body.tf .tfqlist .qrow.on{background:#F5EFDF;border-radius:8px}
+body.tf .tfqlist .qrow.on .qt{color:#0B4A34}
+body.tf .tfbox .tfptxt p{margin:0 0 10px}
+body.tf .tfsrc{margin-inline-start:auto;font-size:11.5px;color:#8A7A55;font-weight:400}
+body.tf .tfmsg{display:block;margin-top:8px;font-size:12px;color:#8A6B24;min-height:16px}
+body.tf .tfmsg.err{color:#A33A2A}
+body.tf .tfpn.off{opacity:.45;pointer-events:none}
+body.tf .tfa1.on{background:#0B4A34;color:#fff}
+@media print{
+  body.tf .topbar,body.tf .header,body.tf .footer,body.tf .crumb,body.tf .phdr,body.tf .tfhero,
+  body.tf .tffilters,body.tf .tfres,body.tf .tfside,body.tf .tfprev,body.tf .tfacts,
+  body.tf .banner,body.tf .tfcard .tfbt .tfsrc{display:none!important}
+  body.tf .tflayout{display:block;margin:0}
+  body.tf .tfcard{border:0;padding:0}
+  body.tf{background:#fff}
+}
+
+@media (max-width:900px){
+  body.tf .tfhero{height:auto;padding:18px 0 16px}
+  body.tf .tfhin{height:auto;padding:0 14px}
+  body.tf .tffeats{position:static;left:auto;bottom:auto;margin-top:14px}
+  body.tf .tfart{display:none}
+  body.tf .tfhin{padding:0 14px}
+  body.tf .tffeats{flex-wrap:wrap;gap:8px 14px}
+  body.tf .tflayout{grid-template-columns:1fr;gap:14px;margin:14px 0 28px}
+  body.tf .tffilters{flex-wrap:wrap;gap:8px;padding:10px 12px;margin-top:-10px}
+  body.tf .tffld{flex:1 1 44%}
+  body.tf .tffld.sm{flex:1 1 30%}
+  body.tf .tfsrch{flex:1 1 100%;order:-1}
+  body.tf .tfcard{padding:14px 13px 16px}
+  body.tf .tfchead{flex-wrap:wrap;gap:6px}
+  body.tf .tfpill{font-size:11.5px;padding:5px 11px}
+  body.tf .tfmeta{font-size:11px}
+  body.tf .tfayah{font-size:24px;line-height:1.95;margin:12px 0 6px}
+  body.tf .tfbox{padding:12px 12px 6px}
+  body.tf .tfacts{flex-wrap:wrap;gap:8px}
+  body.tf .tfa1,body.tf .tfa2,body.tf .tfa3{font-size:11.5px;padding:8px 11px}
+  body.tf .tfprev{grid-template-columns:1fr 1fr;gap:10px}
+  body.tf .tfmain,body.tf .tfside{width:auto;min-width:0}
+  body.tf .tfqlist,body.tf .tfachips{max-height:190px}
+  body.tf .tfreshead{flex-wrap:wrap}
+  body.tf .tfrow{font-size:12px;gap:8px;padding:9px 12px}
+  body.tf .tfrowN{font-size:11px;padding:1px 7px}
+  body.tf .tfday,body.tf .tfagrid,body.tf .tfquick{margin-bottom:12px}
+}
+@media (max-width:420px){
+  body.tf .tffld{flex:1 1 100%}
+  body.tf .tffld.sm{flex:1 1 40%}
+  body.tf .tfayah{font-size:21px;line-height:1.9}
+  body.tf .tfcard{padding:12px 10px 14px}
+  body.tf .tfprev{grid-template-columns:1fr}
+}
+</style>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="description" content="تفسير القرآن الكريم — التفسير الميسر للسور مع الاستماع.">
+<meta name="keywords" content="تفسير القرآن، التفسير الميسر، تفسير السور، معاني القرآن، تفسير القرآن الكريم، تفسير آية، القرآن الكريم">
+<style>.seoh1{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}</style>
+<link rel="canonical" href="https://alqurankareem.github.io/tafsir.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="تفسير القرآن الكريم | التفسير الميسر لكل سور القرآن">
+<meta property="og:description" content="تفسير القرآن الكريم — التفسير الميسر للسور مع الاستماع.">
+<meta property="og:image" content="https://alqurankareem.github.io/assets/hero-ref2.webp">
+<meta property="og:url" content="https://alqurankareem.github.io/tafsir.html">
+<meta property="og:site_name" content="القرآن الكريم — استماع وتحميل">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="تفسير القرآن الكريم | التفسير الميسر لكل سور القرآن">
+<meta name="twitter:description" content="تفسير القرآن الكريم — التفسير الميسر للسور مع الاستماع.">
+<meta name="twitter:image" content="https://alqurankareem.github.io/assets/hero-ref2.webp">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://alqurankareem.github.io/"}, {"@type": "ListItem", "position": 2, "name": "تفسير القرآن الكريم", "item": "https://alqurankareem.github.io/tafsir.html"}]}]}</script>
+</head><body class="plain tf"><h1 class="seoh1">تفسير القرآن الكريم — التفسير الميسر</h1>
+<div class="topbar dk"><div class="wrap">
+<span><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.4-5.6 6.4-10.4A6.4 6.4 0 0 0 5.6 10.6C5.6 15.4 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.4"/></svg> موقعنا الموثوق لتحميل القرآن الكريم</span>
+<span style="margin-inline-start:auto"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.4 3.7 5.3 3.7 8.4S14.4 18 12 20.4c-2.4-2.4-3.7-5.3-3.7-8.4S9.6 6 12 3.6z"/></svg> العربية</span>
+<a class="tlink" href="terms.html"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7 2.6v5.9c0 4.4-3 7.5-7 9.4-4-1.9-7-5-7-9.4V5.8z"/></svg> الشروط والأحكام</a></div></div><div class="header"><div class="wrap">
+<div class="brand"><svg class="mark" width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#0F5B41"/><circle cx="32" cy="32" r="27" stroke="#C8A24A" stroke-width="1.1"/><path d="M18 40c5-3 9-3 14-1V26c-5-2-9-2-14 1v13z" fill="#F3E7C8"/><path d="M46 40c-5-3-9-3-14-1V26c5-2 9-2 14 1v13z" fill="#FBF3DF"/><path d="M32 25v14" stroke="#C8A24A" stroke-width="1.4"/><path d="M23 30h5M23 34h5M36 30h5M36 34h5" stroke="#D9C48E" stroke-width="1"/><path d="M32 12l2.4 3.6L38 16l-2.4 3.6L32 23l-3.6-3.4L26 16l3.6-.4z" fill="#E6CD92"/><path d="M18 44c9-4 19-4 28 0" stroke="#C8A24A" stroke-width="1.2"/></svg><div class="txt"><div class="bh1">القرآن الكريم</div>
+<div class="lat">ALQURAN ALKARIM</div><div class="tag">استماع وتحميل</div></div></div>
+<nav class="nav"><a class="" href="index.html">الرئيسية</a><a class="" href="mushaf.html">المصحف الشريف</a><a class="" href="tilawat.html">التلاوات</a><a class="" href="reciters.html">القرّاء</a><a class="" href="surahs.html">السور</a><a href="juz.html">الأجزاء</a><a class="on" href="tafsir.html">التفسير</a><a class="" href="adhkar.html">الأذكار والأدعية</a><a class="" href="ruqya.html">الرقية الشرعية</a><a class="" href="library.html">مكتبتي وختمتي</a></nav>
+<div class="acts"><a class="iconbtn favic" href="library.html#fav" title="المفضلة" aria-label="المفضلة"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg></a><span class="iconbtn"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></span>
+
+<a class="btn btn-line" href="download.html"><svg class="" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.6h2.9l1.5 3.9-2 1.4a11.2 11.2 0 0 0 5.5 5.5l1.4-2 3.9 1.5v2.9a2 2 0 0 1-2 2C10.6 18.9 5.1 13.4 4.2 5.6a2 2 0 0 1 2-2z"/></svg> حمّل التطبيق</a><a class="btn btn-line acctbtn" id="hdrAcct" href="library.html#acctCard" title="تسجيل الدخول" aria-label="تسجيل الدخول"><svg class="acctbtn-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.8 20.2c0-3.9 3.2-6.4 7.2-6.4s7.2 2.5 7.2 6.4"/></svg><span class="acctbtn-tx">دخول</span></a></div>
+</div></div>
+<div class="pdbanner"><picture><source media="(max-width:900px)" srcset="assets/banner-tafsir-m.png"><img src="assets/banner-tafsir.png" alt="بانر صفحة التفسير — تفسير القرآن الكريم" width="1406" height="312" decoding="async"></picture>
+<nav class="pdcrumb" aria-label="مسار التنقّل"><a href="index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="tafsir.html">التفسير</a><span class="sep" aria-hidden="true">›</span><span id="pdCrumbSurah">سورة البقرة</span><span class="sep" aria-hidden="true">›</span><span>الآية <b id="pdCrumbAyah">٢٥٥</b></span></nav>
+</div>
+
+
+
+
+
+
+<div class="wrap">
+  <div class="tffilters">
+    <div class="tffld w-su"><span class="val"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 6.4c2.6-1.2 4.8-1.2 7.2.6 2.4-1.8 4.6-1.8 7.2-.6v11.4c-2.6-1.2-4.8-1.2-7.2.6-2.4-1.8-4.6-1.8-7.2-.6z"/><path d="M10.8 7v11.4M13.2 7v11.4"/></svg><select id="suSel" aria-label="اختيار السورة"></select><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></span></div>
+    <div class="tffld w-ay"><span class="val"><select id="aySel" aria-label="رقم الآية"></select><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></span></div>
+    <div class="tffld w-ed"><span class="val"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c3-1.4 5.4-1.4 8 .6 2.6-2 5-2 8-.6v13.6c-3-1.4-5.4-1.4-8 .6-2.6-2-5-2-8-.6z"/><path d="M12 5.8v13.6"/></svg><select id="edSel" aria-label="اختيار التفسير"></select><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></span></div>
+    <div class="tfsrch"><input id="qSearch" type="search" placeholder="ابحث في التفسير..."><button class="tfsb" id="qBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.6"/><path d="M15.8 15.8L20 20"/></svg></button></div>
+  </div>
+  <div class="tfres" id="tfRes" hidden><div class="tfreshead"><b>نتائج البحث</b><span id="tfResScope"></span><button type="button" id="tfResClose" aria-label="إغلاق">&times;</button></div><div id="tfResList"></div></div>
+
+  <div class="tflayout">
+    <main class="tfmain">
+      <div class="tfcard">
+        <div class="tfchead">
+          <span class="tfpill"><i class="ros"></i><span id="cardPill">سورة البقرة - الآية ٢٥٥</span></span>
+          <span class="tfmeta" id="cardMeta"></span>
+        </div>
+        <div class="tfayah" id="cardAyah"></div>
+        <div class="tford"><svg width="300" height="16" viewBox="0 0 300 16" fill="none"><path d="M10 8H118" stroke="#C8A24A" stroke-width="1"/><path d="M182 8H290" stroke="#C8A24A" stroke-width="1"/><path d="M150 2l6 6-6 6-6-6z" fill="#C8A24A"/><circle cx="10" cy="8" r="2" fill="#C8A24A"/><circle cx="290" cy="8" r="2" fill="#C8A24A"/></svg></div>
+        <div class="tfbox">
+          <div class="tfbt"><span class="tfbi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2c3-1.4 5.4-1.4 8 .6 2.6-2 5-2 8-.6v13.6c-3-1.4-5.4-1.4-8 .6-2.6-2-5-2-8-.6z"/><path d="M12 5.8v13.6"/></svg></span><b>التفسير</b><span class="tfsrc" id="tafSrc"></span></div><div id="cardTaf" class="tfptxt"></div>
+        </div>
+        <div class="tffaida" id="cardNote"><i class="dia"></i><b>فائدة:</b> <span id="noteTxt"></span></div>
+        <div class="tfacts">
+          <a class="tfa1" id="actListen" role="button" tabindex="0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M8 5.4v13.2L19 12z" fill="currentColor"/></svg>استمع للآية</a>
+          <a class="tfa2" id="actCopy" role="button" tabindex="0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></svg>نسخ</a>
+          <a class="tfa2" id="actShare" role="button" tabindex="0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.6" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.4" r="2.6"/><path d="M8.4 10.7l7.2-3.8M8.4 13.3l7.2 3.8"/></svg>مشاركة</a>
+          <a class="tfa3" id="actPdf" role="button" tabindex="0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.6h8.4L19 8.2v12.2H6z"/><path d="M14 3.6v5h5"/></svg>طباعة / حفظ PDF</a>
+        </div>
+      </div>
+      <span class="tfmsg" id="actMsg"></span>
+      <div class="tfprev">
+        <a class="tfpn" id="navPrev" role="button" tabindex="0"><span class="tfpv"><b>الآية السابقة</b><span id="navPrevLbl">الآية ٢٥٤</span></span><span class="tfpico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></span></a>
+        <a class="tfpn" id="navNext" role="button" tabindex="0"><span class="tfpv"><b>الآية التالية</b><span id="navNextLbl">الآية ٢٥٦</span></span><span class="tfpico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></span></a>
+      </div>
+    </main>
+
+    <aside class="tfside">
+      <div class="tfquick">
+        <div class="tqq"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg><b>التنقّل السريع</b></div>
+        <div class="tfqsearch"><input placeholder="ابحث عن سورة..."><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A7A55" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.6 15.6L20 20"/></svg></div>
+        <div class="tfqlist" id="qList"></div>
+        <a class="tfqall" id="qAll" role="button" tabindex="0">عرض جميع السور <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></a>
+      </div>
+
+      <div class="tfagrid">
+        <b id="agTitle">آيات سورة البقرة</b>
+        <div class="tfahead"><span class="tfasrch"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8A7A55" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M15.6 15.6L20 20"/></svg><input id="agSearch" placeholder="ابحث عن رقم آية"></span></div>
+        <div class="tfachips" id="agChips"></div>
+      </div>
+
+      <div class="tfday">
+        <div class="tfdt"><svg width="14" height="14" viewBox="0 0 24 24" fill="#D9B45E"><path d="M12 2l2.6 6.8L21 11l-6.4 2.2L12 20l-2.6-6.8L3 11l6.4-2.2z"/></svg>آية اليوم وتفسيرها</div>
+        <div class="tfdbox" id="dayAyah"></div>
+        <div class="tfdmeta" id="dayMeta">سورة البقرة - الآية ١٥٣</div>
+        <p class="tfdp" id="dayTaf">أمر الله المؤمنين أن يستعينوا بالصبر والصلاة في كل ما يعرض لهم، وأخبر سبحانه أنه مع الصابرين بالتأييد والنصر.</p>
+        <a class="tfdbtn" id="dayBtn" role="button" tabindex="0">قراءة التفسير كاملًا <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></a>
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="footer"><div class="pat" style="background-image:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2288%22%20height%3D%2288%22%20viewBox%3D%220%200%2088%2088%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-opacity%3D%220.09%22%20stroke-width%3D%221%22%3E%3Cpath%20d%3D%22M44%206l9%2012%2015%200%200%2015%209%2011-9%2011%200%2015-15%200-9%2012-9-12-15%200%200-15-9-11%209-11%200-15%2015%200z%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%2216%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%226%22/%3E%3C/g%3E%3C/svg%3E")"></div><div class="wrap">
+<div class="fcols">
+<div class="fbrand"><svg class="mark" width="52" height="52" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="30" fill="#0F5B41"/><circle cx="32" cy="32" r="27" stroke="#C8A24A" stroke-width="1.1"/><path d="M18 40c5-3 9-3 14-1V26c-5-2-9-2-14 1v13z" fill="#F3E7C8"/><path d="M46 40c-5-3-9-3-14-1V26c5-2 9-2 14 1v13z" fill="#FBF3DF"/><path d="M32 25v14" stroke="#C8A24A" stroke-width="1.4"/><path d="M23 30h5M23 34h5M36 30h5M36 34h5" stroke="#D9C48E" stroke-width="1"/><path d="M32 12l2.4 3.6L38 16l-2.4 3.6L32 23l-3.6-3.4L26 16l3.6-.4z" fill="#E6CD92"/><path d="M18 44c9-4 19-4 28 0" stroke="#C8A24A" stroke-width="1.2"/></svg><h4>القرآن الكريم</h4><div class="lat">ALQURAN ALKARIM</div>
+<p>منصة عربية لنشر القرآن الكريم وتسهيل الوصول إليه لكل مسلم في الشرق الأوسط والعالم.</p>
+</div>
+<div class="fcol"><h5>معلومات</h5><a href="about.html">من نحن</a><a href="contact.html">اتصل بنا</a><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">الشروط والأحكام</a><a href="faq.html">الأسئلة الشائعة</a></div><div class="fcol"><h5>خدماتنا</h5><a href="mushaf.html">تحميل القرآن كاملًا</a><a href="tafsir.html">التفسير الميسر</a><a href="adhkar.html">الأذكار والأدعية</a><a href="download.html">تحميل التطبيق</a></div><div class="fcol"><h5>روابط سريعة</h5><a href="index.html">الرئيسية</a><a href="mushaf.html">المصحف الشريف</a><a href="tilawat.html">التلاوات</a><a href="reciters.html">القرّاء</a><a href="surahs.html">السور</a><a href="juz.html">الأجزاء</a><a href="library.html">مكتبتي وختمتي</a></div>
+<div class="fcol"><h5>الأذكار والأدعية</h5><a href="adhkar.html#tab=27">أذكار الصباح والمساء</a><a href="adhkar.html#tab=25">أذكار بعد الصلاة</a><a href="adhkar.html#tab=28">أذكار النوم</a><a href="adhkar.html#tab=1">أذكار الاستيقاظ</a><a href="ruqya.html">الرقية الشرعية</a></div>
+</div>
+<div class="fbot"><span>© ٢٠٢٦ القرآن الكريم - جميع الحقوق محفوظة</span>
+<span>صنع بحب لخدمة كتاب الله ♥</span></div></div></div>
+
+<script>
+(function(){
+ var AR='٠١٢٣٤٥٦٧٨٩';
+ function toEn(v){return String(v==null?'':v).replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(c){
+   var i=AR.indexOf(c); if(i>=0) return String(i); var j='۰۱۲۳۴۵۶۷۸۹'.indexOf(c); return j>=0?String(j):c; })}
+ function nm(t){return toEn(t).replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g,'')
+   .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ئ/g,'ي').replace(/ؤ/g,'و')
+   .replace(/ء/g,'').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().replace(/^سوره\s*/,'')}
+ var box=document.querySelector('.tfqsearch input'); if(!box) return;
+ var rows=[].slice.call(document.querySelectorAll('.tfqlist .qrow'));
+ var host=document.querySelector('.tfqlist');
+ var note=document.createElement('div');
+ note.className='tfqnone';
+ note.style.cssText='display:none;padding:14px 12px;font-size:13.5px;color:#8A7A55;line-height:1.9;text-align:center';
+ note.textContent='لا توجد سورة بهذا الاسم أو الرقم.';
+ if(host && host.parentNode) host.parentNode.insertBefore(note, host.nextSibling);
+ function run(){
+  var raw=box.value.trim(), en=toEn(raw), num=/^\d+$/.test(en)?String(parseInt(en,10)):null, needle=nm(raw), n=0;
+  rows.forEach(function(a){
+   var qn=toEn(((a.querySelector('.qn')||{}).textContent||'')).trim();
+   var qt=nm(((a.querySelector('.qt')||{}).textContent||''));
+   var ok = !raw || qn===num || qt.indexOf(needle)>=0;
+   a.style.display = ok ? '' : 'none'; if(ok) n++;
+  });
+  note.style.display = (raw && !n) ? '' : 'none';
+ }
+ box.addEventListener('input',run); box.addEventListener('search',run);
+})();
+</script>
+<script src="qmeta.js"></script>
+<script>
+(function(){
+ var AR='٠١٢٣٤٥٦٧٨٩';
+ function ar(n){return String(n).replace(/[0-9]/g,function(d){return AR[d]})}
+ function toEn(v){return String(v==null?'':v).replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(c){
+   var i=AR.indexOf(c); if(i>=0) return String(i);
+   var j='۰۱۲۳۴۵۶۷۸۹'.indexOf(c); return j>=0?String(j):c; })}
+ function nm(t){return toEn(t).replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g,'')
+   .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ئ/g,'ي').replace(/ؤ/g,'و')
+   .replace(/ء/g,'').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
+ function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+ var MARKS='\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0653\u0654\u0655\u0656\u0657\u0658\u0659\u065A\u065B\u065C\u065D\u065E\u065F\u0670\u06D6\u06D7\u06D8\u06D9\u06DA\u06DB\u06DC\u06DD\u06DE\u06DF\u06E0\u06E1\u06E2\u06E3\u06E4\u06E5\u06E6\u06E7\u06E8\u06E9\u06EA\u06EB\u06EC\u06ED\u0640\u0621';
+ var VARIANTS={'أ':'[أإآٱا]','إ':'[أإآٱا]','آ':'[أإآٱا]','ا':'[أإآٱا]','ٱ':'[أإآٱا]',
+               'ى':'[ىي]','ي':'[ىي]','ة':'[ةه]','ه':'[ةه]','ئ':'[ئي]','ؤ':'[ؤو]'};
+ function escRe(c){ return '\\^$.*+?()[]{}|/'.indexOf(c)>=0 ? '\\'+c : c; }
+ function rxFor(raw){
+   var q='', i, c;
+   for(i=0;i<raw.length;i++){ c=raw.charAt(i); if(MARKS.indexOf(c)<0) q+=c; }
+   q=q.replace(/\s+/g,' ').trim();
+   var out='';
+   for(i=0;i<q.length;i++){
+     c=q.charAt(i);
+     if(c===' '){ out+='[ ]+'; continue; }
+     out+=(VARIANTS[c]||escRe(c))+'[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]*';
+   }
+   try{ return new RegExp(out,'i'); }catch(e){ return new RegExp(escRe(raw),'i'); }
+ }
+ var SUR=[["الفاتحة", 7], ["البقرة", 286], ["آل عمران", 200], ["النساء", 176], ["المائدة", 120], ["الأنعام", 165], ["الأعراف", 206], ["الأنفال", 75], ["التوبة", 129], ["يونس", 109], ["هود", 123], ["يوسف", 111], ["الرعد", 43], ["إبراهيم", 52], ["الحجر", 99], ["النحل", 128], ["الإسراء", 111], ["الكهف", 110], ["مريم", 98], ["طه", 135], ["الأنبياء", 112], ["الحج", 78], ["المؤمنون", 118], ["النور", 64], ["الفرقان", 77], ["الشعراء", 227], ["النمل", 93], ["القصص", 88], ["العنكبوت", 69], ["الروم", 60], ["لقمان", 34], ["السجدة", 30], ["الأحزاب", 73], ["سبأ", 54], ["فاطر", 45], ["يس", 83], ["الصافات", 182], ["ص", 88], ["الزمر", 75], ["غافر", 85], ["فصلت", 54], ["الشورى", 53], ["الزخرف", 89], ["الدخان", 59], ["الجاثية", 37], ["الأحقاف", 35], ["محمد", 38], ["الفتح", 29], ["الحجرات", 18], ["ق", 45], ["الذاريات", 60], ["الطور", 49], ["النجم", 62], ["القمر", 55], ["الرحمن", 78], ["الواقعة", 96], ["الحديد", 29], ["المجادلة", 22], ["الحشر", 24], ["الممتحنة", 13], ["الصف", 14], ["الجمعة", 11], ["المنافقون", 11], ["التغابن", 18], ["الطلاق", 12], ["التحريم", 12], ["الملك", 30], ["القلم", 52], ["الحاقة", 52], ["المعارج", 44], ["نوح", 28], ["الجن", 28], ["المزمل", 20], ["المدثر", 56], ["القيامة", 40], ["الإنسان", 31], ["المرسلات", 50], ["النبإ", 40], ["النازعات", 46], ["عبس", 42], ["التكوير", 29], ["الانفطار", 19], ["المطففين", 36], ["الانشقاق", 25], ["البروج", 22], ["الطارق", 17], ["الأعلى", 19], ["الغاشية", 26], ["الفجر", 30], ["البلد", 20], ["الشمس", 15], ["الليل", 21], ["الضحى", 11], ["الشرح", 8], ["التين", 8], ["العلق", 19], ["القدر", 5], ["البينة", 8], ["الزلزلة", 8], ["العاديات", 11], ["القارعة", 11], ["التكاثر", 8], ["العصر", 3], ["الهمزة", 9], ["الفيل", 5], ["قريش", 4], ["الماعون", 7], ["الكوثر", 3], ["الكافرون", 6], ["النصر", 3], ["المسد", 5], ["الإخلاص", 4], ["الفلق", 5], ["الناس", 6]], EDS=[["16", "التفسير الميسر", 6236], ["91", "تفسير السعدي", 6177], ["90", "تفسير القرطبي", 6235], ["14", "تفسير ابن كثير", 6205], ["15", "تفسير الطبري", 6196], ["94", "تفسير البغوي", 6236], ["523", "تفسير الجلالين", 6010], ["93", "تفسير الوسيط", 6108], ["496", "تفسير زاد المسير", 6236], ["509", "تفسير المحرر الوجيز", 6236]], TOTAL=6236;
+ var el=function(id){return document.getElementById(id)};
+ var st={s:2,a:255,e:'16'};
+ var q=(location.search||'').replace(/^\?/,'').split('&').reduce(function(o,p){
+   var k=p.split('=')[0],v=decodeURIComponent(p.split('=')[1]||'');
+   if(k) o[k]=v; return o;},{});
+ if(q.s) st.s=Math.max(1,Math.min(114,parseInt(toEn(q.s),10)||2));
+ if(q.e&&EDS.some(function(x){return x[0]===q.e})) st.e=q.e;
+ if(q.a) st.a=Math.max(1,parseInt(toEn(q.a),10)||1);
+ try{ var saved=localStorage.getItem('qtf'); if(!q.e&&saved&&EDS.some(function(x){return x[0]===saved})) st.e=saved; }catch(e){}
+ st.a=Math.max(1,Math.min(SUR[st.s-1][1],st.a));
+
+ function edName(id){for(var i=0;i<EDS.length;i++) if(EDS[i][0]===id) return EDS[i][1]; return ''}
+ function edCov(id){for(var i=0;i<EDS.length;i++) if(EDS[i][0]===id) return EDS[i][2]; return 0}
+ function msg(t,err){var m=el('actMsg'); if(!m) return; m.textContent=t||''; m.className='tfmsg'+(err?' err':'')}
+
+ var tq={}, tt={};
+ function ensureText(s,ok,fail){
+   if(window.QT&&window.QT[s]) return ok();
+   if(tq[s]){ tq[s].push([ok,fail]); return; }
+   tq[s]=[[ok,fail]];
+   var sc=document.createElement('script'); sc.src='qtext/'+s+'.js';
+   sc.onload=function(){ var w=tq[s]; delete tq[s]; w.forEach(function(p){p[0]()}) };
+   sc.onerror=function(){ var w=tq[s]; delete tq[s]; w.forEach(function(p){p[1]&&p[1]()}) };
+   document.head.appendChild(sc);
+ }
+ function ensureTaf(s,e,ok,fail){
+   var k=s+':'+e;
+   if(window.TF&&window.TF[s]&&window.TF[s][e]) return ok();
+   if(tt[k]){ tt[k].push([ok,fail]); return; }
+   tt[k]=[[ok,fail]];
+   var sc=document.createElement('script'); sc.src='tafsir/'+e+'/'+s+'.js';
+   sc.onload=function(){ var w=tt[k]; delete tt[k]; w.forEach(function(p){p[0]()}) };
+   sc.onerror=function(){ var w=tt[k]; delete tt[k]; w.forEach(function(p){p[1]&&p[1]()}) };
+   document.head.appendChild(sc);
+ }
+
+ var edSel=el('edSel'), suSel=el('suSel'), aySel=el('aySel');
+ EDS.forEach(function(x){ var o=document.createElement('option'); o.value=x[0]; o.textContent=x[1]; edSel.appendChild(o); });
+ SUR.forEach(function(x,i){ var o=document.createElement('option'); o.value=String(i+1); o.textContent=ar(i+1)+' — سورة '+x[0]; suSel.appendChild(o); });
+
+ function fillAyahs(){
+   var cnt=SUR[st.s-1][1];
+   aySel.innerHTML='';
+   for(var i=1;i<=cnt;i++){ var o=document.createElement('option'); o.value=String(i); o.textContent=ar(i); aySel.appendChild(o); }
+   aySel.value=String(st.a);
+ }
+
+ function ayahText(s,a){
+   var list=window.QT&&window.QT[s]; if(!list) return '';
+   for(var i=0;i<list.length;i++) if(list[i].a===a) return list[i].t;
+   return '';
+ }
+ function tafOf(s,e,a){
+   var d=window.TF&&window.TF[s]&&window.TF[s][e]; if(!d) return null;
+   var t=d[String(a)]; return (t&&t.trim())?t:null;
+ }
+ function render(){
+   var s=st.s,a=st.a,e=st.e,cnt=SUR[s-1][1],name=SUR[s-1][0];
+   el('cardPill').textContent='سورة '+name+' - الآية '+ar(a);
+   var meta=window.QM&&window.QM[s+':'+a];
+   el('cardMeta').innerHTML = meta ? ('<i class="orn"></i>الجزء '+ar(meta[0])+'<i class="orn"></i>الصفحة '+ar(meta[1])) : '';
+   el('noteTxt').textContent = meta
+     ? ('الآية '+ar(a)+' من سورة '+name+'، وتقع في الجزء '+ar(meta[0])+'، الصفحة '+ar(meta[1])+' من المصحف.')
+     : ('الآية '+ar(a)+' من سورة '+name+'.');
+   el('tafSrc').textContent = edName(e) + (edCov(e)>=TOTAL
+     ? (' · يغطّي المصحف كاملًا ('+ar(TOTAL)+' آية)')
+     : (' · يغطّي '+ar(edCov(e))+' آية من '+ar(TOTAL)));
+   el('cardAyah').innerHTML='جارٍ تحميل النص…';
+   el('cardTaf').innerHTML='';
+   ensureText(s,function(){
+     var t=ayahText(s,a);
+     el('cardAyah').innerHTML = (t?esc(t):'تعذر تحميل نص الآية')+'<span class="aynum">'+ar(a)+'</span>';
+     paintTaf();
+   },function(){ el('cardAyah').textContent='تعذر تحميل نص الآية'; });
+   var prev = a>1 ? {s:s,a:a-1} : (s>1 ? {s:s-1,a:SUR[s-2][1]} : null);
+   var next = a<cnt ? {s:s,a:a+1} : (s<114 ? {s:s+1,a:1} : null);
+   el('navPrev').className='tfpn'+(prev?'':' off');
+   el('navNext').className='tfpn'+(next?'':' off');
+   el('navPrevLbl').textContent = prev ? ('الآية '+ar(prev.a)) : 'أول آية';
+   el('navNextLbl').textContent = next ? ('الآية '+ar(next.a)) : 'آخر آية';
+   el('navPrev').setAttribute('data-go', prev?prev.s+':'+prev.a:'');
+   el('navNext').setAttribute('data-go', next?next.s+':'+next.a:'');
+   el('agTitle').textContent='آيات سورة '+name;
+   buildChips();
+   buildDay();
+   fillAyahs();
+   suSel.value=String(s); edSel.value=e;
+   try{ history.replaceState(null,'','?s='+s+'&a='+a+'&e='+e); }catch(err){}
+   paintList();
+ }
+ function paintTaf(){
+   var box=el('cardTaf');
+   box.innerHTML='جارٍ تحميل التفسير…';
+   ensureTaf(st.s,st.e,function(){
+     var t=tafOf(st.s,st.e,st.a);
+     if(!t){ box.innerHTML='<p class="tfempty">لا يوجد تفسير لهذه الآية في '+esc(edName(st.e))+
+       '. المتوفر من هذا الكتاب '+ar(edCov(st.e))+' آية من '+ar(TOTAL)+'.</p>'; return; }
+     box.innerHTML=t.split(/\n{2,}/).map(function(p){return '<p>'+esc(p).replace(/\n/g,' ')+'</p>'}).join('');
+   },function(){
+     box.innerHTML='<p class="tfempty">تعذر تحميل التفسير. تأكد من الاتصال وأعد المحاولة.</p>';
+   });
+ }
+
+ function buildChips(){
+   var box=el('agChips'), cnt=SUR[st.s-1][1], h='';
+   for(var i=1;i<=cnt;i++) h+='<a class="achip'+(i===st.a?' on':'')+'" data-a="'+i+'">'+ar(i)+'</a>';
+   box.innerHTML=h;
+   var on=box.querySelector('.achip.on');
+   if(on) box.scrollTop=Math.max(0,on.offsetTop-box.clientHeight/2+16);
+ }
+
+ var listAll=false;
+ function paintList(){
+   var box=el('qList'), h='', n=listAll?114:8;
+   for(var i=0;i<n;i++){
+     h+='<a class="qrow'+(i+1===st.s?' on':'')+'" data-s="'+(i+1)+'"><span class="qn">'+ar(i+1)+
+        '</span><span class="qt">'+esc(SUR[i][0])+'</span><span class="qc">'+ar(SUR[i][1])+' آية</span></a>';
+   }
+   box.innerHTML=h;
+   box.className='tfqlist'+(listAll?' all':'');
+   el('qAll').textContent = listAll ? 'إظهار أقل' : 'عرض جميع السور';
+   var on=box.querySelector('.qrow.on');
+   if(listAll&&on) box.scrollTop=Math.max(0,on.offsetTop-box.clientHeight/2+16);
+ }
+
+ function buildDay(){
+   var s=st.s, cnt=SUR[s-1][1];
+   var now=new Date();
+   var seed=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+   var a=(seed%cnt)+1;
+   el('dayMeta').textContent='سورة '+SUR[s-1][0]+' - الآية '+ar(a);
+   el('dayBtn').setAttribute('data-a',a);
+   el('dayAyah').innerHTML='جارٍ التحميل…';
+   ensureText(s,function(){
+     el('dayAyah').innerHTML=esc(ayahText(s,a))+'<span class="aynum sm">'+ar(a)+'</span>';
+     ensureTaf(s,st.e,function(){
+       var t=tafOf(s,st.e,a);
+       el('dayTaf').textContent = t ? (t.length>240?t.slice(0,240).replace(/\s+\S*$/,'')+'…':t)
+         : 'لا يوجد تفسير لهذه الآية في '+edName(st.e)+'.';
+     },function(){ el('dayTaf').textContent='تعذر تحميل التفسير.'; });
+   },function(){ el('dayAyah').textContent='تعذر تحميل نص الآية'; });
+ }
+
+ var resBox=el('tfRes'), resList=el('tfResList'), resScope=el('tfResScope');
+ el('tfResClose').onclick=function(){ resBox.hidden=true; };
+ function runSearch(){
+   var raw=el('qSearch').value.trim();
+   if(!raw){ resBox.hidden=true; return; }
+   var en=toEn(raw), num=/^\d+$/.test(en)?parseInt(en,10):null;
+   if(num!==null){
+     if(num>=1&&num<=SUR[st.s-1][1]){ setAyah(st.s,num); resBox.hidden=true; return; }
+     resBox.hidden=false; resScope.textContent='في تفسير سورة '+SUR[st.s-1][0];
+     resList.innerHTML='<div class="tfempty">رقم الآية لازم يكون بين '+ar(1)+' و'+ar(SUR[st.s-1][1])+
+       ' في سورة '+esc(SUR[st.s-1][0])+'.</div>';
+     return;
+   }
+   resBox.hidden=false;
+   resScope.textContent='في تفسير سورة '+SUR[st.s-1][0]+' — '+edName(st.e);
+   resList.innerHTML='<div class="tfempty">جارٍ تحميل التفسير…</div>';
+   ensureTaf(st.s,st.e,function(){
+     var d=window.TF[st.s][st.e]||{}, rx=rxFor(raw), hits=[], k, t;
+     for(k in d){
+       t=d[k]; if(!t||!t.trim()) continue;
+       rx.lastIndex=0;
+       if(rx.test(t)) hits.push(parseInt(k,10));
+     }
+     hits.sort(function(x,y){return x-y});
+     if(!hits.length){
+       resList.innerHTML='<div class="tfempty">لا توجد نتائج في تفسير سورة '+esc(SUR[st.s-1][0])+
+         '. البحث يغطّي السورة المختارة فقط — اختر سورة أخرى للبحث فيها.</div>';
+       return;
+     }
+     resList.innerHTML=hits.map(function(a){
+       var txt=d[String(a)];
+       rx.lastIndex=0;
+       var m=rx.exec(txt);
+       var idx=m?m.index:0, len=m&&m[0]?m[0].length:raw.length;
+       var s0=Math.max(0,idx-70), e0=Math.min(txt.length,idx+len+150);
+       return '<a class="tfrow" data-a="'+a+'"><span class="tfrowN">'+ar(a)+'</span><span class="tfrowT">'+
+         (s0>0?'… ':'')+esc(txt.slice(s0,idx))+'<mark>'+esc(txt.slice(idx,idx+len))+'</mark>'+
+         esc(txt.slice(idx+len,e0))+(e0<txt.length?'…':'')+'</span></a>';
+     }).join('');
+     resScope.textContent='في تفسير سورة '+SUR[st.s-1][0]+' — '+edName(st.e)+' · '+ar(hits.length)+' نتيجة';
+   },function(){
+     resList.innerHTML='<div class="tfempty">تعذر تحميل التفسير. تأكد من الاتصال وأعد المحاولة.</div>';
+   });
+ }
+ var tmr=null;
+ el('qSearch').addEventListener('input',function(){ clearTimeout(tmr); tmr=setTimeout(runSearch,260); });
+ el('qSearch').addEventListener('keydown',function(e){ if(e.key==='Enter'){ clearTimeout(tmr); runSearch(); } });
+ el('qBtn').addEventListener('click',runSearch);
+ resList.addEventListener('click',function(e){
+   var r=e.target.closest('.tfrow'); if(!r) return;
+   setAyah(st.s, parseInt(r.getAttribute('data-a'),10));
+   resBox.hidden=true;
+ });
+
+ var au=new Audio(), playing=false;
+ function audioUrl(s,a){
+   var p=function(n,l){ n=String(n); while(n.length<l) n='0'+n; return n; };
+   if(window.reciterUrl){ var u=window.reciterUrl(s,a); if(u) return u; }
+    return 'https://everyayah.com/data/Alafasy_128kbps/'+p(s,3)+p(a,3)+'.mp3';
+ }
+ var IC_PLAY='<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M8 5.4v13.2L19 12z" fill="currentColor"/></svg>';
+ var IC_PAUSE='<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="5.4" width="3.6" height="13.2" rx="1.2"/><rect x="13.4" y="5.4" width="3.6" height="13.2" rx="1.2"/></svg>';
+ function listenBtn(on){
+   var b=el('actListen'); if(!b) return;
+   b.classList.toggle('on',!!on);
+   b.innerHTML=(on?IC_PAUSE:IC_PLAY)+(on?'إيقاف التلاوة':'استمع للآية');
+   b.setAttribute('aria-label',on?'إيقاف التلاوة':'استمع للآية');
+ }
+ el('actListen').addEventListener('click',function(){
+   if(playing){ au.pause(); playing=false; listenBtn(false); msg(''); return; }
+   au.src=audioUrl(st.s,st.a);
+   var self=this;
+   au.play().then(function(){ playing=true; listenBtn(true); msg('جارٍ تشغيل تلاوة الآية — '+(window.reciterName?window.reciterName():'مشاري العفاسي')); })
+     .catch(function(){ playing=false; listenBtn(false); msg('تعذر تشغيل التلاوة. جرّب تاني.',true); });
+ });
+ au.addEventListener('ended',function(){ playing=false; listenBtn(false); msg(''); });
+ document.addEventListener('reciterchange',function(){ if(playing){au.pause();playing=false;} listenBtn(false); msg(''); });
+ au.addEventListener('error',function(){ playing=false; listenBtn(false); msg('تعذر تشغيل التلاوة. جرّب تاني.',true); });
+
+ el('actCopy').addEventListener('click',function(){
+   var t=ayahText(st.s,st.a), tf=tafOf(st.s,st.e,st.a);
+   var txt='سورة '+SUR[st.s-1][0]+' — الآية '+ar(st.a)+'\n'+t+(tf?'\n\n'+tf:'');
+   var done=function(){ msg('تم نسخ الآية والتفسير'); };
+   var bad=function(){ msg('تعذر النسخ',true); };
+   function legacy(){
+     try{ var ta=document.createElement('textarea'); ta.value=txt; ta.setAttribute('readonly','');
+       ta.style.position='fixed'; ta.style.top='-1000px'; document.body.appendChild(ta);
+       ta.select(); var ok=document.execCommand('copy'); document.body.removeChild(ta);
+       ok?done():bad(); }catch(e){ bad(); }
+   }
+   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,legacy);
+   else legacy();
+ });
+ el('actShare').addEventListener('click',function(){
+   var url=location.href.split('#')[0];
+   if(navigator.share){ navigator.share({title:'تفسير سورة '+SUR[st.s-1][0]+' - الآية '+ar(st.a),url:url})
+     .then(function(){msg('تمت المشاركة')},function(){msg('')}); return; }
+   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url)
+     .then(function(){msg('تم نسخ رابط الآية')},function(){msg('تعذر النسخ',true)});
+   else msg('المشاركة غير مدعومة في هذا المتصفح',true);
+ });
+ el('actPdf').addEventListener('click',function(){ msg('اختر «حفظ كـ PDF» من نافذة الطباعة'); setTimeout(function(){window.print()},120); });
+
+ function setAyah(s,a){
+   st.s=Math.max(1,Math.min(114,s)); st.a=Math.max(1,Math.min(SUR[st.s-1][1],a));
+   msg(''); render();
+ }
+ el('suSel').addEventListener('change',function(){ setAyah(parseInt(this.value,10),1); });
+ el('aySel').addEventListener('change',function(){ setAyah(st.s,parseInt(this.value,10)); });
+ el('edSel').addEventListener('change',function(){ st.e=this.value; try{localStorage.setItem('qtf',st.e)}catch(e){} render(); });
+ el('navPrev').addEventListener('click',function(){ var g=this.getAttribute('data-go'); if(!g) return; var p=g.split(':'); setAyah(+p[0],+p[1]); });
+ el('navNext').addEventListener('click',function(){ var g=this.getAttribute('data-go'); if(!g) return; var p=g.split(':'); setAyah(+p[0],+p[1]); });
+ el('agChips').addEventListener('click',function(e){ var c=e.target.closest('.achip'); if(!c) return; setAyah(st.s,parseInt(c.getAttribute('data-a'),10)); });
+ el('qList').addEventListener('click',function(e){ var r=e.target.closest('.qrow'); if(!r) return; setAyah(parseInt(r.getAttribute('data-s'),10),1); });
+ el('qAll').addEventListener('click',function(){ listAll=!listAll; paintList(); });
+ el('dayBtn').addEventListener('click',function(){ setAyah(st.s,parseInt(this.getAttribute('data-a'),10)); });
+
+ el('agSearch').addEventListener('input',function(){
+   var raw=this.value.trim(), en=toEn(raw);
+   var chips=el('agChips').querySelectorAll('.achip');
+   for(var i=0;i<chips.length;i++){
+     var c=chips[i], ok=!raw||toEn(c.textContent).indexOf(en)>=0;
+     c.style.display=ok?'':'none';
+   }
+ });
+
+ render();
+})();
+</script>
+<script>
+(function(){
+  var pill=document.getElementById('cardPill');
+  var su=document.getElementById('pdCrumbSurah');
+  var ay=document.getElementById('pdCrumbAyah');
+  if(!pill||!su||!ay) return;
+  function sync(){
+    var t=(pill.textContent||'').trim();
+    var m=t.split(/\s+-\s+/);
+    if(m.length===2){ su.textContent=m[0].trim(); ay.textContent=m[1].replace('الآية','').trim(); }
+  }
+  try{ new MutationObserver(sync).observe(pill,{childList:true,characterData:true,subtree:true}); }catch(e){}
+  document.addEventListener('change',function(){ setTimeout(sync,120); },true);
+  document.addEventListener('click',function(){ setTimeout(sync,160); },true);
+  sync();
+})();
+</script>
+<script src="assets/reciters-data.js"></script>
+<script src="assets/reciters-ayat.js"></script>
+<script src="assets/reciter-pick.js"></script>
+<script src="assets/taf-size.js"></script>
+<script src="assets/qdd.js" defer></script>
+<script src="assets/account-config.js"></script>
+<script src="assets/auth.js"></script>
+<script src="assets/acct-extra.js"></script>
+<script src="assets/hdr-acct.js"></script>
+
+</body></html>
