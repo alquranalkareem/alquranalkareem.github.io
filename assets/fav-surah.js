@@ -22,7 +22,7 @@
     b.setAttribute('aria-label', 'إضافة إلى المفضلة');
     b.setAttribute('aria-pressed', 'false');
     b.setAttribute('title', 'إضافة إلى المفضلة');
-    b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg><span class="favlbl vh">أضف للمفضلة</span>';
+    b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8A24A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/></svg><span class="favlbl vh">أضف للمفضلة</span>';
     /* النجمة جنب اسم السورة جوه شريط العنوان: نقيس آخر حبر في صف العنوان ونحطها بعده */
     var band = document.querySelector('.pdbanner.sbanner') || document.querySelector('.pdbanner');
     if (band) { band.appendChild(b); } else { wrap.appendChild(b); }
@@ -35,9 +35,9 @@
       : '';
     var st = document.createElement('style');
     st.textContent = '.pdbanner.sbanner{position:relative}'
-      + '.herofav{position:absolute;left:auto;right:6px;top:47%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:0;background:none;color:#C8A24A;border-radius:50%;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}'
-      + '.herofav svg{display:block;width:19px;height:19px}'
-      + '.herofav svg path{fill:currentColor;stroke:none}'
+      + '.herofav{position:absolute;left:auto;right:6px;top:45%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:0;background:none;color:#C8A24A;border-radius:50%;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}'
+      + '.herofav svg{display:block;width:22px;height:22px}'
+      + '.herofav svg path{fill:#FFFFFF;stroke:#C8A24A;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}'
       + STAR_LOOK
       + '.herofav:focus-visible{outline:2px solid #C8A24A;outline-offset:2px}';
     document.head.appendChild(st);
@@ -63,20 +63,13 @@
       } catch (e) { return -1; }
       return -1;
     }
+    /* مكان ثابت على شمال الاسم — مش بيعتمد على قياس حبر العنوان */
     function place() {
-      var img = band && band.querySelector('img');
-      if (!band || !img || !img.naturalWidth) return;
-      var bw = band.clientWidth, sw = 19, pad = Math.max(0, (STAR_W() - 19) / 2);
-      var r = inkEdge(img);
-      var left = -1;
-      if (r > 0) {
-        var ratio = bw / img.naturalWidth;
-        left = Math.round(r * ratio - 8 - sw - pad);
-      }
-      var maxLeft = bw - STAR_W() - 4;
-      if (left < 0) left = maxLeft;
+      var bw = band ? band.clientWidth : 0;
+      if (!bw) return;
+      var left = 10, maxLeft = bw - STAR_W() - 4;
       if (left > maxLeft) left = maxLeft;
-      if (left < -6) left = -6;
+      if (left < 0) left = 0;
       b.style.left = left + 'px';
       b.style.right = 'auto';
     }
