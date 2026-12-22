@@ -25,7 +25,7 @@
   }
   function flat() {
     lists().forEach(function (k) { for (var i = 0; i < k.length; i++) { k[i].style.height = (baseH[i] || 10) + 'px'; k[i].style.background = ''; } });
-    gain = 0;
+    gGain = 0;
   }
   /* لازم crossOrigin قبل تحميل الصوت، وإلا الجراف بيبقى ملوّث والمحلّل بيرجّع أصفار
      (archive.org بيبعت Access-Control-Allow-Origin: * فالسماح موجود) */
@@ -73,31 +73,37 @@
     try { document.addEventListener(ev, prime, { capture: true, passive: true }); } catch (e) { document.addEventListener(ev, prime, true); }
   });
 
+  var gGain = 0, hiS = 32;
   function paint() {
     var ls = lists(); if (!ls.length) return;
     if (!an || !dat) { attach(); if (!an || !dat) { flat(); return; } }
     an.getByteFrequencyData(dat);
-    var L = dat.length, raw = [], i, gmax = 0;
+    var L = dat.length, i, gmax = 0, hi = 0;
+    for (i = L - 1; i >= 0; i--) { if ((dat[i] || 0) > 2) { hi = i; break; } }
+    hiS = Math.max(hi, Math.round(hiS * 0.99), 24);
     var n = 0; ls.forEach(function (k) { if (k.length > n) n = k.length; });
+    var raw = [];
     for (i = 0; i < n; i++) {
       var t = n > 1 ? i / (n - 1) : 0;
-      var k2 = Math.round((Math.pow(L, t) - 1) * 0.62);
+      var hiUse = Math.max(20, Math.round(hiS * 0.9));
+      var k2 = Math.round(Math.pow(hiUse + 1, t) - 1);
       if (k2 > L - 1) k2 = L - 1; if (k2 < 0) k2 = 0;
       var a = dat[Math.max(0, k2 - 1)] || 0, b = dat[k2] || 0, c = dat[Math.min(L - 1, k2 + 1)] || 0;
       var v = ((a + b * 2 + c) / 4) / 255;
       raw[i] = v; if (v > gmax) gmax = v;
     }
     if (gmax === 0) { flat(); return; }
-    gain = Math.max(gmax, gain * 0.985);
-    ls.forEach(function (kids) {
-      for (var j = 0; j < kids.length; j++) {
-        var norm = Math.pow(raw[j] / (gain || 1), 0.5);
-        if (norm > 1) norm = 1;
-        if (norm < 0.06) norm = 0.06;
-        kids[j].style.height = Math.round(9 + norm * 57) + 'px';
-        kids[j].style.background = '';
-      }
-    });
+    gGain = Math.max(gmax, gGain * 0.985);
+    for (i = 0; i < n; i++) {
+      var norm = Math.pow(raw[i] / (gGain || 1), 0.5) * (1 + 0.35 * (n > 1 ? i / (n - 1) : 0));
+      if (norm > 1) norm = 1;
+      if (norm < 0.12) norm = 0.12;
+      ls.forEach(function (kids) {
+        if (!kids[i]) return;
+        kids[i].style.height = Math.round(9 + norm * 57) + 'px';
+        kids[i].style.background = '';
+      });
+    }
   }
   function loop() {
     raf = 0;

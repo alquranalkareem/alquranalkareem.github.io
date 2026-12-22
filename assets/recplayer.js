@@ -167,27 +167,31 @@
     }
     /* كل عمود لازم يتحرك: توزيع لوغاريتمي على كل البِنات، ومكسب عام بطيء التلاشي
        مع رفع القوة الكسرية عشان الأعمدة الهادية تبان، وأرضية صغيرة عشان مفيش عمود ميت */
-    var gGain=0, avg=[];
+    var gGain=0, hiS=32;
     function barsFromAudio(){
       if(!wbars.length) return;
       if(!an||!dat){ barsFlat(); return; }
       an.getByteFrequencyData(dat);
-      var n=wbars.length, L=dat.length, raw=[], i, gmax=0;
+      var n=wbars.length, L=dat.length, i, gmax=0, hi=0;
+      for(i=L-1;i>=0;i--){ if((dat[i]||0)>2){ hi=i; break; } }   /* آخر بِن فيه إشارة */
+      hiS=Math.max(hi, Math.round(hiS*0.99), 24);
+      var raw=[];
       for(i=0;i<n;i++){
         var t=n>1?i/(n-1):0;
-        var k=Math.round((Math.pow(L,t)-1)*0.62);       /* لوغاريتمي على النطاق المسموع (فوق كده سكوت) */
+        var hiUse=Math.max(20,Math.round(hiS*0.9));   /* نقف قبل آخر البِنات الفاضية */
+        var k=Math.round(Math.pow(hiUse+1,t)-1);
         if(k>L-1) k=L-1; if(k<0) k=0;
         var a=dat[Math.max(0,k-1)]||0, b=dat[k]||0, c=dat[Math.min(L-1,k+1)]||0;
         var v=((a+b*2+c)/4)/255;
         raw[i]=v; if(v>gmax) gmax=v;
       }
-      if(gmax===0){ barsFlat(); return; }              /* مفيش قراءة حقيقية = سكون */
-      gGain=Math.max(gmax, gGain*0.985);               /* مكسب عام بطيء التلاشي */
+      if(gmax===0){ barsFlat(); return; }
+      gGain=Math.max(gmax, gGain*0.985);
       for(i=0;i<n;i++){
-        var norm=Math.pow(raw[i]/(gGain||1), 0.5);        /* جذر: بيرفع الأعمدة الهادية */
+        var norm=Math.pow(raw[i]/(gGain||1), 0.5)*(1+0.35*(n>1?i/(n-1):0));  /* دعم النص العلوي */
         if(norm>1) norm=1;
-        if(norm<0.06) norm=0.06;                          /* أرضية: مفيش عمود ساكن */
-        wbars[i].style.height=Math.round(9+norm*57)+'px';   /* ١.٥× الطول القديم */
+        if(norm<0.12) norm=0.12;
+        wbars[i].style.height=Math.round(9+norm*57)+'px';
         wbars[i].style.background=mixc(CY,GD,Math.max(0,(norm-0.55)/0.45));
       }
     }
