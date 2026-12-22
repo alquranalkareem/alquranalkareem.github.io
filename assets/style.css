@@ -3215,7 +3215,7 @@ body.su1.night .rsel-row.on{background:#1B4B3B}
 
 /* كارت القارئ في صفحة القرّاء: دايرة بحلقة دهبي، أو دايرة السنابل لو مفيش صورة */
 .rcbook.round{width:134px;height:134px;margin:16px auto 6px;background:none}
-.rcbook.round img.rph{width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid #C9A45C;
+.rcbook.round img.rph{width:100%;height:100%;object-fit:cover;border-radius:50%;border:0;
   padding:3px;background:#fff;box-shadow:0 8px 18px rgba(31,60,45,.16);filter:none}
 .rcbook.round img.rph-ph{width:124%;height:124%;object-fit:contain;margin:-12%;filter:none}
 
@@ -3551,7 +3551,7 @@ html.am-open,body.am-open{overflow:hidden}
 
 /* ---------- reciter hero fixes ---------- */
 body.rcp .cardtop{aspect-ratio:1089/600}
-body.rcp .rphoto{background:#F7F0DE url(assets/rec-ph.png) center/cover no-repeat}
+body.rcp .rphoto{background:none}
 body.rcp .ovs b:empty{display:inline-block;width:46px;height:15px;border-radius:6px;
   background:linear-gradient(90deg,#EFE6CE,#E4D6B4,#EFE6CE);background-size:200% 100%;animation:sk 1.1s linear infinite}
 @keyframes sk{to{background-position:-200% 0}}
@@ -3633,4 +3633,13 @@ body.su1 .sqtext .sqan,body.su1 .sqtext .sqan *{font-family:KFGQPC,"KFGQPC Hafs"
 /* ===== v1.30: الهيرو في وضع الديسكتوب على العروض الضيقة — الأزرار كانت بتتقص تحت الشريط الأبيض ===== */
 @media (min-width:861px) and (max-width:1279px){
   .hero2{min-height:600px}
+}
+
+/* الهيدر: منع أي خروج أفقي بين 1121 و1400 */
+.header .wrap{min-width:0}
+.header .nav{min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.header .nav::-webkit-scrollbar{display:none;width:0;height:0}
+@media (min-width:1121px) and (max-width:1400px){
+  .nav{font-size:13.5px}
+  .nav a{padding:8px 9px}
 }

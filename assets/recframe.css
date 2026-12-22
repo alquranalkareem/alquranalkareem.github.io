@@ -1,0 +1,48 @@
+/* ===== الإطار الذهبي المشترك (كل سطح فيه صورة قارئ) =====
+   الحلقة الداخلية = حرف الصورة بالظبط + تداخل 1px من كل ناحية يخفي خط الأنترلاس.
+   الحساب: الصورة قطرها D، الوسام عرضه M = (D-2)/0.84، ومركز الحلقة عند 0.46 من عرض الوسام.
+   فالإطار بيخرج عن الصورة: يسار/يمين (-9.524% + 1.19px)، فوق (-4.762% + 1.095px)،
+   عرض (119.048% - 2.381px)، ارتفاع (126.19% - 2.52px). مفيش أي كريمي ولا أخضر. */
+body.rcp .rphoto,
+body.rcp .dthumb,
+.rcbook.round,
+body.rcp .rother .ring{
+  position:relative;
+  display:block!important;
+  border:0!important;
+  box-shadow:none!important;
+  background:none!important;
+  overflow:visible!important;
+}
+body.rcp .rphoto::after,
+body.rcp .dthumb::after,
+.rcbook.round::after,
+body.rcp .rother .ring::after{
+  content:""!important;
+  position:absolute!important;
+  inset:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  left:calc(-9.524% + 1.19px)!important;
+  top:calc(-4.762% + 1.095px)!important;
+  width:calc(119.048% - 2.381px)!important;
+  height:calc(126.19% - 2.52px)!important;
+  background:url(medallion3.png) center/100% 100% no-repeat!important;
+  pointer-events:none!important;
+  z-index:6!important;
+}
+body.rcp .rphoto img,
+body.rcp .dthumb img,
+.rcbook.round img.rph{
+  border:0!important;
+  padding:0!important;
+  background:none!important;
+  box-shadow:none!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+/* الوسام القديم (صورة+حلقة CSS) مالوش لزمة بعد الإطار الجديد */
+body.rcp .rmed,body.rcp .rgold{display:none!important}
+/* لافتة "قارئ معتمد" تحت الإطار، بين السبلة، ومش لامسة الصورة */
+body.rcp .rver{top:86.5%!important}

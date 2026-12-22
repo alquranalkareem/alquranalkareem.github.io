@@ -9,14 +9,14 @@ body.rcp .rphoto{margin-top:-70px!important}
 body.rcp .dock{display:grid!important;grid-template-columns:auto auto 1fr;grid-template-areas:"who who who" "wave wave wave" "ctl dic time";
   gap:12px 10px!important;align-items:center;padding:14px!important;border-radius:18px!important}
 body.rcp .dwho{grid-area:who;display:flex!important;align-items:center;gap:11px;min-width:0!important}
-body.rcp .dthumb{width:58px!important;height:58px!important;border-radius:14px!important;border:2px solid #C8A24A!important;
-  position:relative;overflow:visible!important;background:#0B4A34;flex:0 0 auto}
-body.rcp .dthumb img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+body.rcp .dthumb{width:58px!important;height:58px!important;border-radius:50%!important;border:0!important;
+  position:relative;overflow:visible!important;background:none;flex:0 0 auto}
+body.rcp .dthumb img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 body.rcp .dthumb .daura{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;
   opacity:0;transition:opacity .25s}
 body.rcp .dthumb .daura.on{opacity:1}
-body.rcp .dthumb span{position:absolute;left:0;right:0;bottom:-1px;background:rgba(6,36,25,.78);color:#EBD9A8;
-  font-size:8px;text-align:center;padding:2px 0;line-height:1.35;border-radius:0 0 12px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.rcp .dthumb span{position:absolute;left:-8px;right:-8px;bottom:-14px;background:none;color:#EBD9A8;
+  font-size:8px;text-align:center;padding:0;line-height:1.3;border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 body.rcp .dtxt{min-width:0;flex:1 1 auto}
 body.rcp .dtxt b{display:block;color:#FBF3DF;font-size:15px;font-weight:800;line-height:1.4;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
