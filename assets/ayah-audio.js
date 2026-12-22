@@ -42,28 +42,15 @@
   }
   function folder() { var id = curId(); return (id && MAP[id]) || ''; }
 
-  /* سطر التنبيه للقارئ اللي مالوش آية-بآية */
-  function notice(on) {
-    var el = document.getElementById('ayAyahNote');
-    if (!on) { if (el) el.hidden = true; return; }
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'ayAyahNote';
-      el.setAttribute('role', 'status');
-      el.style.cssText = 'margin:10px auto 0;max-width:760px;padding:9px 13px;border-radius:10px;'
-        + 'background:#FFF6E3;border:1px solid #E3CB92;color:#6B5320;font-family:inherit;font-size:12.5px;line-height:1.8;text-align:center';
-      var host = document.querySelector('.pplayer') || qtext;
-      if (host && host.parentNode) host.parentNode.insertBefore(el, host);
-    }
-    el.hidden = false;
-    el.textContent = 'القارئ ده مالوش تشغيل آية-بآية — بيتشغّل السورة كاملة.';
+  /* مفيش سطر تنبيه تحت المشغّل: القايمة كلها قرّاء عندهم آية-بآية.
+     لو حد قديم محفوظ عنده قارئ من غير آية-بآية، الصفحة بتشغّل السورة كاملة زي العادي وخلاص. */
+  function notice() { }
+
+  /* الآيات الظاهرة على الصفحة بترتيبها */
+  function visibleAyahs() {
+    return [].slice.call(qtext.querySelectorAll('.sqay')).filter(function (a) { return a.getClientRects().length; });
   }
 
-  function visibleAyahs() {
-    return [].slice.call(qtext.querySelectorAll('.sqay')).filter(function (a) {
-      return a.style.display !== 'none' && a.getClientRects().length;
-    });
-  }
   function setTitle(ayah) {
     var t = document.getElementById('dpTitle'), s = document.getElementById('dpSub');
     var txt = 'الآية ' + String(ayah).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
@@ -76,8 +63,7 @@
   function playAyah(a) {
     if (!a) return;
     var f = folder();
-    if (!f) { notice(true); return; }
-    notice(false);
+    if (!f) { return; }
     var n = +a.getAttribute('data-a') || 0;
     playing = n;
     var list = visibleAyahs();
@@ -96,25 +82,28 @@
     var i = -1;
     for (var k = 0; k < list.length; k++) { if (+list[k].getAttribute('data-a') === playing) { i = k; break; } }
     if (i < 0) return;
-    if (i + 1 >= list.length) {
-      /* آخر آية ظاهرة على الصفحة: وقف هنا. الصفحة نفسها عندها مستمع ended
-         بينقل لملف السورة اللي بعدها، فبنرجّع المصدر بعد ما بيشتغل ونوقف الصوت. */
-      var stopA = playing, stopF = folder();
-      playing = -1;
-      window.__ayStopped = stopA;
-      setTimeout(function () {
-        try { au.pause(); } catch (e) { }
-        if (stopF && stopA > 0) {
-          au.setAttribute('src', urlFor(stopF, stopA));
-          try { au.load(); } catch (e) { }
-        }
-      }, 0);
-      return;
-    }
-    playAyah(list[i + 1]);
+    /* مفيش تقدّم تلقائي خلاص: أي آية تخلص، الصفحة تسكت لحد ما هو يختار آية بنفسه. */
+    stopAtEnd();
   }
 
-  au.addEventListener('ended', function () { if (playing > 0) next(); });
+  /* بعد ما الآية تخلص: سكوت وخلاص. مفيش انتقال لآية تانية ولا رجوع للسورة كاملة.
+     الصفحة نفسها عندها مستمع ended بيشغّل السورة اللي بعدها، فبمنعه قبل ما يوصل للعنصر. */
+  function stopAtEnd() {
+    var stopA = playing;
+    playing = -1;
+    window.__ayStopped = stopA;
+    try { au.pause(); } catch (e) { }
+    try { if (au.duration && isFinite(au.duration)) au.currentTime = au.duration; } catch (e) { }
+  }
+  function isAyahSrc() {
+    return /everyayah\.com/.test(au.getAttribute('src') || '') || !!window.__ayAyah;
+  }
+  document.addEventListener('ended', function (e) {
+    if (e.target !== au) return;
+    if (!isAyahSrc()) return;          /* مش وضع الآية: الصفحة تتصرف عادي */
+    e.stopPropagation();
+    if (playing > 0) stopAtEnd();
+  }, true);
 
   /* الضغط بين سطرين جوّه آية طويلة بيقع على الفقرة نفسها مش على الآية،
      فبنحدّد الآية من موضع المؤشر (caret) بدل ما الضغطة تضيع. */
@@ -136,13 +125,6 @@
     setTimeout(function () { playAyah(a); }, 0);
   }, false);
 
-  /* أول تحميل: لو القارئ المحفوظ مالوش آية-بآية، قولها بصراحة */
-  function checkSaved() {
-    if (!curId()) return;
-    if (!folder()) notice(true);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkSaved);
-  else checkSaved();
   window.__ayAyahTest = function (ayah) {
     var list = visibleAyahs();
     var a = list.filter(function (x) { return +x.getAttribute('data-a') === ayah; })[0] || list[0];

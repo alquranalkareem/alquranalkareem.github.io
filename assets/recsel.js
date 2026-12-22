@@ -81,8 +81,10 @@
   var AVAIL = {};
   (function () {
     for (var i = 0; i < sel.options.length; i++) {
-      var t = sel.options[i].text || '';
-      AVAIL[norm(t.split(' — ')[0])] = sel.options[i].value;
+      var _o = sel.options[i];
+      if (_o.hidden || _o.getAttribute('data-noayah') === '1') continue;
+      var t = _o.text || '';
+      AVAIL[norm(t.split(' — ')[0])] = _o.value;
     }
   })();
   var ALL = window.REC_ALL || [];
@@ -117,6 +119,7 @@
     } else {
       for (var i = 0; i < sel.options.length; i++) {
         var o = sel.options[i], t = o.text || '';
+        if (o.hidden || o.getAttribute('data-noayah') === '1') continue;
         var nm2 = t.split(' — ')[0].trim(), ty2 = (t.split(' — ')[1] || '').trim();
         if (nq && norm(nm2).indexOf(nq) < 0) continue;
         n++;

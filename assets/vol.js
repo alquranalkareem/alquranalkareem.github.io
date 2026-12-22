@@ -5,14 +5,14 @@
 '.volwrap .vbtn{width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;border:1px solid rgba(230,205,146,.45);background:rgba(255,253,248,.08);color:#EBD9A8;border-radius:50%;cursor:pointer;padding:0}',
 '.volwrap .vbtn:hover{border-color:#D9B45E}',
 '.volwrap .vbtn.on{background:rgba(230,205,146,.22);border-color:#D9B45E;color:#F0DCA6}',
-'.vpop{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:60;display:none;align-items:center;gap:8px;background:#FFFDF8;border:1px solid #E2D6B8;border-radius:999px;padding:5px 12px;box-shadow:0 2px 8px rgba(11,40,28,.18)}',
+'.vpop{position:absolute;bottom:calc(100% + 8px);top:auto;inset-inline-end:0;z-index:60;display:none;align-items:center;gap:8px;width:132px;box-sizing:border-box;background:#FFFDF8;border:1px solid #E2D6B8;border-radius:999px;padding:5px 12px;box-shadow:0 2px 8px rgba(11,40,28,.18)}',
 '.vpop.on{display:flex}',
-'.vpop .vrange{-webkit-appearance:none;appearance:none;width:104px;height:4px;border-radius:3px;background:#E4DCC6;outline:none;cursor:pointer;margin:0;direction:ltr}',
+'.vpop .vrange{-webkit-appearance:none;appearance:none;flex:1 1 auto;width:100%;min-width:0;height:4px;border-radius:3px;background:#E4DCC6;outline:none;cursor:pointer;margin:0;direction:ltr}',
 '.vpop .vrange::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#C8A24A;border:2px solid #FFFDF8;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}',
 '.vpop .vrange::-moz-range-thumb{width:13px;height:13px;border:2px solid #FFFDF8;border-radius:50%;background:#C8A24A;cursor:pointer}',
 '.vpop .vrange::-moz-range-track{height:4px;border-radius:3px;background:#E4DCC6}',
 '.vpop .vrange:focus-visible{outline:2px solid #C8A24A;outline-offset:4px}',
-'@media(max-width:600px){.vpop .vrange{width:84px}.vpop{padding:4px 9px}}'
+'@media(max-width:600px){.vpop{width:118px;padding:4px 9px}}'
   ].join('\n');
 
   var ICO_ON='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
@@ -41,24 +41,28 @@
     }
     function close(){ pop.classList.remove('on'); pop.style.display='none'; btn.setAttribute('aria-expanded','false'); syncState(); }
     function open(){ pop.classList.add('on'); pop.style.display='flex'; btn.setAttribute('aria-expanded','true'); syncState(); }
-    function syncState(){ var off=(audio.muted||audio.volume===0); btn.classList.toggle('on',off); btn.setAttribute('aria-label',off?'الصوت مكتوم':'مستوى الصوت'); btn.innerHTML=off?ICO_OFF:ICO_ON; }
+    function syncState(){
+      var off=(audio.muted||audio.volume===0);
+      btn.classList.toggle('on',off);
+      btn.setAttribute('aria-label',off?'الصوت مكتوم':'مستوى الصوت');
+      btn.innerHTML=off?ICO_OFF:ICO_ON;
+      var cur=Math.round((off?0:audio.volume)*100);
+      if(String(cur)!==rng.value){ rng.value=cur; }
+      rng.style.background='linear-gradient(to right,#C8A24A 0%,#C8A24A '+cur+'%,#E4DCC6 '+cur+'%,#E4DCC6 100%)';
+    }
 
-    var lp=0;
-    btn.addEventListener('pointerdown',function(){ lp=setTimeout(function(){ lp=0; if(pop.style.display!=='none') close(); else open(); },550); });
-    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ btn.addEventListener(ev,function(){ if(lp){ clearTimeout(lp); lp=0; } }); });
+    /* الزرار مش بيكتم: بيفتح ويقفل السلايدر بس. الكتم لما السلايدر يوصل ٠. */
     btn.addEventListener('click',function(e){
       e.preventDefault(); e.stopPropagation();
-      if(pop.style.display!=='none'){ close(); return; }
-      try{ audio.muted=!audio.muted; if(!audio.muted&&audio.volume===0) audio.volume=1; }catch(err){}
-      syncState();
-      var rng2=w.querySelector('.vrange'); if(rng2) rng2.value=Math.round((audio.muted?0:audio.volume)*100);
+      if(pop.style.display!=='none') close(); else open();
     });
     document.addEventListener('click',function(e){ if(!w.contains(e.target)&&!pop.contains(e.target)) close(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
 
     rng.addEventListener('input', function(){
       var v=Number(rng.value)/100;
       try{ audio.volume=v; }catch(e){}
-      if(v>0){ try{ audio.muted=false; }catch(e){} } else { try{ audio.muted=true; }catch(e){} }
+      try{ audio.muted=(v===0); }catch(e){}
       paint();
     });
 

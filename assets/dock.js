@@ -437,6 +437,7 @@
         for(var i=0;i<s.options.length;i++){
           var o=s.options[i], t=(o.text||'').trim();
           if(!t) continue;
+          if(o.hidden||o.getAttribute('data-noayah')==='1') continue;
           var parts=t.split('—');
           var nmv=(parts[0]||'').trim(); if(!nmv) continue;
           out.push({name:nmv, type:(parts[1]||'').trim(), v:o.value});
