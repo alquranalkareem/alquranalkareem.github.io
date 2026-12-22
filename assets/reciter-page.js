@@ -758,6 +758,17 @@
     var im=document.querySelector('.rphoto img');
     if(im){ im.addEventListener('load',place); }
     place(); setTimeout(place,200); setTimeout(place,900);
+    /* الموبايل: التخطيط بيتحرك بعد تحميل الخطوط/البنر — نعيد الحساب عشان الوش والحلقة والسبلة يفضلوا متطابقين */
+    try{
+      if(window.ResizeObserver){
+        var ro=new ResizeObserver(function(){ place(); });
+        var c0=document.querySelector('.rcov'), p0=document.querySelector('.rphoto');
+        if(c0) ro.observe(c0);
+        if(p0) ro.observe(p0);
+      }
+    }catch(e){}
+    if(document.fonts&&document.fonts.ready){ try{ document.fonts.ready.then(place); }catch(e){} }
+    setTimeout(place,1400); setTimeout(place,2200); setTimeout(place,3200);
   })();
   au.addEventListener('ended',function(){
     var i=list.indexOf(cur);
