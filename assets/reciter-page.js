@@ -835,8 +835,8 @@
         gd.style.display='block';
       }
       /* ===== أزرار النوع (مرتل/مجود/معلم) في وضع الكمبيوتر =====
-         صف مستقل تحت نص التعريف، بيلفّ لو المساحة ضيقة، ومسافة ١٦px على الأقل فوق صف الكروت،
-         والكروت بتنزل بالمسافة الزايدة لو احتاجت — مفيش أي تداخل */
+         صف مستقل تحت نص التعريف، بحجم مقروء، وبمسافة ١٦px على الأقل فوق الكروت.
+         لو المساحة مش كفاية الكارت بيطول (شريط كريمي تحت) والكروت بتنزل معاه — مفيش أي تداخل */
       (function chipsRow(){
         var rs=document.getElementById('rStyles'), bioEl=document.getElementById('rBio');
         var cards=[].slice.call(document.querySelectorAll('.ovrow .ovs'));
@@ -855,43 +855,98 @@
         rs.style.setProperty('max-width','none','important');
         rs.style.setProperty('overflow','visible','important');
         rs.style.setProperty('flex-wrap','wrap','important');
-        rs.style.setProperty('gap','8px','important');
+        rs.style.setProperty('gap','10px','important');
         rs.style.setProperty('align-items','stretch','important');
         rs.style.setProperty('justify-content','flex-start','important');
         btns.forEach(function(b){
           b.style.setProperty('flex','0 1 auto','important');
           b.style.setProperty('min-width','0','important');
           b.style.setProperty('max-width','none','important');
-          b.style.setProperty('height','34px','important');
+          b.style.setProperty('height','48px','important');
           b.style.setProperty('min-height','0','important');
-          b.style.setProperty('padding','2px 10px','important');
+          b.style.setProperty('padding','3px 14px','important');
           b.style.setProperty('box-sizing','border-box','important');
           b.style.setProperty('display','flex','important');
           b.style.setProperty('flex-direction','column','important');
           b.style.setProperty('align-items','center','important');
           b.style.setProperty('justify-content','center','important');
-          b.style.setProperty('gap','0','important');
-          b.style.setProperty('line-height','1.05','important');
+          b.style.setProperty('gap','1px','important');
+          b.style.setProperty('line-height','1.1','important');
           b.style.setProperty('white-space','nowrap','important');
+          b.style.setProperty('border-radius','10px','important');
         });
-        [].forEach.call(rs.querySelectorAll('button b'),function(x){ x.style.setProperty('font-size','11px','important'); x.style.setProperty('line-height','1.1','important'); });
-        [].forEach.call(rs.querySelectorAll('button span'),function(x){ x.style.setProperty('font-size','8.5px','important'); x.style.setProperty('line-height','1.1','important'); });
+        [].forEach.call(rs.querySelectorAll('button b'),function(x){ x.style.setProperty('font-size','13px','important'); x.style.setProperty('line-height','1.15','important'); });
+        [].forEach.call(rs.querySelectorAll('button span'),function(x){ x.style.setProperty('font-size','10px','important'); x.style.setProperty('line-height','1.15','important'); });
 
-        rs.style.setProperty('top',Math.round(br.bottom-rc.top+8)+'px','important');
+        /* زي التليفون: الشرايط تحت سطر النوع/الرواية، والتعريف بينزل تحتها */
+        var subEl=document.getElementById('rSub');
+        var bioBlk=document.querySelector('.rbioblk');
+        function placeChips(){
+          var rc0=cov.getBoundingClientRect();
+          var anchor=(subEl&&subEl.offsetParent!==null)?subEl:null;
+          var ar=anchor?anchor.getBoundingClientRect():bioEl.getBoundingClientRect();
+          /* نفس عمود النص (نفس عرض وموضع التعريف) */
+          var bcol=bioBlk?bioBlk.getBoundingClientRect():bioEl.getBoundingClientRect();
+          var phEl=document.getElementById('rPhoto');
+          var phR=phEl?phEl.getBoundingClientRect():null;
+          var colW=Math.round(bcol.width);
+          if(phR && phR.width && (phR.left-bcol.left-24)>colW) colW=Math.round(phR.left-bcol.left-24);
+          rs.style.setProperty('left',Math.round(bcol.left-rc0.left)+'px','important');
+          rs.style.setProperty('width',colW+'px','important');
+          rs.style.setProperty('right','auto','important');
+          rs.style.setProperty('justify-content','center','important');
+          rs.style.setProperty('top',Math.round(ar.bottom-rc0.top+10)+'px','important');
+          if(bioBlk){
+            var rb1=rs.getBoundingClientRect();
+            bioBlk.style.setProperty('top',Math.round(rb1.bottom-rc0.top+14)+'px','important');
+          }
+        }
+        placeChips();
 
-        /* الكروت: بننزّلها بـtransform بالمسافة الزايدة بس، والمسافة فوقها ١٦px على الأقل
-           بنصفّر أي إزاحة قديمة الأول عشان القياس يبقى من المكان الأصلي */
-        cards.forEach(function(c){ c.style.setProperty('transform','none','important'); });
-        ovb.style.setProperty('transform','none','important');
-        var rb=rs.getBoundingClientRect();
-        var cardsTop0=Math.round(cards[0].getBoundingClientRect().top-rc.top);
-        var cardsBottom0=Math.max.apply(null, cards.map(function(c){ return c.getBoundingClientRect().bottom-rc.top; }));
-        var ovbTop0=Math.round(ovb.getBoundingClientRect().top-rc.top);
-        var slack=Math.max(0, Math.round(ovbTop0-cardsBottom0-4));
-        var need=Math.round(rb.bottom-rc.top+16);
-        var delta=Math.min(Math.max(0, need-cardsTop0), slack);
-        /* الكروت بس هي اللي بتنزل — زرارات التحميل مبتتحركش عشان ماتخرجش بره الكارت */
-        cards.forEach(function(c){ c.style.setProperty('transform','translateY('+delta+'px)','important'); });
+        /* لو التعريف (بآخر سطر الميلاد) نزل على الكروت: نطوّل الكارت بالمسافة الناقصة */
+        var cardtop=document.querySelector('.cardtop');
+        if(cardtop && cardtop.__pad==null) cardtop.__pad=0;
+        /* الكروت والزرار: ارتفاع ثابت عشان مايتضخّموش مع طول الكارت، والزرار ملزوقة تحت */
+        cards.forEach(function(c){ c.style.setProperty('height','135px','important'); });
+        ovb.style.setProperty('top','auto','important');
+        ovb.style.setProperty('bottom','0','important');
+        /* صف الأزرار وبار التحميل فوق بعض في عمود، مفيش أي تراكب بينهم */
+        ovb.style.setProperty('height','auto','important');
+        ovb.style.setProperty('min-height','0','important');
+        ovb.style.setProperty('display','flex','important');
+        ovb.style.setProperty('flex-direction','column','important');
+        ovb.style.setProperty('align-items','center','important');
+        ovb.style.setProperty('justify-content','center','important');
+        ovb.style.setProperty('gap','10px','important');
+        ovb.style.setProperty('padding','10px 0','important');
+        var pillsEl=document.querySelector('.ovb .opills'), zipEl=document.querySelector('.ovb .ozip');
+        [pillsEl,zipEl].forEach(function(el){
+          if(!el) return;
+          el.style.setProperty('position','static','important');
+          el.style.setProperty('top','auto','important');
+          el.style.setProperty('bottom','auto','important');
+          el.style.setProperty('left','auto','important');
+          el.style.setProperty('right','auto','important');
+          el.style.setProperty('transform','none','important');
+          el.style.setProperty('width','46%','important');
+          el.style.setProperty('max-width','46%','important');
+          el.style.setProperty('margin','0','important');
+        });
+
+        for(var pass=0; pass<10; pass++){
+          var blkR=(bioBlk||bioEl).getBoundingClientRect();
+          var cardsTop=Math.min.apply(null, cards.map(function(c){return c.getBoundingClientRect().top;}));
+          var cardsBottom=Math.max.apply(null, cards.map(function(c){return c.getBoundingClientRect().bottom;}));
+          var ovbTop=ovb.getBoundingClientRect().top;
+          var need=0;
+          if(cardsTop-blkR.bottom<16) need=Math.max(need, 16-(cardsTop-blkR.bottom));
+          if(ovbTop-cardsBottom<12) need=Math.max(need, 12-(ovbTop-cardsBottom));
+          if(need<=0) break;
+          if(!cardtop) break;
+          cardtop.__pad+=Math.ceil(need/0.45)+6;
+          cardtop.style.setProperty('padding-bottom',cardtop.__pad+'px','important');
+          placeChips();
+        }
       })();
       /* شارة «قارئ معتمد» في النص تحت الصورة بالظبط، بين السبلتين */
       var vb=document.getElementById('rVer');
