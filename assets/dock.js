@@ -118,6 +118,16 @@
     var au=document.querySelector('audio');
     var host=document.querySelector('.pplayer');
     if(!host||!au) return;
+    /* جاي من زر «سمع/تحميل»؟ سيب المشغل المدمج ظاهر وروح عليه على طول */
+    if(/[?&]play=1/.test(location.search)){
+      host.style.display='block';
+      var rp=document.getElementById('recSel');
+      function go(){ var y=host.getBoundingClientRect().top+window.pageYOffset-12; window.scrollTo({top:y,behavior:'auto'}); }
+      if(document.readyState==='complete') go(); else window.addEventListener('load',function(){ setTimeout(go,60); });
+      setTimeout(go,400);
+      if(rp){ try{ rp.focus({preventScroll:true}); }catch(e){} }
+      return;
+    }
     var n=(location.pathname.match(/surah-(\d+)\.html/)||[])[1];
     n=n?parseInt(n,10):0;
     var oldPlay=document.getElementById('playBtn');

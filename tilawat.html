@@ -285,6 +285,11 @@
  <button class="tvgo" id="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg> تصفية</button>
 </div></section>
 <section><div class="wrap">
+ <div class="tvtools"><h2>مكتبة التلاوات كاملة</h2><span class="tvcnt">عرض <b id="allCnt">٠</b> من <b id="allTotal">٠</b> تلاوة</span></div>
+ <div class="tvgrid" id="tvAll"><div class="tvfail">جاري تحميل قائمة التلاوات…</div></div>
+ <div class="tvpager" id="tvPager"></div>
+</div></section>
+<section><div class="wrap">
  <div class="tvtools"><h2>التلاوات الكاملة</h2><span class="tvcnt">عرض <b id="cnt">٨</b> تلاوة</span></div>
  <div class="tvgrid" id="tvgrid"><article class="tvc" data-r="مشاري راشد العفاسي" data-s="الكهف" data-t="الكهف مشاري راشد العفاسي">
  <a class="tvthumb" data-yt="fLHVCOLU_WI" role="button" tabindex="0" data-s="الكهف" style="background-image:url(https://i.ytimg.com/vi/fLHVCOLU_WI/hqdefault.jpg)">
@@ -661,6 +666,7 @@
  setTimeout(upd,300); upd();
 })();
 </script>
+<script src="assets/videos-data.js"></script>
 <script src="assets/tv-all.js" defer></script>
 <script>
 /* شريط التلاوات القصيرة: ماشي زي قطر القرّاء — بيتحرك دايمًا، ويقف عند اللمس/الوقوف عليه */

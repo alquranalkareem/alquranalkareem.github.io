@@ -562,7 +562,7 @@
   (function waveRing(){
     var cv=document.getElementById('wRing'); if(!cv) return;
     if(!PH[id]){ cv.style.display='none'; return; }   /* من غير صورة: الغلاف زي الكارت، من غير حلقة */
-    if(window.matchMedia&&window.matchMedia('(max-width:900px)').matches) return;
+    /* الموبايل: الموجة كانت متقفلة تحت ٩٠٠ بكسل — بقت شغالة زي الديسكتوب */
     var g=cv.getContext('2d'); if(!g) return;
     var N=96, DPR=1, vals=[], STOPS=[];
     var PAL={

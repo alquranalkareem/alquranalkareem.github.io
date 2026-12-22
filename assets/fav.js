@@ -17,8 +17,11 @@
     if (lbl) lbl.textContent = on ? 'في المفضلة' : 'أضف للمفضلة';
     btn.setAttribute('title', on ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة');
   }
+  function bindAll(){
   var btns = [].slice.call(document.querySelectorAll('[data-fav-kind]'));
   btns.forEach(function (b) {
+    if(b.dataset.favBound==='1') return;
+    b.dataset.favBound='1';
     var k = b.getAttribute('data-fav-kind'), id = b.getAttribute('data-fav-id');
     var t = b.getAttribute('data-fav-title') || '';
     var h = b.getAttribute('data-fav-href') || location.pathname.split('/').pop();
@@ -37,4 +40,8 @@
       toast(on ? 'أُضيف إلى المفضلة' : 'أُزيل من المفضلة');
     });
   });
+  }
+  bindAll();
+  if(window.MutationObserver){ var t=null; new MutationObserver(function(){ if(t) return; t=setTimeout(function(){ t=null; bindAll(); },200); }).observe(document.documentElement,{childList:true,subtree:true}); }
+  window.addEventListener('load',bindAll);
 })();
