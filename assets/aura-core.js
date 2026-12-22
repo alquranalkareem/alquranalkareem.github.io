@@ -1,0 +1,48 @@
+/* ===== مكوّن الهالة الواحد: نفس الألوان ونفس الأرقام في كل مكان فيه صورة قارئ =====
+   حرف الإطار الذهبي الخارجي = (1.19048×عرض الصورة − 2.381)/2 = 0.59524×w − 1.19
+   الحلقة: base 0.012R + amp 0.062R + rip 0.22×amp → أقصى بروز 0.0876R، والتمويه 1.5px عند R=33.33 */
+(function(){
+  var STOPS=[[0,'#FFFFFF'],[0.33,'#D9D9D9'],[0.66,'#EBD9A8'],[1,'#FFFFFF']];
+  function radius(w){ return 0.59524*w-1.19; }
+  function params(R){ var amp=R*0.062; return {base:R*0.012, amp:amp, rip:amp*0.22}; }
+  /* النبض: مستوى الصوت بيرفع سماكة الحلقة (نبضة واضحة، مش رجفة 1px)
+     k من 1 لـ 1.9 → أقصى بروز 0.0876R×1.9 = 0.166R */
+  var PULSE=0.9, KMAX=1+PULSE;
+  function band(g,cx,cy,R,p,vals,N,ph,k){
+    var pts=[],i,a,r;
+    for(i=0;i<N;i++){
+      a=-Math.PI/2+i*2*Math.PI/N;
+      r=R+(p.base+p.amp*(vals[i]||0)+p.rip*Math.sin(ph*1.7+i*0.62))*k;
+      pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
+    }
+    g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
+    for(i=1;i<=N;i++){
+      var p0=pts[(i-1+N)%N], p1=pts[i%N], p2=pts[(i+1)%N], p3=pts[(i+2)%N];
+      g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,
+                      p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]);
+    }
+    var a0=-Math.PI/2;
+    g.lineTo(cx+Math.cos(a0)*R,cy+Math.sin(a0)*R);
+    g.arc(cx,cy,R,a0,a0+2*Math.PI,false);
+    g.closePath();
+  }
+  /* يرسم الهالة على كانفس موجود: cx,cy,R بالبكسل الحقيقي للكانفس */
+  function paint(g,cv,cx,cy,R,vals,N,ph,rot){
+    var p=params(R);
+    var L=0,i; for(i=0;i<N;i++) L+=(vals[i]||0); L=L/N; if(L<0) L=0; if(L>1) L=1;
+    var k=1+PULSE*L;
+    var cg=g.createConicGradient(-Math.PI/2,cx,cy);
+    for(var s=0;s<STOPS.length;s++) cg.addColorStop(STOPS[s][0],STOPS[s][1]);
+    g.save(); g.fillStyle=cg;
+    g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
+    g.filter='blur('+Math.max(1.2,R*0.045).toFixed(1)+'px)'; g.globalAlpha=0.55;
+    band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
+    g.filter='blur('+Math.max(0.6,R*0.018).toFixed(1)+'px)'; g.globalAlpha=0.92;
+    band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
+    g.restore();
+    g.save(); g.globalCompositeOperation='destination-out';
+    g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
+    g.restore();
+  }
+  window.QAura={STOPS:STOPS,radius:radius,params:params,paint:paint,maxOuter:function(R){return R*(1+0.0876*KMAX);}};
+})();

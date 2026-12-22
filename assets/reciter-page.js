@@ -594,7 +594,7 @@
     }
     for(var q=0;q<=360;q+=3) STOPS.push([q/360,colAt(q)]);
     for(var q2=0;q2<N;q2++) vals.push(0);
-    var actx=null, an=null, dat=null, raf=0, real=false, lvl=0, ph=0, ct=0, cn=0;
+    var actx=null, an=null, dat=null, raf=0, real=false, lvl=0, ph=0, ct=0, cn=0, rot=0;
     au.crossOrigin='anonymous';
     function place(){
       var cov=document.querySelector('.rcov'), rp=document.querySelector('.rphoto');
@@ -647,21 +647,11 @@
       var rp=document.querySelector('.rphoto'); if(!rp) return;
       var pr=rp.getBoundingClientRect(), cr=cv.getBoundingClientRect();
       if(!pr.width||!cr.width) return;
-      var cx=(pr.left+pr.width/2-cr.left)*DPR, cy=(pr.top+pr.height/2-cr.top)*DPR, R=(pr.width/2)*DPR;
+      /* المكوّن الواحد: حرف الهالة = حرف الإطار الذهبي الخارجي، ونفس سماكة المشغّل */
+      var cx=(pr.left+pr.width/2-cr.left)*DPR, cy=(pr.top+pr.height/2-cr.top)*DPR;
+      var R=(window.QAura?window.QAura.radius(pr.width):(0.59524*pr.width-1.19))*DPR;
       g.clearRect(0,0,cv.width,cv.height);
-      var base=R*0.060, amp=R*0.080, rip=amp*0.30;
-      var cg=g.createConicGradient(-Math.PI/2, cx, cy);
-      for(var s=0;s<STOPS.length;s++) cg.addColorStop(STOPS[s][0], STOPS[s][1]);
-      g.save();
-      g.fillStyle=cg;
-      g.filter='blur('+(7*DPR).toFixed(1)+'px)';
-      g.globalAlpha=0.55;
-      bandPath(cx,cy,R,base,amp,rip); g.fill();
-      g.filter='blur('+(2.2*DPR).toFixed(1)+'px)';
-      g.globalAlpha=0.96;
-      bandPath(cx,cy,R,base,amp,rip); g.fill();
-      g.restore();
-      if(STREAKS) streakLines(cx,cy,R,base,amp,rip);
+      if(window.QAura) window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot);
     }
     /* خطوط رفيعة طالعة من الميّة لفوق — لمعة على الموجة، مش حلقة تانية */
     function streakLines(cx,cy,R,base,amp,rip){
@@ -730,7 +720,7 @@
         lvl=0.4;
       }
       draw();
-      ph+=0.045;
+      ph+=0.045; rot+=0.010;
       if(cn<200000){ ct+=performance.now()-t0; cn++; }
       raf=requestAnimationFrame(frame);
     }

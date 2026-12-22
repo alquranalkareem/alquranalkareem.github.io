@@ -65,17 +65,6 @@
     var STOPS=[[0,'#FFFFFF'],[0.33,'#D9D9D9'],[0.66,'#EBD9A8'],[1,'#FFFFFF']];
     var N=96, vals=[], raf=0, ph=0, rot=0, actx=null, an=null, dat=null, curW=0, DPR=1;
     for(var k=0;k<N;k++) vals.push(0);
-    function band(cx,cy,R,base,amp,rip){
-      var pts=[],i,a,r;
-      for(i=0;i<N;i++){ a=-Math.PI/2+i*2*Math.PI/N; r=R+base+amp*vals[i]+rip*Math.sin(ph*1.7+i*0.62); pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]); }
-      g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
-      for(i=1;i<=N;i++){
-        var p0=pts[(i-1+N)%N],p1=pts[i%N],p2=pts[(i+1)%N],p3=pts[(i+2)%N];
-        g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]);
-      }
-      var a0=-Math.PI/2; g.lineTo(cx+Math.cos(a0)*R,cy+Math.sin(a0)*R);
-      g.arc(cx,cy,R,a0,a0+2*Math.PI,false); g.closePath();
-    }
     function size(){
       var w=th.getBoundingClientRect().width; if(!w) return 0;
       var side=Math.round(w*2.6);
@@ -88,23 +77,10 @@
     function draw(w){
       if(!w) return;
       /* حرف الهالة الداخلي = حرف الإطار الذهبي الخارجي بالظبط (نفس حساب الوسام: (1.19048×w−2.381)/2) */
-      var R=(0.59524*w-1.19)*DPR, cx=cv.width/2, cy=cv.height/2;
+      /* المكوّن الواحد: نفس أرقام الهالة المستخدمة في صورة الشيخ وفي الكروت */
+      var R=(window.QAura?window.QAura.radius(w):(0.59524*w-1.19))*DPR, cx=cv.width/2, cy=cv.height/2;
       g.clearRect(0,0,cv.width,cv.height);
-      /* الحلقة رفيعة وملزوقة في الدهبي — كل حاجة محسوبة من نصف قطر الإطار الذهبي المقيس:
-         R = (1.19048×w − 2.381)/2 = حرف الدهبي الخارجي.
-         السماكة: base 0.012R + amp 0.062R + rip 0.22×amp → أقصى بروز 0.0876R = 2.92px عند R=33.33 */
-      var base=R*0.012, amp=R*0.062, rip=amp*0.22;
-      var cg=g.createConicGradient(-Math.PI/2,cx,cy);
-      for(var s=0;s<STOPS.length;s++) cg.addColorStop(STOPS[s][0],STOPS[s][1]);
-      g.save(); g.fillStyle=cg;
-      /* الهالة بتلف حوالين الصورة وهي شغالة */
-      g.translate(cx,cy); g.rotate(rot); g.translate(-cx,-cy);
-      g.filter='blur('+Math.max(1.2,R*0.045).toFixed(1)+'px)'; g.globalAlpha=0.55; band(cx,cy,R,base,amp,rip); g.fill();
-      g.filter='blur('+Math.max(0.6,R*0.018).toFixed(1)+'px)'; g.globalAlpha=0.92; band(cx,cy,R,base,amp,rip); g.fill();
-      g.restore();
-      g.save(); g.globalCompositeOperation='destination-out';
-      g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
-      g.restore();
+      if(window.QAura) window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot);
     }
     function initAudio(){
       if(actx) return;
