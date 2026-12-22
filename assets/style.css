@@ -3600,3 +3600,7 @@ details.rcblock>summary>h2{display:inline;margin:0}
 details.rcblock>summary>h2::after{content:' \25BE';color:#0B4A34;font-size:16px;vertical-align:2px}
 details.rcblock[open]>summary>h2::after{content:' \25B4'}
 details.rcblock>p{margin-top:10px}
+
+/* تفسير الآية في صفحات السور: يتبع حجم خط القارئ (سلايدر حجم الخط) ومش أصغر من ١٦px */
+body.su1 #tfText{font-size:max(16px, calc(var(--qfs, 34px) * .68)) !important;line-height:1.9 !important}
+body.su1 #tfText.taf-ph{font-size:max(16px, calc(var(--qfs, 34px) * .62)) !important;line-height:1.85 !important}
