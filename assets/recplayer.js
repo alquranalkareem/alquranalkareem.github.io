@@ -72,8 +72,8 @@
     }
     function draw(w){
       if(!w) return;
-      /* الحلقة بره الإطار الذهبي: الوسام عرضه 1.19×الصورة فحرفه عند 0.595×w، والهالة تبدأ بعده */
-      var R=w*0.612*DPR, cx=cv.width/2, cy=cv.height/2;
+      /* حرف الهالة الداخلي = حرف الإطار الذهبي الخارجي بالظبط (نفس حساب الوسام: (1.19048×w−2.381)/2) */
+      var R=(0.59524*w-1.19)*DPR, cx=cv.width/2, cy=cv.height/2;
       g.clearRect(0,0,cv.width,cv.height);
       var base=R*0.045, amp=R*0.055, rip=amp*0.30;
       var cg=g.createConicGradient(-Math.PI/2,cx,cy);
@@ -85,7 +85,7 @@
       g.filter='blur('+Math.max(1.0,R*0.032).toFixed(1)+'px)'; g.globalAlpha=0.85; band(cx,cy,R,base,amp,rip); g.fill();
       g.restore();
       g.save(); g.globalCompositeOperation='destination-out';
-      g.beginPath(); g.arc(cx,cy,R*0.985,0,2*Math.PI,false); g.fill();
+      g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
       g.restore();
     }
     function initAudio(){
