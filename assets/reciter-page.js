@@ -759,19 +759,22 @@
       var r=cov.getBoundingClientRect(), p=rp.getBoundingClientRect();
       if(!r.width||!p.width) return;
       var med=document.getElementById('rMed');
+      /* نفس شكل الموبايل: الوسام بينزل تحت سنتر الصورة بمقدار 0.174 من عرض الصورة */
+      var dy=p.width*0.174;
+      var ccx=(p.left-r.left)+p.width/2, ccy=(p.top-r.top)+p.height/2+dy;
       if(med){
-        var mw=p.width*(window.innerWidth>979?1.58:1.41);
+        var mw=p.width*1.41;
         med.style.width=mw.toFixed(1)+'px'; med.style.height=mw.toFixed(1)+'px';
-        med.style.left=((p.left-r.left)+p.width/2-mw/2).toFixed(1)+'px';
-        med.style.top=((p.top-r.top)+p.height/2-mw/2).toFixed(1)+'px';
+        med.style.left=(ccx-mw/2).toFixed(1)+'px';
+        med.style.top=(ccy-mw/2).toFixed(1)+'px';
         med.style.display='block';
       }
       var gd=document.getElementById('rGold');
       if(gd){
-        var gw=p.width+6;
-        gd.style.width=gw+'px'; gd.style.height=gw+'px';
-        gd.style.left=((p.left-r.left)+p.width/2-gw/2).toFixed(1)+'px';
-        gd.style.top=((p.top-r.top)+p.height/2-gw/2).toFixed(1)+'px';
+        var gw=p.width*1.065;
+        gd.style.width=gw.toFixed(1)+'px'; gd.style.height=gw.toFixed(1)+'px';
+        gd.style.left=(ccx-gw/2).toFixed(1)+'px';
+        gd.style.top=(ccy-gw/2).toFixed(1)+'px';
         gd.style.display='block';
       }
     }

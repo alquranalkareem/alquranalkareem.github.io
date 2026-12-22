@@ -16,7 +16,7 @@
   body.rcp .rphoto.plain ~ .rgold{top:16px!important}
 }
 
-/* الديسكتوب: نفس ترتيب الموبايل (صورة → أبيض → أخضر → دهبي → سبلان) */
+/* الديسكتوب: نفس ترتيب الموبايل (صورة → أبيض → أخضر → دهبي → سبلان) بنفس النِسَب */
 @media (min-width:980px){
-  body.rcp .rphoto{border:3px solid #FDF9EE!important;box-sizing:content-box}
+  body.rcp .rphoto{border:0.96cqw solid #FDF9EE!important;box-sizing:border-box!important}
 }

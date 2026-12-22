@@ -1,0 +1,38 @@
+/* ===== صفحة القارئ: الهيدر الثابت + المشغّل الجديد ===== */
+/* 1) الزخرفة نسبة لعرض الكارت، فمش بتتقصّ بشكل مختلف على كل موبايل */
+body.rcp .cardtop{height:auto!important;aspect-ratio:1089/600;max-height:none!important;overflow:hidden}
+body.rcp .cardimg{position:absolute;top:0;left:0;width:100%;height:auto;max-width:none}
+/* 2) الصورة والوسام ثابتين ونازلين تحت الزخرفة الخضراء */
+body.rcp .rphoto{margin-top:-70px!important}
+@media (max-width:340px){body.rcp .rphoto{margin-top:-60px!important}}
+/* 3) المشغّل: صورة القارئ + هالة + شريط عريض + وقت حقيقي */
+body.rcp .dock{display:grid!important;grid-template-columns:auto auto 1fr;grid-template-areas:"who who who" "wave wave wave" "ctl dic time";
+  gap:12px 10px!important;align-items:center;padding:14px!important;border-radius:18px!important}
+body.rcp .dwho{grid-area:who;display:flex!important;align-items:center;gap:11px;min-width:0!important}
+body.rcp .dthumb{width:58px!important;height:58px!important;border-radius:14px!important;border:2px solid #C8A24A!important;
+  position:relative;overflow:visible!important;background:#0B4A34;flex:0 0 auto}
+body.rcp .dthumb img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+body.rcp .dthumb .daura{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;
+  opacity:0;transition:opacity .25s}
+body.rcp .dthumb .daura.on{opacity:1}
+body.rcp .dthumb span{position:absolute;left:0;right:0;bottom:-1px;background:rgba(6,36,25,.78);color:#EBD9A8;
+  font-size:8px;text-align:center;padding:2px 0;line-height:1.35;border-radius:0 0 12px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.rcp .dtxt{min-width:0;flex:1 1 auto}
+body.rcp .dtxt b{display:block;color:#FBF3DF;font-size:15px;font-weight:800;line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.rcp .dtxt span{display:block;font-size:11px;color:#BFD6C8;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.rcp .dwave-ic{display:none!important}
+body.rcp .dmid,body.rcp .wavewrap{display:contents!important}
+body.rcp .wave{width:100%!important;height:36px!important;display:flex!important;align-items:flex-end!important;
+  justify-content:space-between!important;gap:2px;cursor:pointer}
+body.rcp .wave i{flex:1 1 auto;min-width:1px;max-width:5px;border-radius:2px;background:rgba(230,205,146,.34);transition:background .1s}
+body.rcp .wave i.on{background:#D9B45E}
+body.rcp .dctl{grid-area:ctl;display:flex!important;align-items:center;gap:8px;justify-content:flex-start!important}
+body.rcp .times{grid-area:time;display:flex!important;flex-direction:row!important;align-items:baseline!important;
+  justify-content:flex-end!important;gap:5px!important;min-width:0!important;direction:ltr}
+body.rcp .times b{font-size:12px!important;color:#F0DCA6;font-variant-numeric:tabular-nums}
+body.rcp .times span{font-size:11px!important;color:#BFD6C8;font-variant-numeric:tabular-nums}
+body.rcp .times span:empty{display:none}
+body.rcp .times span[data-empty="1"]{display:none}
+body.rcp .dic{grid-area:dic;display:flex!important;align-items:center;gap:6px;justify-content:flex-start}
