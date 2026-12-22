@@ -35,7 +35,7 @@
   }
 
   function loadData() {
-    var KEY = 'tv-index-v1', URL = 'assets/tv-index.json';
+    var KEY = 'tv-index-v2', URL = 'assets/tv-index.json';
     function viaCache() {
       if (!window.caches) return Promise.reject(new Error('no cache'));
       return caches.open(KEY).then(function (c) { return c.match(URL); }).then(function (hit) {
@@ -45,7 +45,7 @@
     }
     function viaLS() {
       try {
-        var t = localStorage.getItem('tv-index-v1');
+        var t = localStorage.getItem('tv-index-v2');
         if (!t) throw new Error('no ls');
         return Promise.resolve(JSON.parse(t));
       } catch (e) { return Promise.reject(e); }
@@ -60,7 +60,7 @@
             }).catch(function () { });
           }
         } catch (e) { }
-        try { localStorage.setItem('tv-index-v1', JSON.stringify(data)); } catch (e) { }
+        try { localStorage.setItem('tv-index-v2', JSON.stringify(data)); } catch (e) { }
         return data;
       });
     }).catch(function () {
@@ -94,6 +94,13 @@
       }
     }
     ORDER = out;
+    /* التلاوات الكاملة (الطويلة) بتتقدّم أول القائمة الواحدة */
+    var K = data.full || 0;
+    if (K > 0 && K < N) {
+      var front = [], rest = [];
+      for (i = 0; i < N; i++) { if (ORDER[i] >= N - K) front.push(ORDER[i]); else rest.push(ORDER[i]); }
+      ORDER = front.concat(rest);
+    }
 
     var recs = REC.slice().sort(function (x, y) { return x.localeCompare(y, 'ar'); });
     var suws = SUR.slice().sort(function (x, y) { return x.localeCompare(y, 'ar'); });
