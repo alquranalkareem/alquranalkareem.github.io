@@ -296,8 +296,7 @@ body.su1.night .sqnav a{background:#0F3227;border-color:#1B4B3B;color:#D9C58E}
    </div>
    <div class="sqgrp">
     <div class="sqlbl">نوع الخط</div>
-    <div class="sqseg" id="fontSeg"><button type="button" data-f="hafs" class="on">المصحف العثماني</button><button type="button" data-f="naskh">نسخ</button></div>
-    <div class="sqnote">الخطان متحققان لعلامات المصحف</div>
+    <div class="sqseg" id="fontSeg"><button type="button" data-f="hafs" class="on">المصحف العثماني</button></div>
    </div>
    <div class="sqgrp">
     <div class="sqlbl">الإضاءة</div>
@@ -632,7 +631,7 @@ body.su1.night .sqnav a{background:#0F3227;border-color:#1B4B3B;color:#D9C58E}
  document.getElementById('fontSeg').querySelectorAll('button').forEach(function(b){
    b.onclick=function(){setFont(b.dataset.f)};
  });
- setFont(localStorage.getItem('qfont')==='naskh'?'naskh':'hafs');
+ localStorage.removeItem('qfont');setFont('hafs');
  var briRange=document.getElementById('briRange');
  function setBri(v){document.body.style.setProperty('--qbri',(v/100).toFixed(2));localStorage.setItem('qbri',v);briRange.value=v;}
  setBri(+(localStorage.getItem('qbri')||100));
