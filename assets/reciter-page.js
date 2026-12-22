@@ -759,11 +759,12 @@
       var r=cov.getBoundingClientRect(), p=rp.getBoundingClientRect();
       if(!r.width||!p.width) return;
       var med=document.getElementById('rMed');
-      /* نفس شكل الموبايل: الوسام بينزل تحت سنتر الصورة بمقدار 0.174 من عرض الصورة */
-      var dy=p.width*0.174;
+      /* الصورة أصغر من الفتحة الداخلية للوسام (الفتحة = 0.628 من عرض الوسام، مقيسة من الملف نفسه)
+         فبنسيب الوسام 1.64× عرض الصورة عشان الكريمي والأخضر يبانوا 360° حوالين الصورة */
+      var dy=0;
       var ccx=(p.left-r.left)+p.width/2, ccy=(p.top-r.top)+p.height/2+dy;
       if(med){
-        var mw=p.width*1.41;
+        var mw=p.width*1.64;
         med.style.width=mw.toFixed(1)+'px'; med.style.height=mw.toFixed(1)+'px';
         med.style.left=(ccx-mw/2).toFixed(1)+'px';
         med.style.top=(ccy-mw/2).toFixed(1)+'px';
