@@ -24,7 +24,7 @@ body.rcp .dtxt span{display:block;font-size:11px;color:#BFD6C8;margin-top:2px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.rcp .dwave-ic{display:none!important}
 body.rcp .dmid,body.rcp .wavewrap{display:contents!important}
-body.rcp .wave{width:100%!important;height:36px!important;display:flex!important;align-items:flex-end!important;
+body.rcp .wave{grid-area:wave;width:100%!important;height:36px!important;display:flex!important;align-items:flex-end!important;
   justify-content:space-between!important;gap:2px;cursor:pointer}
 body.rcp .wave i{flex:1 1 auto;min-width:1px;max-width:5px;border-radius:2px;background:rgba(230,205,146,.34);transition:background .1s}
 body.rcp .wave i.on{background:#D9B45E}
