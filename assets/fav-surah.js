@@ -35,8 +35,8 @@
       : '';
     var st = document.createElement('style');
     st.textContent = '.pdbanner.sbanner{position:relative}'
-      + '.herofav{position:absolute;left:auto;right:6px;top:48%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:1px solid #C8A24A;background:rgba(255,253,248,.94);color:#C8A24A;border-radius:50%;cursor:pointer;z-index:3}'
-      + '.herofav svg{display:block;width:14px;height:14px}'
+      + '.herofav{position:absolute;left:auto;right:6px;top:47%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:0;background:none;color:#C8A24A;border-radius:50%;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}'
+      + '.herofav svg{display:block;width:19px;height:19px}'
       + '.herofav svg path{fill:currentColor;stroke:none}'
       + STAR_LOOK
       + '.herofav:focus-visible{outline:2px solid #C8A24A;outline-offset:2px}';
@@ -66,17 +66,17 @@
     function place() {
       var img = band && band.querySelector('img');
       if (!band || !img || !img.naturalWidth) return;
-      var bw = band.clientWidth, sw = STAR_W();
+      var bw = band.clientWidth, sw = 19, pad = Math.max(0, (STAR_W() - 19) / 2);
       var r = inkEdge(img);
       var left = -1;
       if (r > 0) {
         var ratio = bw / img.naturalWidth;
-        left = Math.round(r * ratio - 8 - sw);
+        left = Math.round(r * ratio - 8 - sw - pad);
       }
-      var maxLeft = bw - sw - 6;
+      var maxLeft = bw - STAR_W() - 4;
       if (left < 0) left = maxLeft;
       if (left > maxLeft) left = maxLeft;
-      if (left < 6) left = 6;
+      if (left < -6) left = -6;
       b.style.left = left + 'px';
       b.style.right = 'auto';
     }
