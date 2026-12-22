@@ -3592,3 +3592,11 @@ img[src="photos/rec/21181.jpg"]{object-position:50% 0%}
 img[src="photos/rec/21186.jpg"]{object-position:50% 0%}
 img[src="photos/rec/21191.jpg"]{object-position:50% 0%}
 img[src="photos/rec/21197.jpg"]{object-position:50% 0%}
+
+/* surah page: reciter index collapsed by default (native details; names stay in DOM for crawlers) */
+details.rcblock>summary{cursor:pointer;list-style:none}
+details.rcblock>summary::-webkit-details-marker{display:none}
+details.rcblock>summary>h2{display:inline;margin:0}
+details.rcblock>summary>h2::after{content:' \25BE';color:#0B4A34;font-size:16px;vertical-align:2px}
+details.rcblock[open]>summary>h2::after{content:' \25B4'}
+details.rcblock>p{margin-top:10px}
