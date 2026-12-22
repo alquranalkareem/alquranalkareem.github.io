@@ -16,7 +16,10 @@
   function bars(){ var h=''; for(var i=0;i<HEIGHTS.length;i++) h+='<i style="height:'+HEIGHTS[i]+'px;animation-delay:'+((i%7)*80)+'ms"></i>'; return h; }
   function ar(s){ return String(s).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   function normNm(t){ return String(t||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,'').trim(); }
-  function portraitOf(name){ var M=window.REC_QID||{}; var id=M[normNm(name)]; return id?('photos/rec/'+id+'.jpg'):''; }
+  function portraitOf(name){ var M=window.REC_QID||{}, P=window.REC_PHOTOS||{}; var id=M[normNm(name)];
+    if(!id) return '';
+    /* الصورة الحقيقية من نفس الخريطة اللي بتستخدمها صفحات القرّاء، والـ id خطة احتياطية */
+    return P[id]||('photos/rec/'+id+'.jpg'); }
   var MSH_THUMB='photos/ms/cov-green-card.png';
   function mmss(s){ s=Math.max(0,Math.floor(s||0)); var m=Math.floor(s/60), x=s%60; return ar(m)+':'+ar(('0'+x).slice(-2)); }
   function ready(fn){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fn); else fn(); }
@@ -58,7 +61,7 @@
     var AURA=(function(){
       var cv=d.querySelector('.daura'); if(!cv) return null;
       var g=cv.getContext('2d'); if(!g) return null;
-      var N=96, DPR=1, vals=[], STOPS=[], raf=0, ph=0, actx=null, an=null, dat=null, curW=0;
+      var N=96, DPR=1, vals=[], STOPS=[], raf=0, ph=0, rot=0, actx=null, an=null, dat=null, curW=0;
       var PAL=[[0,'#0f0fe4'],[15,'#1010e6'],[30,'#0907eb'],[45,'#0e5ef3'],[60,'#12cdec'],
                [75,'#20d4a4'],[90,'#10ed3b'],[105,'#5ee329'],[120,'#bddb22'],[135,'#fcaa05'],
                [150,'#ee1f09'],[165,'#ed0d0e'],[180,'#dd1716']];
@@ -85,8 +88,12 @@
         g.arc(cx,cy,R,a0,a0+2*Math.PI,false); g.closePath();
       }
       function size(){
+        /* الهالة بتتحسب من عرض الصورة المستديرة نفسها (٦٢٫٤٪ من صندوق الوسام) مش من الصندوق */
         var th=d.querySelector('.dthumb'); if(!th) return 0;
-        var w=th.getBoundingClientRect().width; if(!w) return 0;
+        var im=th.querySelector('img');
+        var w=im?im.getBoundingClientRect().width:0;
+        if(!w) w=th.getBoundingClientRect().width*0.624;
+        if(!w) return 0;
         var side=Math.round(w*2.6);
         if(side===curW) return w;
         curW=side; DPR=Math.min(2,window.devicePixelRatio||1);
@@ -96,8 +103,15 @@
       }
       function draw(w){
         if(!w) return;
-        var R=w*0.47*DPR, cx=cv.width/2, cy=cv.height/2;
+        var cx=cv.width/2, cy=cv.height/2;
         g.clearRect(0,0,cv.width,cv.height);
+        /* نفس نظام صفحة القارئ: حلقة واحدة ناعمة من QAura بدل قوس قزح */
+        if(window.QAura){
+          var RQ=window.QAura.radius(w)*DPR;
+          window.QAura.paint(g,cv,cx,cy,RQ,vals,N,ph,rot,{glint:true});
+          return;
+        }
+        var R=w*0.47*DPR;
         var base=R*0.045, amp=R*0.055, rip=amp*0.30;
         var cg=g.createConicGradient(-Math.PI/2,cx,cy);
         for(var s2=0;s2<STOPS.length;s2++) cg.addColorStop(STOPS[s2][0],STOPS[s2][1]);
@@ -125,7 +139,7 @@
       function frame(){
         raf=0;
         if(!au.paused){ raf=requestAnimationFrame(frame); } else { return; }
-        ph+=0.055;
+        ph+=0.055; rot+=0.010;
         var i,k,v;
         if(an&&dat){
           an.getByteFrequencyData(dat);
@@ -143,7 +157,10 @@
           cv.classList.add('on'); size();
           if(!raf) raf=requestAnimationFrame(frame);
         },
-        stop:function(){ cv.classList.remove('on'); if(raf){ cancelAnimationFrame(raf); raf=0; } }
+        stop:function(){ cv.classList.remove('on'); if(raf){ cancelAnimationFrame(raf); raf=0; }
+          /* وقت الوقفة الهالة تختفي بالكامل — مفيش أثر ساكن */
+          setTimeout(function(){ if(au.paused){ try{ g.clearRect(0,0,cv.width,cv.height); }catch(e){} } },420);
+        }
       };
     })();
     if(AURA){
@@ -277,13 +294,59 @@
     function nm(){ var t=nameEl?nameEl.textContent.trim():''; return t||('سورة '+(n?ar(n):'')); }
     function sb(){ var r=recName(); return r?('بصوت '+r):''; }
 
-    var _pr0=portraitOf(recName());
+    /* صورة القارئ في المشغّل = نفس صورته في صفحته بالظبط (#rPhoto) — مصدر واحد، مفيش خريطة تانية */
+    function pagePortrait(){
+      var im=document.getElementById('rPhoto');
+      var src=im?(im.getAttribute('src')||''):'';
+      if(!src) return '';
+      if(src.indexOf('cov-green-card')>=0) return '';
+      if(src.indexOf('mushaf')>=0) return '';
+      return src;
+    }
+    var _pr0=pagePortrait()||portraitOf(recName());
     var d=build(host,{title:nm(),sub:sb(),thumb:(_pr0||MSH_THUMB)});
     if(_pr0){ var _th0=d.querySelector('.dthumb'); if(_th0) _th0.classList.add('portrait'); }
+    /* لو صورة الصفحة بتتبدّل بعد تحميلها (زي صفحات القرّاء)، المشغّل ياخدها هي كمان على طول */
+    (function(){
+      function syncThumb(){
+        var sp=pagePortrait(); if(!sp) return;
+        var dth=d.querySelector('.dthumb'), dimg=dth?dth.querySelector('img'):null;
+        if(!dimg) return;
+        if((dimg.getAttribute('src')||'')!==sp){ dimg.setAttribute('src',sp); }
+        dth.classList.add('portrait'); dth.classList.remove('msh');
+      }
+      var im0=document.getElementById('rPhoto');
+      if(im0){ im0.addEventListener('load',syncThumb); }
+      setTimeout(syncThumb,250); setTimeout(syncThumb,900); setTimeout(syncThumb,2000);
+    })();
     var refs=wire(d,{
       au:au,
-      info:function(){ return {title:nm(),sub:sb(),thumb:(portraitOf(recName())||MSH_THUMB)}; },
-      onPlay:function(){ if(oldPlay) oldPlay.click(); else if(au.paused) au.play().catch(function(){}); else au.pause(); },
+      info:function(){ return {title:nm(),sub:sb(),thumb:(pagePortrait()||portraitOf(recName())||MSH_THUMB)}; },
+      onPlay:function(){
+        /* لو الزرار بيشغّل: بنكلّك زرار الصفحة، وبعدها بنتأكد إن الصوت بدأ فعلاً.
+           أول ضغطة بعد ما المصدر يتغيّر بيرفض المتصفح play() (التحميل بيقطع الطلب)
+           فبنعيد المحاولة لحد ما يشتغل — من غير ما نعمل pause بالغلط */
+        var wasPaused=au.paused;
+        if(oldPlay) oldPlay.click();
+        else if(wasPaused) au.play().catch(function(){});
+        else au.pause();
+        if(!wasPaused) return;
+        var tries=0;
+        (function retry(){
+          if(!au.paused) return;
+          if(tries>=5) return;
+          var wait=tries===0?180:420;
+          tries++;
+          setTimeout(function(){
+            if(!au.paused) return;
+            try{
+              var pr=au.play();
+              if(pr&&pr.catch) pr.catch(function(){ retry(); });
+              else retry();
+            }catch(e){ retry(); }
+          },wait);
+        })();
+      },
       onPrev:function(){ if(n>1) location.href='surah-'+(n-1)+'.html'; },
       onNext:function(){ if(n&&n<114) location.href='surah-'+(n+1)+'.html'; },
       onList:function(){ location.href='surahs.html'; }
@@ -304,7 +367,8 @@
         +'#dockPlayer .dthumb.portrait #dpThumbName{display:none}'
         +'#dockPlayer .dthumb.portrait{border:0;border-radius:0;overflow:visible;background:none}'
         +'#dockPlayer .dthumb.portrait img{position:absolute;left:18.8%;top:18.8%;width:62.4%;height:62.4%;border-radius:50%;object-fit:cover;display:block;z-index:1;background:#FFFDF8}'
-        +'#dockPlayer .dthumb.portrait::after{content:"";position:absolute;inset:0;background:url(assets/medallion2.png) center/contain no-repeat;z-index:2;pointer-events:none}'
+        +'#dockPlayer .dthumb.portrait::after{content:none!important;display:none!important;background:none!important}'
+        +'#dockPlayer .dthumb.portrait img{box-sizing:border-box;border:2px solid #C8A24A}'
         +'#dockPlayer .dsp{flex:0 0 auto;width:32px;height:32px;display:block}'
         +'@media(max-width:900px){#dockPlayer .dthumbcol{width:96px}'
         +'#dockPlayer .dchg{width:100%;max-width:96px;align-self:center;font-size:9px;padding:4px 6px;white-space:nowrap;gap:3px;border-radius:7px;overflow:hidden}'

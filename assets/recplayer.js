@@ -8,8 +8,16 @@
 
     /* 1) صورة القارئ بدل صورة المصحف */
     if(img&&mId){
-      img.onerror=function(){ this.onerror=null; this.src='photos/mushaf.jpg'; };
-      img.src='photos/rec/'+mId+'.jpg';
+      /* نفس صورة القارئ اللي في صفحته بالظبط — مصدر واحد (REC_PHOTOS)، مش خريطة id تانية */
+      var heroIm=document.getElementById('rPhoto');
+      var heroSrc=heroIm?(heroIm.getAttribute('src')||''):'';
+      var PHM=window.REC_PHOTOS||{};
+      var pick='';
+      if(heroSrc && heroSrc.indexOf('cov-green-card')<0 && heroSrc.indexOf('mushaf')<0) pick=heroSrc;
+      if(!pick && PHM[mId]) pick=PHM[mId];
+      if(!pick) pick='photos/rec/'+mId+'.jpg';
+      img.onerror=function(){ this.onerror=null; this.src='photos/ms/cov-green-card.png'; };
+      img.src=pick;
       img.removeAttribute('width'); img.removeAttribute('height');
     }
 
