@@ -66,6 +66,7 @@
 
     var au=document.getElementById('au');
     if(!au||!cv) return;
+    (function tallStrip(){ if(document.getElementById('barTallCSS')) return; var st=document.createElement('style'); st.id='barTallCSS'; st.textContent='#dpWave{height:70px!important;align-items:flex-end!important}'; document.head.appendChild(st); })();
     /* المحلّل لازم crossOrigin قبل تحميل المصدر عشان يقرا الصوت الحقيقي (السيرفرات بتبعت ACAO:*) */
     (function corsFix(){
       try{
@@ -162,19 +163,32 @@
     function mixc(a,b,t){ return 'rgb('+Math.round(a[0]+(b[0]-a[0])*t)+','+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+')'; }
     function barsFlat(){
       for(var i=0;i<wbars.length;i++){ wbars[i].style.height=baseH[i]+'px'; wbars[i].style.background=''; }
+      gGain=0;
     }
+    /* كل عمود لازم يتحرك: توزيع لوغاريتمي على كل البِنات، ومكسب عام بطيء التلاشي
+       مع رفع القوة الكسرية عشان الأعمدة الهادية تبان، وأرضية صغيرة عشان مفيش عمود ميت */
+    var gGain=0, avg=[];
     function barsFromAudio(){
       if(!wbars.length) return;
       if(!an||!dat){ barsFlat(); return; }
       an.getByteFrequencyData(dat);
-      var max=0; for(var z=0;z<dat.length;z++) if(dat[z]>max) max=dat[z];
-      if(max===0){ barsFlat(); return; }   /* مفيش قراءة حقيقية = سكون */
-      var n=wbars.length;
-      for(var i=0;i<n;i++){
-        var k=Math.floor(i/n*dat.length*0.55);
-        var v=(dat[k]||0)/255;
-        wbars[i].style.height=Math.round(6+v*38)+'px';
-        wbars[i].style.background=mixc(CY,GD,Math.max(0,(v-0.45)/0.55));
+      var n=wbars.length, L=dat.length, raw=[], i, gmax=0;
+      for(i=0;i<n;i++){
+        var t=n>1?i/(n-1):0;
+        var k=Math.round((Math.pow(L,t)-1)*0.62);       /* لوغاريتمي على النطاق المسموع (فوق كده سكوت) */
+        if(k>L-1) k=L-1; if(k<0) k=0;
+        var a=dat[Math.max(0,k-1)]||0, b=dat[k]||0, c=dat[Math.min(L-1,k+1)]||0;
+        var v=((a+b*2+c)/4)/255;
+        raw[i]=v; if(v>gmax) gmax=v;
+      }
+      if(gmax===0){ barsFlat(); return; }              /* مفيش قراءة حقيقية = سكون */
+      gGain=Math.max(gmax, gGain*0.985);               /* مكسب عام بطيء التلاشي */
+      for(i=0;i<n;i++){
+        var norm=Math.pow(raw[i]/(gGain||1), 0.5);        /* جذر: بيرفع الأعمدة الهادية */
+        if(norm>1) norm=1;
+        if(norm<0.06) norm=0.06;                          /* أرضية: مفيش عمود ساكن */
+        wbars[i].style.height=Math.round(9+norm*57)+'px';   /* ١.٥× الطول القديم */
+        wbars[i].style.background=mixc(CY,GD,Math.max(0,(norm-0.55)/0.45));
       }
     }
     function frame(){
