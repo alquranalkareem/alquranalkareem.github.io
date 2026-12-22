@@ -3315,18 +3315,18 @@ body.rc1 .ppctl .volwrap{position:static;align-self:flex-start;width:auto;margin
 .dock .dwho span{font-size:10.5px;color:#BFD6C8}
 .dock .dmid{position:relative;flex:1;min-width:240px;display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .dock .dctl{position:relative;display:flex;align-items:center;justify-content:center;gap:14px}
-.dock .wavewrap{display:flex;align-items:flex-end;gap:8px;width:100%}
+.dock .wavewrap{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%}
 .dock .sbtn{width:32px;height:32px;border-radius:50%;border:1px solid rgba(230,205,146,.4);background:rgba(255,253,248,.08);
   color:#EBD9A8;display:grid;place-items:center;cursor:pointer;position:relative;padding:0}
 .dock .sbtn.on{background:rgba(230,205,146,.22);border-color:#D9B45E;color:#F0DCA6}
 .dock .rbadge{position:absolute;top:-5px;inset-inline-end:-5px;background:#D9B45E;color:#3A2B08;border-radius:999px;
   font-size:8px;font-weight:800;padding:1px 4px;font-style:normal;line-height:1.2}
-.dock .wave{position:relative;flex:1;display:flex;align-items:flex-end;gap:2px;height:34px;cursor:pointer}
-.dock .wave i{display:block;flex:1;min-width:1px;border-radius:2px;background:rgba(230,205,146,.32);transition:background .1s}
+.dock .wave{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:space-between;gap:0;height:34px;cursor:pointer}
+.dock .wave i{display:block;flex:0 0 auto;width:3px;min-width:2px;border-radius:2px;background:rgba(230,205,146,.32);transition:background .1s}
 .dock .wave i.on{background:#D9B45E}
-.dock .times{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}
-.dock .times b{font-size:11px;color:#F0DCA6;font-variant-numeric:tabular-nums;font-weight:700}
-.dock .times span{font-size:10px;color:#BFD6C8;font-variant-numeric:tabular-nums}
+.dock .times{position:relative;display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:6px;width:100%;min-width:0}
+.dock .times b{font-size:13px;color:#F0DCA6;font-variant-numeric:tabular-nums;font-weight:700}
+.dock .times span{font-size:12px;color:#BFD6C8;font-variant-numeric:tabular-nums}
 .dock .dic{position:relative;display:flex;align-items:center;gap:4px}
 @media(max-width:900px){
   .dock{padding:12px;gap:10px}
@@ -3347,7 +3347,7 @@ body.rc1 .ppctl .volwrap{position:static;align-self:flex-start;width:auto;margin
 .dock.indock .dthumb{width:44px;height:44px}
 .dock.indock .dwho b{font-size:13px}
 .dock.indock .dwho span{font-size:10px}
-.dock.indock .wave{height:26px}
+.dock.indock .wave{height:30px}
 @media(max-width:700px){
   .dock.indock{left:6px;right:6px;bottom:6px;padding:8px}
   .dock.indock .dwho{display:none}
@@ -3608,3 +3608,24 @@ body.su1 #tfText.taf-ph{font-size:max(16px, calc(var(--qfs, 34px) * .62)) !impor
 /* رقم الآية لازم يفضل جوه زخرفة ۝ — خط النسخ مفيهوش علامة ۝ (U+06DD)،
    فنثبت رقم الآية على خط المصحف في الوضعين. */
 body.su1 .sqtext .sqan,body.su1 .sqtext .sqan *{font-family:KFGQPC,"KFGQPC Hafs",serif}
+
+/* ===== موجة الصوت المتحركة + وسام صورة القارئ (المشغل الموحد) ===== */
+@keyframes dwaveMove{0%{transform:scaleY(.30)}45%{transform:scaleY(1)}100%{transform:scaleY(.50)}}
+.dock .wave.play i{animation:dwaveMove .95s ease-in-out infinite;transform-origin:bottom center;background:rgba(230,205,146,.62)}
+.dock .wave.play i.on{background:#D9B45E}
+@media(prefers-reduced-motion:reduce){.dock .wave.play i{animation:none}}
+@media(max-width:900px){
+  /* الوسام أكبر، والموجة في مكانها الأصلي تحت العنوان بعيد عن الوسام */
+  .dock .dthumbcol{width:96px}
+  .dock .dthumb{width:96px;height:96px}
+  .dock .wave{height:40px}
+  .dock .times b{font-size:13px}
+  .dock .times span{font-size:12px}
+}
+
+/* توازن أعمدة المشغل على الشاشات الكبيرة عشان صف التحكم يبقى في نص الكارت */
+@media(min-width:901px){
+  .dock .dwho{flex:0 0 240px}
+  .dock .dic{flex:0 0 240px;justify-content:flex-end}
+  .dock .wave i{width:4px;max-width:4px}
+}

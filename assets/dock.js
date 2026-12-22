@@ -2,7 +2,7 @@
 (function(){
   if(document.querySelector('.dock')) return;   /* الصفحة فيها المشغل بالفعل */
 
-  var HEIGHTS=[14,26,18,32,12,22,16,28,20,10,24,30,15,26,12,20,34,16,24,10,28,18,22,14,30,20,12,26,16,24,32,14,22,18,28,12,20,26,16,30,12,22,34,18];
+  var HEIGHTS=[14,24,17,28,13,21,16,25,19,11,22,27,15,24,13,19,30,16,22,11,25,17,17,25,11,22,16,30,19,13,24,15,27,22,11,19,25,16,21,13,28,17,24,14];
 
   var ICON_PREV='<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M17 5.4v13.2L8 12z" fill="currentColor"/><rect x="5" y="5" width="2.2" height="14" rx="1" fill="currentColor"/></svg>';
   var ICON_NEXT='<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M7 5.4v13.2L16 12z" fill="currentColor"/><rect x="16.8" y="5" width="2.2" height="14" rx="1" fill="currentColor"/></svg>';
@@ -13,7 +13,7 @@
   var ICON_LIST='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6.5h11M4 12h11M4 17.5h7"/><path d="M18.5 15.5l2.5 2-2.5 2z" fill="currentColor" stroke="none"/></svg>';
   var ICON_WAVE='<svg class="dwave-ic" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="9" width="2.4" height="6" rx="1.2"/><rect x="8" y="5" width="2.4" height="14" rx="1.2"/><rect x="13" y="7.5" width="2.4" height="9" rx="1.2"/><rect x="18" y="10" width="2.4" height="4" rx="1.2"/></svg>';
 
-  function bars(){ var h=''; for(var i=0;i<HEIGHTS.length;i++) h+='<i style="height:'+HEIGHTS[i]+'px"></i>'; return h; }
+  function bars(){ var h=''; for(var i=0;i<HEIGHTS.length;i++) h+='<i style="height:'+HEIGHTS[i]+'px;animation-delay:'+((i%7)*80)+'ms"></i>'; return h; }
   function ar(s){ return String(s).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   function normNm(t){ return String(t||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,'').trim(); }
   function portraitOf(name){ var M=window.REC_QID||{}; var id=M[normNm(name)]; return id?('photos/rec/'+id+'.jpg'):''; }
@@ -23,14 +23,14 @@
 
   function markup(o){
     return '<div class="pat"></div>'
-      +'<div class="dwho"><div class="dthumb"><img src="'+o.thumb+'" alt=""><span id="dpThumbName">'+o.title+'</span></div>'
-      +'<div class="dtxt"><b id="dpTitle">'+o.title+'</b><span id="dpSub">'+o.sub+'</span>'+ICON_WAVE+'</div></div>'
-      +'<div class="dmid"><div class="dctl">'
+      +'<div class="dwho"><div class="dthumb"><canvas class="daura" aria-hidden="true"></canvas><img src="'+o.thumb+'" alt=""><span id="dpThumbName">'+o.title+'</span></div>'
+      +'<div class="dtxt"><b id="dpTitle">'+o.title+'</b><span id="dpSub">'+o.sub+'</span></div></div>'
+      +'<div class="dmid"><div class="dctl"><span class="dsp" aria-hidden="true"></span>'
       +'<button class="sbtn" id="dpPrev" aria-label="السابق">'+ICON_PREV+'</button>'
       +'<button class="bigplay" id="dpPlay" aria-label="تشغيل">'+ICON_PLAY+'</button>'
       +'<button class="sbtn" id="dpNext" aria-label="التالي">'+ICON_NEXT+'</button>'
       +'</div><div class="wavewrap"><div class="wave" id="dpWave">'+bars()+'</div>'
-      +'<div class="times"><b id="dpCur">٠٠:٠٠</b><span id="dpDur">—</span></div></div></div>'
+      +'<div class="times"><b id="dpCur">٠:٠٠</b><span id="dpDur" hidden>—</span></div></div></div>'
       +'<div class="dic">'
       +'<button class="sbtn" id="dpRepeat" aria-label="تكرار" title="تكرار">'+ICON_REP+'<i class="rbadge" id="repBadge" hidden>١</i></button>'
       +'<button class="sbtn" id="dpList" aria-label="قائمة التشغيل">'+ICON_LIST+'</button>'
@@ -54,10 +54,139 @@
     var volBtn=d.querySelector('#dpVol'), listBtn=d.querySelector('#dpList');
     var prev=d.querySelector('#dpPrev'), next=d.querySelector('#dpNext');
 
+    /* ===== هالة ملوّنة حوالين الوسام وقت التشغيل — نفس تقنية صفحة القارئ ===== */
+    var AURA=(function(){
+      var cv=d.querySelector('.daura'); if(!cv) return null;
+      var g=cv.getContext('2d'); if(!g) return null;
+      var N=96, DPR=1, vals=[], STOPS=[], raf=0, ph=0, actx=null, an=null, dat=null, curW=0;
+      var PAL=[[0,'#0f0fe4'],[15,'#1010e6'],[30,'#0907eb'],[45,'#0e5ef3'],[60,'#12cdec'],
+               [75,'#20d4a4'],[90,'#10ed3b'],[105,'#5ee329'],[120,'#bddb22'],[135,'#fcaa05'],
+               [150,'#ee1f09'],[165,'#ed0d0e'],[180,'#dd1716']];
+      function hex2rgb(h){ h=h.slice(1); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
+      function colAt(a){
+        a=((a%360)+360)%360; if(a>180) a=360-a;
+        var i=0; while(i<PAL.length-2 && a>PAL[i+1][0]) i++;
+        var A=PAL[i], B=PAL[i+1], t=(a-A[0])/((B[0]-A[0])||1);
+        if(t<0)t=0; if(t>1)t=1;
+        var ca=hex2rgb(A[1]), cb=hex2rgb(B[1]);
+        return 'rgb('+Math.round(ca[0]+(cb[0]-ca[0])*t)+','+Math.round(ca[1]+(cb[1]-ca[1])*t)+','+Math.round(ca[2]+(cb[2]-ca[2])*t)+')';
+      }
+      for(var q=0;q<=360;q+=3) STOPS.push([q/360,colAt(q)]);
+      for(var i2=0;i2<N;i2++) vals.push(0);
+      function band(cx,cy,R,base,amp,rip){
+        var pts=[],i,a,r;
+        for(i=0;i<N;i++){ a=-Math.PI/2+i*2*Math.PI/N; r=R+base+amp*vals[i]+rip*Math.sin(ph*1.7+i*0.62); pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]); }
+        g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
+        for(i=1;i<=N;i++){
+          var p0=pts[(i-1+N)%N], p1=pts[i%N], p2=pts[(i+1)%N], p3=pts[(i+2)%N];
+          g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6, p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6, p2[0], p2[1]);
+        }
+        var a0=-Math.PI/2; g.lineTo(cx+Math.cos(a0)*R, cy+Math.sin(a0)*R);
+        g.arc(cx,cy,R,a0,a0+2*Math.PI,false); g.closePath();
+      }
+      function size(){
+        var th=d.querySelector('.dthumb'); if(!th) return 0;
+        var w=th.getBoundingClientRect().width; if(!w) return 0;
+        var side=Math.round(w*2.6);
+        if(side===curW) return w;
+        curW=side; DPR=Math.min(2,window.devicePixelRatio||1);
+        cv.width=Math.round(side*DPR); cv.height=Math.round(side*DPR);
+        cv.style.width=side+'px'; cv.style.height=side+'px';
+        return w;
+      }
+      function draw(w){
+        if(!w) return;
+        var R=w*0.47*DPR, cx=cv.width/2, cy=cv.height/2;
+        g.clearRect(0,0,cv.width,cv.height);
+        var base=R*0.045, amp=R*0.055, rip=amp*0.30;
+        var cg=g.createConicGradient(-Math.PI/2,cx,cy);
+        for(var s2=0;s2<STOPS.length;s2++) cg.addColorStop(STOPS[s2][0],STOPS[s2][1]);
+        g.save(); g.fillStyle=cg;
+        g.filter='blur('+Math.max(2.5,R*0.110).toFixed(1)+'px)'; g.globalAlpha=0.50;
+        band(cx,cy,R,base,amp,rip); g.fill();
+        g.filter='blur('+Math.max(1.0,R*0.032).toFixed(1)+'px)'; g.globalAlpha=0.85;
+        band(cx,cy,R,base,amp,rip); g.fill();
+        g.restore();
+        /* الهالة تفضل بره حرف الوسام — مفيش توهّج جوه الدايرة */
+        g.save(); g.globalCompositeOperation='destination-out';
+        g.beginPath(); g.arc(cx,cy,R*0.985,0,2*Math.PI,false); g.fill();
+        g.restore();
+      }
+      function initAudio(){
+        if(actx) return;
+        try{
+          actx=new (window.AudioContext||window.webkitAudioContext)();
+          var src=actx.createMediaElementSource(au);
+          an=actx.createAnalyser(); an.fftSize=256; an.smoothingTimeConstant=.78;
+          src.connect(an); an.connect(actx.destination);
+          dat=new Uint8Array(an.frequencyBinCount);
+        }catch(e){ actx=null; an=null; dat=null; }
+      }
+      function frame(){
+        raf=0;
+        if(!au.paused){ raf=requestAnimationFrame(frame); } else { return; }
+        ph+=0.055;
+        var i,k,v;
+        if(an&&dat){
+          an.getByteFrequencyData(dat);
+          for(i=0;i<N;i++){ k=Math.floor(i/N*dat.length); v=(dat[k]||0)/255; vals[i]=vals[i]*0.72+v*0.28; }
+        }else{
+          for(i=0;i<N;i++){ vals[i]=0.35+0.30*Math.sin(ph*1.9+i*0.5)+0.15*Math.sin(ph*3.1+i*1.3); if(vals[i]<0)vals[i]=0; }
+        }
+        draw(size());
+      }
+      return {
+        start:function(){
+          if(!d.querySelector('.dthumb.portrait')) return;
+          initAudio();
+          try{ if(actx&&actx.state==='suspended') actx.resume(); }catch(e){}
+          cv.classList.add('on'); size();
+          if(!raf) raf=requestAnimationFrame(frame);
+        },
+        stop:function(){ cv.classList.remove('on'); if(raf){ cancelAnimationFrame(raf); raf=0; } }
+      };
+    })();
+    if(AURA){
+      au.addEventListener('play',function(){ setTimeout(AURA.start,30); });
+      au.addEventListener('pause',function(){ AURA.stop(); });
+      window.addEventListener('resize',function(){ if(!au.paused) AURA.start(); });
+    }
+
+    /* لو صورة القارئ مش موجودة: المصحف لوحده بنفس شكل صفحة الشيخ (حدّ ذهبي وظل، بدون إطار ولا زوايا) */
+    var badThumb=null;
+    function ensureGoldEdge(){
+      if(document.getElementById('goldEdge')) return;
+      var ns='http://www.w3.org/2000/svg';
+      var sv=document.createElementNS(ns,'svg');
+      sv.setAttribute('width','0'); sv.setAttribute('height','0'); sv.setAttribute('aria-hidden','true'); sv.setAttribute('focusable','false');
+      sv.style.cssText='position:absolute;left:-9999px;top:0';
+      sv.innerHTML='<defs><filter id="goldEdge" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1" result="d"/><feFlood flood-color="#C8A24A" result="g"/><feComposite in="g" in2="d" operator="in" result="edge"/><feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+      document.body.appendChild(sv);
+    }
+    function thumbState(src){
+      var th=d.querySelector('.dthumb'); if(!th) return;
+      var msh=(src===MSH_THUMB);
+      th.classList.toggle('msh', msh);
+      th.classList.toggle('portrait', !msh);
+      if(msh) ensureGoldEdge();
+    }
+    (function(){
+      var im=d.querySelector('.dthumb img');
+      if(!im) return;
+      function fb(){
+        var cur=im.getAttribute('src')||'';
+        if(cur===MSH_THUMB) return;
+        badThumb=cur; im.src=MSH_THUMB; thumbState(MSH_THUMB);
+      }
+      im.addEventListener('error',fb);
+      im.addEventListener('load',function(){ thumbState(im.getAttribute('src')||''); });
+      if(im.complete&&im.naturalWidth===0&&im.getAttribute('src')&&im.getAttribute('src')!==MSH_THUMB) fb();
+    })();
     function paintBtn(){
       var playing=!au.paused;
       playBtn.innerHTML=playing?ICON_PAUSE:ICON_PLAY;
       playBtn.setAttribute('aria-label',playing?'إيقاف':'تشغيل');
+      if(wave) wave.classList.toggle('play', playing);
     }
     function paintWave(p){
       var k=Math.round(wbars.length*p/100);
@@ -68,8 +197,9 @@
       var v=o.info()||{};
       if(v.title){ d.querySelector('#dpTitle').textContent=v.title; d.querySelector('#dpThumbName').textContent=v.title; }
       if(v.sub!=null) d.querySelector('#dpSub').textContent=v.sub;
-      if(v.thumb){ var im=d.querySelector('.dthumb img'); if(im&&im.getAttribute('src')!==v.thumb) im.src=v.thumb;
-        var th=d.querySelector('.dthumb'); if(th) th.classList.toggle('portrait', v.thumb!==MSH_THUMB); }
+      if(v.thumb){ var im=d.querySelector('.dthumb img'); var src=(badThumb&&v.thumb===badThumb)?MSH_THUMB:v.thumb;
+        if(im&&im.getAttribute('src')!==src) im.src=src;
+        thumbState(src); }
     }
     function paintRep(){
       var on=!!au.loop;
@@ -87,8 +217,8 @@
     au.addEventListener('play',function(){ paintBtn(); refresh(); });
     au.addEventListener('pause',paintBtn);
     au.addEventListener('ended',function(){ paintWave(0); cur.textContent='٠٠:٠٠'; paintBtn(); });
-    au.addEventListener('loadedmetadata',function(){ if(isFinite(au.duration)&&au.duration>0) dur.textContent=mmss(au.duration); });
-    au.addEventListener('durationchange',function(){ if(isFinite(au.duration)&&au.duration>0) dur.textContent=mmss(au.duration); });
+    au.addEventListener('loadedmetadata',function(){ if(isFinite(au.duration)&&au.duration>0){ dur.textContent=mmss(au.duration); dur.hidden=false; } });
+    au.addEventListener('durationchange',function(){ if(isFinite(au.duration)&&au.duration>0){ dur.textContent=mmss(au.duration); dur.hidden=false; } });
     au.addEventListener('timeupdate',function(){
       cur.textContent=mmss(au.currentTime);
       paintWave(au.duration?Math.min(100,au.currentTime/au.duration*100):0);
@@ -102,7 +232,7 @@
     });
 
     paintRep(); paintBtn(); refresh();
-    if(isFinite(au.duration)&&au.duration>0) dur.textContent=mmss(au.duration);
+    if(isFinite(au.duration)&&au.duration>0){ dur.textContent=mmss(au.duration); dur.hidden=false; }
     return {refresh:refresh,paintRep:paintRep};
   }
 
@@ -172,14 +302,126 @@
         +'#dockPlayer .dchg{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;margin:0;padding:3px 1px;border:0;border-radius:6px;background:#0F5B41;color:#F3E7C8;font-family:inherit;font-size:8px;font-weight:700;line-height:1.15;cursor:pointer;white-space:normal;text-align:center}'
         +'#dockPlayer .dchg svg{flex:0 0 auto;margin-inline-end:2px}'
         +'#dockPlayer .dthumb.portrait #dpThumbName{display:none}'
-        +'@media(max-width:420px){#dockPlayer .dthumbcol{width:44px}#dockPlayer .dchg{font-size:7.5px}}';
+        +'#dockPlayer .dthumb.portrait{border:0;border-radius:0;overflow:visible;background:none}'
+        +'#dockPlayer .dthumb.portrait img{position:absolute;left:18.8%;top:18.8%;width:62.4%;height:62.4%;border-radius:50%;object-fit:cover;display:block;z-index:1;background:#FFFDF8}'
+        +'#dockPlayer .dthumb.portrait::after{content:"";position:absolute;inset:0;background:url(assets/medallion2.png) center/contain no-repeat;z-index:2;pointer-events:none}'
+        +'#dockPlayer .dsp{flex:0 0 auto;width:32px;height:32px;display:block}'
+        +'@media(max-width:900px){#dockPlayer .dthumbcol{width:96px}'
+        +'#dockPlayer .dchg{width:100%;max-width:96px;align-self:center;font-size:9px;padding:4px 6px;white-space:nowrap;gap:3px;border-radius:7px;overflow:hidden}'
+        +'#dockPlayer .dchg svg{width:10px;height:10px}}'
+        +'#dockPlayer .daura{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none;opacity:0;transition:opacity .22s linear}'
+        +'#dockPlayer .dthumb.portrait .daura.on{opacity:1}'
+        +'#dockPlayer .dthumb.msh{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}'
+        +'#dockPlayer .dthumb.msh img{width:100%;height:100%;object-fit:contain;border-radius:0;background:none;filter:url(#goldEdge) drop-shadow(0 8px 14px rgba(31,60,45,.24)) drop-shadow(0 2px 3px rgba(31,60,45,.18))}'
+        +'#dockPlayer .dthumb.msh #dpThumbName{display:none}'
+        +'@media(max-width:420px){#dockPlayer .dthumbcol{width:96px}#dockPlayer .dchg{font-size:8.5px;padding:4px 5px}}'
+        +'.dchgp{position:fixed;z-index:9000;background:#0B4A34;border:1px solid #C8A24A;border-radius:14px;box-shadow:0 18px 40px rgba(6,36,25,.45);overflow:hidden;display:flex;flex-direction:column;font-family:inherit}'
+        +'.dchgp[hidden]{display:none}'
+        +'.dchgp-s{padding:8px;border-bottom:1px solid rgba(230,205,146,.22)}'
+        +'.dchgp-q{width:100%;box-sizing:border-box;background:rgba(255,253,248,.08);border:1px solid rgba(230,205,146,.3);border-radius:9px;color:#FBF3DF;font-family:inherit;font-size:12.5px;padding:8px 10px;outline:none}'
+        +'.dchgp-q::placeholder{color:#9FBDAF}'
+        +'.dchgp-q:focus{border-color:#D9B45E}'
+        +'.dchgp-l{overflow-y:auto;-webkit-overflow-scrolling:touch}'
+        +'.dchgp-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(230,205,146,.1);cursor:pointer;color:#FBF3DF}'
+        +'.dchgp-row:last-child{border-bottom:0}'
+        +'.dchgp-row:active{background:rgba(230,205,146,.14)}'
+        +'.dchgp-row.on{background:rgba(230,205,146,.16)}'
+        +'.dchgp-nm{flex:1;font-size:13px;font-weight:700;color:#FBF3DF}'
+        +'.dchgp-ty{font-size:11px;color:#9FBDAF}'
+        +'.dchgp-ck{color:#D9B45E;opacity:0;flex:0 0 auto}'
+        +'.dchgp-row.on .dchgp-ck{opacity:1}'
+        +'.dchgp-empty{padding:14px;text-align:center;color:#9FBDAF;font-size:12px}';
       document.head.appendChild(st);
+      /* ===== قائمة قراء السورة دي: بتفتح من الزرار نفسه وبتغيّر القارئ في نفس الصفحة ===== */
+      var panel=null, qEl=null, listEl=null;
+      function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]; }); }
+      function pickRows(){
+        var out=[], s=document.getElementById('recSel');
+        if(!s||!s.options) return out;
+        for(var i=0;i<s.options.length;i++){
+          var o=s.options[i], t=(o.text||'').trim();
+          if(!t) continue;
+          var parts=t.split('—');
+          var nmv=(parts[0]||'').trim(); if(!nmv) continue;
+          out.push({name:nmv, type:(parts[1]||'').trim(), v:o.value});
+        }
+        return out;
+      }
+      function render(q){
+        var s=document.getElementById('recSel'), cur=s?String(s.value):'';
+        var all=pickRows(), nq=normNm(q||''), h='', n=0;
+        for(var i=0;i<all.length;i++){
+          var r=all[i];
+          if(nq && normNm(r.name).indexOf(nq)<0) continue;
+          n++;
+          var on=String(r.v)===cur;
+          h+='<div class="dchgp-row'+(on?' on':'')+'" data-v="'+esc(r.v)+'" role="option" aria-selected="'+(on?'true':'false')+'">'
+            +'<span class="dchgp-nm">'+esc(r.name)+'</span>'
+            +(r.type?'<span class="dchgp-ty">'+esc(r.type)+'</span>':'')
+            +'<svg class="dchgp-ck" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'
+            +'</div>';
+        }
+        listEl.innerHTML=h||'<div class="dchgp-empty">مفيش قارئ بالاسم ده</div>';
+        listEl.scrollTop=0;
+        panel.setAttribute('data-count',n);
+      }
+      function placePanel(){
+        var r=c.getBoundingClientRect();
+        var w=Math.min(340,window.innerWidth-16);
+        panel.style.width=w+'px';
+        var left=r.left+r.width-w; if(left<8) left=8;
+        if(left+w>window.innerWidth-8) left=window.innerWidth-8-w;
+        panel.style.left=left+'px';
+        var below=window.innerHeight-r.bottom-12, above=r.top-12;
+        if(below<220 && above>below){
+          panel.style.top='auto'; panel.style.bottom=(window.innerHeight-r.top+6)+'px';
+          panel.style.maxHeight=Math.min(380,above)+'px';
+        }else{
+          panel.style.bottom='auto'; panel.style.top=(r.bottom+6)+'px';
+          panel.style.maxHeight=Math.min(380,Math.max(180,below))+'px';
+        }
+      }
+      function closePanel(){ if(!panel) return; panel.hidden=true; c.setAttribute('aria-expanded','false'); }
+      function openPanel(){
+        if(!panel){
+          panel=document.createElement('div');
+          panel.className='dchgp'; panel.hidden=true;
+          panel.innerHTML='<div class="dchgp-s"><input type="search" class="dchgp-q" placeholder="ابحث باسم القارئ…" aria-label="بحث في قراء السورة" autocomplete="off"></div><div class="dchgp-l" role="listbox" aria-label="قراء السورة"></div>';
+          document.body.appendChild(panel);
+          qEl=panel.querySelector('.dchgp-q'); listEl=panel.querySelector('.dchgp-l');
+          qEl.addEventListener('input',function(){ render(qEl.value); });
+          listEl.addEventListener('click',function(e){
+            var row=e.target.closest?e.target.closest('.dchgp-row'):null;
+            if(!row) return;
+            var v=row.getAttribute('data-v'); if(v==null) return;
+            var s=document.getElementById('recSel');
+            if(s && String(s.value)!==String(v)){ s.value=v; s.dispatchEvent(new Event('change',{bubbles:true})); }
+            closePanel();
+            setTimeout(function(){ if(refs&&refs.refresh) refs.refresh(); },80);
+          });
+          document.addEventListener('click',function(e){
+            if(!panel||panel.hidden) return;
+            if(panel.contains(e.target)||c.contains(e.target)) return;
+            closePanel();
+          },true);
+          document.addEventListener('keydown',function(e){
+            if(!panel||panel.hidden) return;
+            if(e.key==='Escape'){ closePanel(); c.focus(); }
+          });
+          window.addEventListener('scroll',function(){ if(panel&&!panel.hidden) placePanel(); },{passive:true});
+        }
+        if(!pickRows().length) return;
+        render('');
+        qEl.value='';
+        panel.hidden=false;
+        c.setAttribute('aria-expanded','true');
+        placePanel();
+        setTimeout(function(){ try{ qEl.focus({preventScroll:true}); }catch(e){} },30);
+      }
       function openPicker(e){
         e.preventDefault(); e.stopPropagation();
-        var h=document.querySelector('.pplayer .ppsel');
-        if(h){ h.click(); return; }
-        var r=document.querySelector('.rsel-btn'); if(r){ r.click(); return; }
-        var s=document.getElementById('recSel'); if(s){ try{ if(s.showPicker) s.showPicker(); else s.focus(); }catch(err){ s.focus(); } }
+        if(panel && !panel.hidden){ closePanel(); return; }
+        openPanel();
       }
       c.addEventListener('click',openPicker);
       c.addEventListener('touchstart',function(){}, {passive:true});
@@ -338,7 +580,12 @@
         if(!c) return {};
         var nm=c.getAttribute('data-nm')||'';
         var t=surahNameFromSrc(c)||'تلاوة';
-        return {title:t,sub:nm?('بصوت '+nm):''};
+        /* صورة القارئ من كارت القرّاء نفسه — نفس اللي في الصفحة، ولو مفيش صورة يبقى المصحف */
+        var card=c.closest?c.closest('.rcc'):null;
+        var ph=card?card.querySelector('img.rph'):null;
+        var src=ph?(ph.getAttribute('src')||''):'';
+        var thumb=(src&&src.indexOf('cov-green-card')<0)?src:MSH_THUMB;
+        return {title:t,sub:nm?('بصوت '+nm):'',thumb:thumb};
       }
     });
   });

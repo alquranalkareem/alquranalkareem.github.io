@@ -972,7 +972,7 @@
       /* القطار يكمّل من نفس النقطة اللي المستخدم سابها لما يرجع للصفحة */
       try{
         var pr=parseFloat(sessionStorage.getItem('qk.rtrain'));
-        if(isFinite(pr)&&pr>0&&pr<1){ x=-setW+pr*setW; track.style.transform='translateX('+x.toFixed(2)+'px'); }
+        if(isFinite(pr)&&pr>0&&pr<1){ x=-setW+pr*setW; track.style.transform='translateX('+x.toFixed(2)+'px)'; }
       }catch(e){}
     }
     function tick(t){
