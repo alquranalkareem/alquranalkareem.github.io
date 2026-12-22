@@ -651,7 +651,14 @@
       var cx=(pr.left+pr.width/2-cr.left)*DPR, cy=(pr.top+pr.height/2-cr.top)*DPR;
       var R=(window.QAura?window.QAura.radius(pr.width):(0.59524*pr.width-1.19))*DPR;
       g.clearRect(0,0,cv.width,cv.height);
-      if(window.QAura) window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot);
+      if(window.QAura){
+        var capCss=null, bd=document.getElementById('rVer');
+        if(bd){ var br=bd.getBoundingClientRect(), pr2=rp.getBoundingClientRect();
+          var nx=Math.max(br.left,Math.min(pr2.left+pr2.width/2,br.right));
+          var ny=Math.max(br.top,Math.min(pr2.top+pr2.height/2,br.bottom));
+          capCss=Math.hypot(nx-(pr2.left+pr2.width/2), ny-(pr2.top+pr2.height/2))-2; }
+        window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{stops:window.QAura.STOPS_LIGHT, bandScale:0.62, blurScale:0.8, cap:capCss?capCss*DPR:null});
+      }
     }
     /* خطوط رفيعة طالعة من الميّة لفوق — لمعة على الموجة، مش حلقة تانية */
     function streakLines(cx,cy,R,base,amp,rip){

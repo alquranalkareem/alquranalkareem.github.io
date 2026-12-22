@@ -31,22 +31,34 @@
     g.closePath();
   }
   /* يرسم الهالة على كانفس موجود: cx,cy,R بالبكسل الحقيقي للكانفس */
-  function paint(g,cv,cx,cy,R,vals,N,ph,rot){
+  /* نسخة الخلفية الفاتحة: الدهبي هو الأساس مع لمسة فضي وأبيض — نفس العيلة، مفيش لون جديد */
+  var STOPS_LIGHT=[[0,'#C8A24A'],[0.30,'#EBD9A8'],[0.55,'#D9D9D9'],[0.75,'#EBD9A8'],[1,'#C8A24A']];
+  function paint(g,cv,cx,cy,R,vals,N,ph,rot,opts){
+    opts=opts||{};
     var p=params(R);
     var L=0,i; for(i=0;i<N;i++) L+=(vals[i]||0); L=L/N; if(L<0) L=0; if(L>1) L=1;
     var k=1+PULSE*L;
+    var bs=opts.bandScale||1;
+    if(bs!==1) p={base:p.base*bs, amp:p.amp*bs, rip:p.rip*bs};
+    var bs2=opts.blurScale||1;
+    var bA=Math.max(1.2,R*0.045)*bs2, bB=Math.max(0.6,R*0.018)*bs2;
+    if(opts.cap){
+      var unit=p.base+p.amp+p.rip, lim=opts.cap-bA;
+      if(R+unit*k>lim) k=Math.max(1,(lim-R)/unit);
+    }
+    var S=opts.stops||STOPS;
     var cg=g.createConicGradient(-Math.PI/2,cx,cy);
-    for(var s=0;s<STOPS.length;s++) cg.addColorStop(STOPS[s][0],STOPS[s][1]);
+    for(var s=0;s<S.length;s++) cg.addColorStop(S[s][0],S[s][1]);
     g.save(); g.fillStyle=cg;
     g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
-    g.filter='blur('+Math.max(1.2,R*0.045).toFixed(1)+'px)'; g.globalAlpha=0.55;
+    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.55;
     band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
-    g.filter='blur('+Math.max(0.6,R*0.018).toFixed(1)+'px)'; g.globalAlpha=0.92;
+    g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=0.92;
     band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
     g.restore();
     g.save(); g.globalCompositeOperation='destination-out';
     g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
     g.restore();
   }
-  window.QAura={STOPS:STOPS,radius:radius,params:params,paint:paint,maxOuter:function(R){return R*(1+0.1206*KMAX);}};
+  window.QAura={STOPS:STOPS,STOPS_LIGHT:STOPS_LIGHT,radius:radius,params:params,paint:paint,maxOuter:function(R){return R*(1+0.1206*KMAX);}};
 })();
