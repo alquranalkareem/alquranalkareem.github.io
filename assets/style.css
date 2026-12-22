@@ -63,6 +63,9 @@ a.brand:focus-visible{outline:2px solid #C8A24A;outline-offset:4px;border-radius
 .searchbar input{flex:1;border:0;outline:0;font-family:Tajawal;font-size:15px;color:var(--ink);padding:0 14px;background:transparent}
 .searchbar input::placeholder{color:#94A096}
 .sel{display:flex;align-items:center;gap:6px;border-inline-start:1px solid var(--line);padding:6px 14px;font-size:13.5px;color:var(--ink2);font-weight:500}
+/* الآية المختارة في صفحة السورة: تفضل بنفس مقاسها — قاعدة .sel العامة بتاعة الهيدر
+   كانت بتلغبطها (font-size:13.5px و display:flex) */
+.sqtext .sqay.sel{display:inline!important;font-size:inherit!important;padding:1px 2px!important;gap:0!important;align-items:baseline!important;border-inline-start:0!important;color:inherit!important;font-weight:inherit!important}
 .sqbtn{width:44px;height:44px;border-radius:12px;background:linear-gradient(180deg,#D9B45E,#BE9538);color:#3A2B08;border:0;display:grid;place-items:center}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
 .chip{border:1px solid rgba(231,204,124,.5);background:rgba(255,255,255,.07);color:#EAF4EE;border-radius:999px;padding:8px 16px;font-size:13.5px;display:flex;align-items:center;gap:6px}
