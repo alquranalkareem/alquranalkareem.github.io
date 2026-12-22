@@ -109,3 +109,6 @@ body.rcp .dtxt{margin-top:34px!important}
   body.rcp .ovb .opills{margin-left:2px!important;margin-right:2px!important}
   body.rcp .ovb .opills .obtn{flex:1 1 0!important;min-width:0!important;box-sizing:border-box!important;width:auto!important}
 }
+/* زرار التشغيل بقى في النص بس — اتشال من الصف السفلي، والصف بقى ٥ أزرار متساوية ومتمركزة */
+body.rcp .dctl #dpPlay{display:none!important}
+body.rcp .dock .dctl{grid-template-columns:repeat(5,1fr)!important}
