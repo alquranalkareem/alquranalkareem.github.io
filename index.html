@@ -61,9 +61,11 @@
   function cols(){ var cs=getComputedStyle(grid).gridTemplateColumns||''; var n=cs.split(' ').filter(function(x){return x&&x!=='none'}).length; return n>0?n:6; }
   function calcPer(){ return Math.max(1,cols()*4); }
   function card(r){
-    var img=r[3]||'assets/rec-ph.png';
+    /* مفيش صورة للقارئ = صورة المصحف (زي صفحة القرّاء)، مش دايرة فاضية */
+    var MUSH='photos/ms/cov-green-card.png';
+    var img=r[3]||MUSH;
     var wh=(r[4]&&r[5])?' width="'+r[4]+'" height="'+r[5]+'"':'';
-    return '<a class="rc" href="reciter-'+r[0]+'.html"><div class="av"><img src="'+img+'" alt="'+esc(r[1])+'" onerror="this.onerror=null;this.src=\'assets/rec-ph.png\'"'+wh+' loading="lazy" decoding="async"></div><b>'+esc(r[1])+'</b><span>'+esc(r[2])+'</span><i class="pl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.4v13.2L19 12z" fill="currentColor" stroke="none"/></svg></i></a>';
+    return '<a class="rc" href="reciter-'+r[0]+'.html"><div class="av"><img src="'+img+'" alt="'+esc(r[1])+'" onerror="this.onerror=null;this.src=\'photos/ms/cov-green-card.png\'"'+wh+' loading="lazy" decoding="async"></div><b>'+esc(r[1])+'</b><span>'+esc(r[2])+'</span><i class="pl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.4v13.2L19 12z" fill="currentColor" stroke="none"/></svg></i></a>';
   }
   function pages(){ return Math.max(1,Math.ceil(R.length/per)); }
   function render(){
