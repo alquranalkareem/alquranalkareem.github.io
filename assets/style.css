@@ -715,7 +715,7 @@ td .now{background:#F6EDD8;color:#8A6B24;border-radius:5px;padding:2px 7px;font-
 .rc .av{width:70px;height:70px;border-radius:50%;overflow:hidden;margin:0 auto 10px;background:#0B4A34}
 .rc .av img{width:100%;height:100%;object-fit:cover}
 .rc b{display:block;font-size:13.5px;color:var(--ink)}
-.rc span{font-size:11.5px;color:var(--ink2)}
+.rc span{display:block;font-size:11.5px;color:var(--ink2);padding-left:30px}
 .note-sm{font-size:11px;color:var(--ink2);margin-top:8px}
 .riw{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap}
 .riw a{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:14px;color:var(--ink);font-weight:700}
@@ -965,7 +965,7 @@ body{font-family:'Readex Pro',Tajawal,system-ui,sans-serif}
 .hglow{right:2%;left:auto}
 .hmosq{right:-1%;left:auto}
 .rc{position:relative}
-.rc .pl{position:absolute;bottom:12px;left:12px;width:24px;height:24px;border-radius:50%;
+.rc .pl{position:absolute;bottom:6px;left:10px;width:24px;height:24px;border-radius:50%;
   background:#FBF1DC;color:#B8811F;display:grid;place-items:center;font-style:normal}
 .promo{padding:22px 26px;grid-template-columns:1.05fr auto 0.8fr;gap:16px;overflow:hidden}
 .phoneimg{align-self:center;justify-self:end;margin-bottom:0}
