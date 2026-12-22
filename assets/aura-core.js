@@ -3,8 +3,12 @@
    الحلقة: base 0.012R + amp 0.062R + rip 0.22×amp → أقصى بروز 0.0876R، والتمويه 1.5px عند R=33.33 */
 (function(){
   var STOPS=[[0,'#FFFFFF'],[0.33,'#D9D9D9'],[0.66,'#EBD9A8'],[1,'#FFFFFF']];
-  function radius(w){ return 0.59524*w-1.19; }
-  function params(R){ var amp=R*0.062; return {base:R*0.012, amp:amp, rip:amp*0.22}; }
+  /* مقيس من بكسلات medallion3.png نفسها: حرف الدهبي الظاهر = 0.44 × عرض صندوق الوسام
+     (صندوق الـCSS = 1.19048w − 2.381، وفيه 3.33px حشو شفاف، فالصندوق أكبر من المعدن الظاهر) */
+  var GOLD_RATIO=0.44;
+  function radius(w){ return GOLD_RATIO*(1.19048*w-2.381); }
+  /* base 0.045R = أرضية الحلقة (مش أقل من ~1.3px)، وamp بيتحرك مع الصوت، والنبض بيضاعف الاتنين */
+  function params(R){ var amp=R*0.062; return {base:R*0.045, amp:amp, rip:amp*0.22}; }
   /* النبض: مستوى الصوت بيرفع سماكة الحلقة (نبضة واضحة، مش رجفة 1px)
      k من 1 لـ 1.9 → أقصى بروز 0.0876R×1.9 = 0.166R */
   var PULSE=0.9, KMAX=1+PULSE;
@@ -44,5 +48,5 @@
     g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
     g.restore();
   }
-  window.QAura={STOPS:STOPS,radius:radius,params:params,paint:paint,maxOuter:function(R){return R*(1+0.0876*KMAX);}};
+  window.QAura={STOPS:STOPS,radius:radius,params:params,paint:paint,maxOuter:function(R){return R*(1+0.1206*KMAX);}};
 })();
