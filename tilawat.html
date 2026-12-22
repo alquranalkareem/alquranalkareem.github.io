@@ -259,7 +259,7 @@
 </div></div>
 
 
-<div class="crumb"><div class="wrap"><span>الرئيسية</span> / <span>التلاوات</span> / <b>تلاوات فيديو</b></div></div><div class="pdbanner tilbanner"><picture><source media="(max-width:900px)" srcset="assets/banner-tilawat-m.png"><img src="assets/banner-tilawat.png" alt="تلاوات فيديو — تلاوات مرتّلة كاملة بصوت أشهر القرّاء، تشاهدها داخل الموقع من غير ما تخرج منه" width="1400" height="248" decoding="async"></picture><h1 class="vh">تلاوات فيديو</h1></div>
+<div class="crumb"><div class="wrap"><span>الرئيسية</span> / <span>التلاوات</span> / <b>تلاوات فيديو</b></div></div><div class="pdbanner tilbanner"><picture><source media="(max-width:900px)" srcset="assets/banner-tilawat-m.png"><img src="assets/banner-tilawat.png" alt="تلاوات فيديو — تلاوات مرتّلة كاملة بصوت أشهر القرّاء، تشاهدها داخل الموقع من غير ما تخرج منه" width="1400" height="248" decoding="async"></picture><h1 class="vh">تلاوات ومرئيات</h1></div>
 <section class="tvhero"><div class="wrap in">
  <div class="tvtxt">
   <span class="tvbadge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="none"/></svg> مكتبة الفيديو</span>
@@ -286,7 +286,7 @@
 </div></section>
 
 <section><div class="wrap">
- <div class="tvtools"><h2>التلاوات الكاملة</h2><span class="tvcnt">عرض <b id="cnt">٨</b> تلاوة</span></div>
+ <div class="tvtools"><h2>تلاوات فيديو كاملة</h2><span class="tvcnt">عرض <b id="cnt">٨</b> تلاوة</span></div>
  <div class="tvgrid" id="tvgrid"><article class="tvc" data-r="مشاري راشد العفاسي" data-s="الكهف" data-t="الكهف مشاري راشد العفاسي">
  <a class="tvthumb" data-yt="fLHVCOLU_WI" role="button" tabindex="0" data-s="الكهف" style="background-image:url(https://i.ytimg.com/vi/fLHVCOLU_WI/hqdefault.jpg)">
   <span class="tvplay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="none"/></svg></span></a>
@@ -337,7 +337,7 @@
  <button class="tva" data-yt="_nw6A9ydJ1g" data-s="الحشر"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="none"/></svg> <span class="lbl">استمع</span></button>
 </article></div>
  <section><div class="wrap">
- <div class="tvtools"><h2>مكتبة التلاوات كاملة</h2><span class="tvcnt">عرض <b id="allCnt">٠</b> من <b id="allTotal">٠</b> تلاوة</span></div>
+ <div class="tvtools"><h2>التلاوات الصوتية</h2><span class="tvcnt">عرض <b id="allCnt">٠</b> من <b id="allTotal">٠</b> تلاوة</span></div>
  <div class="tvgrid" id="tvAll"><div class="tvfail">جاري تحميل قائمة التلاوات…</div></div>
  <div class="tvpager" id="tvPager"></div>
 </div></section>
@@ -442,9 +442,19 @@
    if([2,5,100,101,150].indexOf(+code)<0) return;
    var fb=document.getElementById('tvFb'), a=document.getElementById('tvFbLink'), m=document.getElementById('tvMain');
    if(!fb) return;
-   if(a&&m) a.href='https://www.youtube.com/watch?v='+(m.getAttribute('data-yt')||'');
+   var id=m?(m.getAttribute('data-yt')||''):'';
+   if(a&&m) a.href='https://www.youtube.com/watch?v='+id;
+   var mount=document.getElementById('tvMount');
+   if(mount) mount.style.display='none';
+   if(id) fb.style.background='#0B2A20 url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg) center/cover no-repeat';
    fb.hidden=false;
  }
+ window.__ytWatch=function(){
+   setTimeout(function(){
+     var y=window.__yt||{};
+     if(!y.ready && (y.state===null||y.state===undefined)){ showFb(150); }
+   },12000);
+ };
  function ytPost(fn){ try{ var f=document.getElementById('tvFrame'); if(f) f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*'); }catch(e){} }
  function mountPlayer(id,label,auto){
    var mount=document.getElementById('tvMount'); if(!mount||!id) return;
@@ -464,6 +474,8 @@
    f.setAttribute('title',label||'تشغيل التلاوة');
    f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay='+(auto===false?0:1)+'&mute='+(auto===false?1:0)+'&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(YT_ORIGIN);
    mount.appendChild(f);
+   if(mount) mount.style.display='';
+   if(window.__ytWatch) window.__ytWatch();
    var n=0,t=setInterval(function(){ try{ f.contentWindow.postMessage('{"event":"listening","id":"tv","channel":"widget"}','*'); }catch(e){} if(++n>16) clearInterval(t); },250);
  }
  function labelOf(card){
