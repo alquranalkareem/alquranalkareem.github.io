@@ -625,6 +625,11 @@
         var pr2=rp.getBoundingClientRect(), pad=Math.round(pr2.width/2)+14;
         x0-=pad; y0-=pad; x1+=pad; y1+=pad;
       }
+      /* على الموبايل الكانفس كان بيطلع بره الكارت (يبدأ من -107) فيتقص عند حرفه:
+         بنقصر العرض على حدود الكارت، ونسيب المساحة الزيادة فوق بس (الصورة بتطلع فوق الغلاف) */
+      if(window.matchMedia&&window.matchMedia('(max-width:900px)').matches){
+        x0=Math.max(x0,r.left); x1=Math.min(x1,r.right);
+      }
       var W=Math.max(1,x1-x0), H=Math.max(1,y1-y0);
       DPR=Math.min(2,window.devicePixelRatio||1);
       cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);

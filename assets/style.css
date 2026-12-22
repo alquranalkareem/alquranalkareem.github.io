@@ -3685,3 +3685,10 @@ body.rcp .rphoto.plain::after,body.rcp .rphoto.plain::before{display:none!import
   .acts .acctbtn{display:grid!important;place-items:center!important;padding:0!important;gap:0!important;overflow:hidden;flex:0 0 auto}
   .acts .acctbtn .acctbtn-av{margin:0!important}
 }
+
+
+/* ===== ux pass (٢٣ ديسمبر ٢٠٢٦) ===== */
+
+/* 6) المشغّل: فصل الوقت المنقضي عن المدة عشان ما يتقروش كرقم واحد */
+.dock .times{gap:8px}
+.dock .times span:not([hidden])::before{content:"/";margin-inline-end:6px;opacity:.55;font-weight:400}
