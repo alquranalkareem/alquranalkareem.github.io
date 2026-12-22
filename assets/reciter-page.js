@@ -555,8 +555,8 @@
     document.getElementById('dpSub').textContent='بصوت '+rec.n;
     document.getElementById('dpThumbName').textContent='سورة '+s[0];
     au.src=url(n);
-    document.getElementById('dpCur').textContent='٠٠:٠٠';
-    document.getElementById('dpDur').textContent='—';
+    document.getElementById('dpCur').textContent='';
+    var _du=document.getElementById('dpDur'); if(_du) _du.textContent='';
     paintWave(0); render();
     if(autoplay!==false) au.play().catch(function(){});
   }
@@ -806,10 +806,16 @@
     if(i+1<list.length) play(list[i+1],true);
     else { playing=false; paintBtn(); render(); }
   });
-  au.addEventListener('loadedmetadata',function(){ var _d=document.getElementById('dpDur'); _d.textContent=mmss(au.duration); _d.style.visibility=''; });
+  /* الوقت عد تنازلي: المتبقي من السورة. قبل ما المدة تتعرّف مفيش رقم */
+  au.addEventListener('loadedmetadata',function(){
+    var c=document.getElementById('dpCur');
+    if(c) c.textContent=isFinite(au.duration)&&au.duration>0?mmss(au.duration):'';
+  });
   au.addEventListener('timeupdate',function(){
     var p=au.duration?Math.round(au.currentTime/au.duration*100):0;
-    paintWave(p); document.getElementById('dpCur').textContent=mmss(au.currentTime);
+    paintWave(p);
+    var c=document.getElementById('dpCur');
+    if(c) c.textContent=(isFinite(au.duration)&&au.duration>0)?mmss(Math.max(0,au.duration-au.currentTime)):'';
   });
   document.getElementById('dpPlay').addEventListener('click',function(){
     if(!au.src) play(list[0],true);

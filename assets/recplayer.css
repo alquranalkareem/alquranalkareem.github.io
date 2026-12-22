@@ -6,7 +6,7 @@ body.rcp .cardimg{position:absolute;top:0;left:0;width:100%;height:auto;max-widt
 body.rcp .rphoto{margin-top:-70px!important}
 @media (max-width:340px){body.rcp .rphoto{margin-top:-60px!important}}
 /* 3) المشغّل: صورة القارئ + هالة + شريط عريض + وقت حقيقي */
-body.rcp .dock{display:grid!important;grid-template-columns:1fr auto auto;grid-template-areas:"who who who" "wave wave wave" "ctl dic time";
+body.rcp .dock{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"who who who" "wave wave wave" "ctl ctl ctl";
   gap:12px 10px!important;align-items:center;padding:14px!important;border-radius:18px!important}
 body.rcp .dwho{grid-area:who;display:flex!important;align-items:center;gap:11px;min-width:0!important;padding-inline-start:10px!important}
 body.rcp .dthumb{width:58px!important;height:58px!important;border-radius:50%!important;border:0!important;
@@ -28,7 +28,7 @@ body.rcp .wave{grid-area:wave;width:100%!important;height:36px!important;display
   justify-content:space-between!important;gap:2px;cursor:pointer}
 body.rcp .wave i{flex:1 1 auto;min-width:1px;max-width:5px;border-radius:2px;background:rgba(230,205,146,.34);transition:background .1s}
 body.rcp .wave i.on{background:#D9B45E}
-body.rcp .dctl{grid-area:ctl;display:flex!important;align-items:center;gap:8px;justify-content:flex-start!important}
+body.rcp .dctl{grid-area:ctl;min-width:0!important;display:flex!important;align-items:center;gap:8px;justify-content:center!important;direction:ltr;flex-wrap:nowrap}
 body.rcp .times{grid-area:time;display:flex!important;flex-direction:row!important;align-items:baseline!important;
   justify-content:flex-end!important;gap:5px!important;min-width:max-content!important;white-space:nowrap!important;direction:ltr}
 body.rcp .times>b,body.rcp .times>span{flex:0 0 auto!important;white-space:nowrap!important}
@@ -36,7 +36,7 @@ body.rcp .times b{font-size:12px!important;color:#F0DCA6;font-variant-numeric:ta
 body.rcp .times span{font-size:11px!important;color:#BFD6C8;font-variant-numeric:tabular-nums}
 body.rcp .times span:empty{display:none}
 body.rcp .times span[data-empty="1"]{display:none}
-body.rcp .dic{grid-area:dic;display:flex!important;align-items:center;gap:6px;justify-content:flex-start}
+body.rcp .dic{grid-area:dic;display:none!important;align-items:center;gap:6px;justify-content:flex-start}
 
 
 /* الوقت لازم يفضل مقروء كامل جنب الأزرار من 320px وطالع — مينزلش تحت العنوان ولا يتقص */

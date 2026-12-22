@@ -30,9 +30,24 @@
     }
 
     /* 4) مفيش شرطة بدل الوقت، ومفيش نصوص فاضية */
+    /* كل أزرار المشغّل في مجموعة واحدة في نص الشريط: قائمة، تكرار، صوت، السابق، تشغيل، التالي */
+    var dctlEl=dock.querySelector('.dctl'), dicEl=dock.querySelector('.dic');
+    if(dctlEl&&dicEl){
+      var bPrev=document.getElementById('dpPrev'), bPlay=document.getElementById('dpPlay'), bNext=document.getElementById('dpNext');
+      var bList=document.getElementById('dpList'), bRep=document.getElementById('dpRepeat');
+      var bVol=document.getElementById('dpVol');
+      if(!bVol){ bVol=[].filter.call(dctlEl.querySelectorAll('button'),function(b){return b!==bPrev&&b!==bPlay&&b!==bNext;})[0]; }
+      /* زرار الصوت بيتنقل مع غلافه .volwrap عشان شكله وسلايدره يفضلوا زي ما هما */
+      var bVolItem=bVol;
+      if(bVol&&bVol.parentNode&&bVol.parentNode.classList&&bVol.parentNode.classList.contains('volwrap')) bVolItem=bVol.parentNode;
+      [bList,bRep,bVolItem,bPrev,bPlay,bNext].forEach(function(b){ if(b) dctlEl.appendChild(b); });
+      dicEl.style.display='none';
+    }
     /* الوقت تحت اسم السورة اللي تحت الصورة المستديرة — عنصر واحد بس في الصفحة */
     var tmEl=dock.querySelector('.times');
     if(tmEl&&th&&tmEl.parentElement!==th){ th.appendChild(tmEl); tmEl.classList.add('under'); }
+    /* رقم واحد بس تحت اسم السورة: العد التنازلي. مفيش مدة كلية جنبه */
+    if(tmEl){ var durSpan=tmEl.querySelector('#dpDur'); if(durSpan&&durSpan.parentNode) durSpan.parentNode.removeChild(durSpan); }
     var dur=dock.querySelector('#dpDur'), cur=dock.querySelector('#dpCur');
     if(dur&&(dur.textContent||'').trim()==='—'){ dur.textContent=''; }
     var t=dock.querySelector('#dpTitle'), sub=dock.querySelector('#dpSub'), tn=dock.querySelector('#dpThumbName');
@@ -47,7 +62,7 @@
 
     /* الهالة: نفس فكرة dock-v5 — حلقة بره حرف الوسام، مفيش توهّج جوّه */
     /* الهالة: أحمر وأصفر وأخضر بس — مفيش أي لون تاني */
-    var STOPS=[[0,'#1FA84A'],[0.31,'#1FA84A'],[0.345,'#F2C230'],[0.635,'#F2C230'],[0.67,'#E2261C'],[0.97,'#E2261C'],[1,'#1FA84A']];
+    var STOPS=[[0,'#FFFFFF'],[0.33,'#D9D9D9'],[0.66,'#EBD9A8'],[1,'#FFFFFF']];
     var N=96, vals=[], raf=0, ph=0, rot=0, actx=null, an=null, dat=null, curW=0, DPR=1;
     for(var k=0;k<N;k++) vals.push(0);
     function band(cx,cy,R,base,amp,rip){
