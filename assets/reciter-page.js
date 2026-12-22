@@ -760,7 +760,7 @@
       if(!r.width||!p.width) return;
       var med=document.getElementById('rMed');
       if(med){
-        var mw=p.width*1.41;
+        var mw=p.width*(window.innerWidth>979?1.58:1.41);
         med.style.width=mw.toFixed(1)+'px'; med.style.height=mw.toFixed(1)+'px';
         med.style.left=((p.left-r.left)+p.width/2-mw/2).toFixed(1)+'px';
         med.style.top=((p.top-r.top)+p.height/2-mw/2).toFixed(1)+'px';
