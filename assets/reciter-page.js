@@ -600,10 +600,22 @@
       var cov=document.querySelector('.rcov'), rp=document.querySelector('.rphoto');
       if(!cov) return;
       var r=cov.getBoundingClientRect(); if(!r.width) return;
+      /* الكانفس بيغطّي الغلاف + الصورة مع بعض، لأن الموبايل بيطلع الصورة فوق حدود الغلاف
+         (margin-top سالب) فكانت الحلقة بتترسم بره حدود الكانفس وماكانتش بتظهر */
+      var x0=r.left, y0=r.top, x1=r.right, y1=r.bottom;
+      if(rp){
+        var pr=rp.getBoundingClientRect();
+        if(pr.width&&pr.height){
+          x0=Math.min(x0,pr.left); y0=Math.min(y0,pr.top);
+          x1=Math.max(x1,pr.right); y1=Math.max(y1,pr.bottom);
+        }
+      }
+      var W=Math.max(1,x1-x0), H=Math.max(1,y1-y0);
       DPR=Math.min(2,window.devicePixelRatio||1);
-      cv.width=Math.round(r.width*DPR); cv.height=Math.round(r.height*DPR);
-      cv.style.display='block'; cv.style.position='absolute'; cv.style.left='0'; cv.style.top='0';
-      cv.style.width=r.width+'px'; cv.style.height=r.height+'px'; cv.style.zIndex='1';
+      cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+      cv.style.display='block'; cv.style.position='absolute';
+      cv.style.left=(x0-r.left)+'px'; cv.style.top=(y0-r.top)+'px';
+      cv.style.width=W+'px'; cv.style.height=H+'px'; cv.style.zIndex='1';
     }
     function bandPath(cx,cy,R,base,amp,rip){
       var pts=[], i, a, r;
