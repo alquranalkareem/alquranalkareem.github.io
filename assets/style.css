@@ -3629,3 +3629,8 @@ body.su1 .sqtext .sqan,body.su1 .sqtext .sqan *{font-family:KFGQPC,"KFGQPC Hafs"
   .dock .dic{flex:0 0 240px;justify-content:flex-end}
   .dock .wave i{width:4px;max-width:4px}
 }
+
+/* ===== v1.30: الهيرو في وضع الديسكتوب على العروض الضيقة — الأزرار كانت بتتقص تحت الشريط الأبيض ===== */
+@media (min-width:861px) and (max-width:1279px){
+  .hero2{min-height:600px}
+}
