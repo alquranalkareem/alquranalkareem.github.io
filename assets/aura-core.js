@@ -2,7 +2,7 @@
    حرف الإطار الذهبي الخارجي = (1.19048×عرض الصورة − 2.381)/2 = 0.59524×w − 1.19
    الحلقة: base 0.012R + amp 0.062R + rip 0.22×amp → أقصى بروز 0.0876R، والتمويه 1.5px عند R=33.33 */
 (function(){
-  var STOPS=[[0,'#FFFFFF'],[0.33,'#D9D9D9'],[0.66,'#EBD9A8'],[1,'#FFFFFF']];
+  var STOPS=[[0,'#F5F5F5'],[0.33,'#C4C4C4'],[0.66,'#DEC68C'],[1,'#F5F5F5']];
   /* مقيس من بكسلات medallion3.png نفسها: حرف الدهبي الظاهر = 0.44 × عرض صندوق الوسام
      (صندوق الـCSS = 1.19048w − 2.381، وفيه 3.33px حشو شفاف، فالصندوق أكبر من المعدن الظاهر) */
   var GOLD_RATIO=0.44;
@@ -32,7 +32,7 @@
   }
   /* يرسم الهالة على كانفس موجود: cx,cy,R بالبكسل الحقيقي للكانفس */
   /* نسخة الخلفية الفاتحة: الدهبي هو الأساس مع لمسة فضي وأبيض — نفس العيلة، مفيش لون جديد */
-  var STOPS_LIGHT=[[0,'#C8A24A'],[0.30,'#EBD9A8'],[0.55,'#D9D9D9'],[0.75,'#EBD9A8'],[1,'#C8A24A']];
+  var STOPS_LIGHT=[[0,'#B08F3C'],[0.30,'#DEC68C'],[0.55,'#C4C4C4'],[0.75,'#DEC68C'],[1,'#B08F3C']];
   function paint(g,cv,cx,cy,R,vals,N,ph,rot,opts){
     opts=opts||{};
     var p=params(R);
@@ -46,14 +46,17 @@
       var unit=p.base+p.amp+p.rip, lim=opts.cap-bA;
       if(R+unit*k>lim) k=Math.max(1,(lim-R)/unit);
     }
+    /* نبضة الشدّة: لما المساحة ضيقة (صورة الشيخ) النبضة تبان في قوة الضوء مش في العرض */
+    var aA=0.78, aB=1;
+    if(opts.intensity){ aA=0.40+0.60*L; aB=0.55+0.45*L; }
     var S=opts.stops||STOPS;
     var cg=g.createConicGradient(-Math.PI/2,cx,cy);
     for(var s=0;s<S.length;s++) cg.addColorStop(S[s][0],S[s][1]);
     g.save(); g.fillStyle=cg;
     g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
-    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.55;
+    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=aA;
     band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
-    g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=0.92;
+    g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=aB;
     band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
     g.restore();
     g.save(); g.globalCompositeOperation='destination-out';
