@@ -3630,10 +3630,10 @@ body.su1 #tfText.taf-ph{font-size:max(16px, calc(var(--qfs, 34px) * .62)) !impor
 body.su1 .sqtext .sqan,body.su1 .sqtext .sqan *{font-family:KFGQPC,"KFGQPC Hafs",serif}
 
 /* ===== موجة الصوت المتحركة + وسام صورة القارئ (المشغل الموحد) ===== */
-@keyframes dwaveMove{0%{transform:scaleY(.30)}45%{transform:scaleY(1)}100%{transform:scaleY(.50)}}
-.dock .wave.play i{animation:dwaveMove .95s ease-in-out infinite;transform-origin:bottom center;background:rgba(230,205,146,.62)}
+/* الأعمدة بتتحرك من مستوى الصوت الحقيقي (assets/bars-core.js) — مفيش أنيميشن شكلي.
+   كان هنا dwaveMove اللي بيعمل scaleY مزيّف على كل عمود وقت التشغيل. */
+.dock .wave.play i{background:rgba(230,205,146,.62)}
 .dock .wave.play i.on{background:#D9B45E}
-@media(prefers-reduced-motion:reduce){.dock .wave.play i{animation:none}}
 @media(max-width:900px){
   /* الوسام أكبر، والموجة في مكانها الأصلي تحت العنوان بعيد عن الوسام */
   .dock .dthumbcol{width:96px}

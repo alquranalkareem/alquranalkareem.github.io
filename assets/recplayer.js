@@ -129,7 +129,7 @@
           if(window.__qAudioSrc && window.__qCtx===actx) srcNode=window.__qAudioSrc;
           else { srcNode=actx.createMediaElementSource(au); window.__qAudioSrc=srcNode; window.__qCtx=actx; }
         }
-        an=actx.createAnalyser(); an.fftSize=256; an.smoothingTimeConstant=.78;
+        an=actx.createAnalyser(); an.fftSize=512; an.smoothingTimeConstant=.45;
         srcNode.connect(an); an.connect(actx.destination);
         dat=new Uint8Array(an.frequencyBinCount);
         window.__qAnalyser=an; window.__qCtx=actx;
@@ -163,36 +163,19 @@
     function mixc(a,b,t){ return 'rgb('+Math.round(a[0]+(b[0]-a[0])*t)+','+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+')'; }
     function barsFlat(){
       for(var i=0;i<wbars.length;i++){ wbars[i].style.height=baseH[i]+'px'; wbars[i].style.background=''; }
-      gGain=0;
+      if(window.QBarsCore) window.QBarsCore.reset();
     }
-    /* كل عمود لازم يتحرك: توزيع لوغاريتمي على كل البِنات، ومكسب عام بطيء التلاشي
-       مع رفع القوة الكسرية عشان الأعمدة الهادية تبان، وأرضية صغيرة عشان مفيش عمود ميت */
-    var gGain=0, hiS=32;
+    /* الأرقام كلها من محرّك واحد (assets/bars-core.js) — نفس أعمدة صفحة السورة بالظبط */
     function barsFromAudio(){
       if(!wbars.length) return;
       if(!an||!dat){ barsFlat(); return; }
       an.getByteFrequencyData(dat);
-      var n=wbars.length, L=dat.length, i, gmax=0, hi=0;
-      for(i=L-1;i>=0;i--){ if((dat[i]||0)>2){ hi=i; break; } }   /* آخر بِن فيه إشارة */
-      hiS=Math.max(hi, Math.round(hiS*0.99), 24);
-      var raw=[];
+      var n=wbars.length, i;
+      var norm=window.QBarsCore?window.QBarsCore.compute(dat,n):null;
+      if(!norm){ barsFlat(); return; }
       for(i=0;i<n;i++){
-        var t=n>1?i/(n-1):0;
-        var hiUse=Math.max(20,Math.round(hiS*0.9));   /* نقف قبل آخر البِنات الفاضية */
-        var k=Math.round(Math.pow(hiUse+1,t)-1);
-        if(k>L-1) k=L-1; if(k<0) k=0;
-        var a=dat[Math.max(0,k-1)]||0, b=dat[k]||0, c=dat[Math.min(L-1,k+1)]||0;
-        var v=((a+b*2+c)/4)/255;
-        raw[i]=v; if(v>gmax) gmax=v;
-      }
-      if(gmax===0){ barsFlat(); return; }
-      gGain=Math.max(gmax, gGain*0.985);
-      for(i=0;i<n;i++){
-        var norm=Math.pow(raw[i]/(gGain||1), 0.5)*(1+0.35*(n>1?i/(n-1):0));  /* دعم النص العلوي */
-        if(norm>1) norm=1;
-        if(norm<0.12) norm=0.12;
-        wbars[i].style.height=Math.round(9+norm*57)+'px';
-        wbars[i].style.background=mixc(CY,GD,Math.max(0,(norm-0.55)/0.45));
+        wbars[i].style.height=Math.round(9+norm[i]*57)+'px';
+        wbars[i].style.background=mixc(CY,GD,Math.max(0,(norm[i]-0.55)/0.45));
       }
     }
     function frame(){

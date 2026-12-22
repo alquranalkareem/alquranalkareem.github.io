@@ -25,7 +25,7 @@
   }
   function flat() {
     lists().forEach(function (k) { for (var i = 0; i < k.length; i++) { k[i].style.height = (baseH[i] || 10) + 'px'; k[i].style.background = ''; } });
-    gGain = 0;
+    if (window.QBarsCore) window.QBarsCore.reset();
   }
   /* لازم crossOrigin قبل تحميل الصوت، وإلا الجراف بيبقى ملوّث والمحلّل بيرجّع أصفار
      (archive.org بيبعت Access-Control-Allow-Origin: * فالسماح موجود) */
@@ -58,7 +58,7 @@
       if (ctx.state !== 'running') { var pr = ctx.resume(); if (pr && pr.then) pr.then(attach, function () {}); return; }
       if (window.__qAudioSrc && window.__qCtx === ctx && window.__qAudioEl === el) src = window.__qAudioSrc;
       else if (!src) { src = ctx.createMediaElementSource(el); window.__qAudioSrc = src; window.__qAudioEl = el; window.__qCtx = ctx; }
-      an = ctx.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .78;
+      an = ctx.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = .45;
       src.connect(an); an.connect(ctx.destination);
       dat = new Uint8Array(an.frequencyBinCount);
       window.__qAnalyser = an; window.__qAudioEl = el; window.__qCtx = ctx;
@@ -73,34 +73,21 @@
     try { document.addEventListener(ev, prime, { capture: true, passive: true }); } catch (e) { document.addEventListener(ev, prime, true); }
   });
 
-  var gGain = 0, hiS = 32;
+  /* ===== الأرقام كلها من محرّك واحد (assets/bars-core.js) =====
+     نفس الخريطة ونفس التطبيع لكل عمود في كل مكان فيه أعمدة على الموقع. */
   function paint() {
     var ls = lists(); if (!ls.length) return;
     if (!an || !dat) { attach(); if (!an || !dat) { flat(); return; } }
     an.getByteFrequencyData(dat);
-    var L = dat.length, i, gmax = 0, hi = 0;
-    for (i = L - 1; i >= 0; i--) { if ((dat[i] || 0) > 2) { hi = i; break; } }
-    hiS = Math.max(hi, Math.round(hiS * 0.99), 24);
     var n = 0; ls.forEach(function (k) { if (k.length > n) n = k.length; });
-    var raw = [];
-    for (i = 0; i < n; i++) {
-      var t = n > 1 ? i / (n - 1) : 0;
-      var hiUse = Math.max(20, Math.round(hiS * 0.9));
-      var k2 = Math.round(Math.pow(hiUse + 1, t) - 1);
-      if (k2 > L - 1) k2 = L - 1; if (k2 < 0) k2 = 0;
-      var a = dat[Math.max(0, k2 - 1)] || 0, b = dat[k2] || 0, c = dat[Math.min(L - 1, k2 + 1)] || 0;
-      var v = ((a + b * 2 + c) / 4) / 255;
-      raw[i] = v; if (v > gmax) gmax = v;
-    }
-    if (gmax === 0) { flat(); return; }
-    gGain = Math.max(gmax, gGain * 0.985);
-    for (i = 0; i < n; i++) {
-      var norm = Math.pow(raw[i] / (gGain || 1), 0.5) * (1 + 0.35 * (n > 1 ? i / (n - 1) : 0));
-      if (norm > 1) norm = 1;
-      if (norm < 0.12) norm = 0.12;
+    if (!n) return;
+    var norm = window.QBarsCore ? window.QBarsCore.compute(dat, n) : null;
+    if (!norm) { flat(); return; }
+    for (var i = 0; i < n; i++) {
+      var h = Math.round(9 + norm[i] * 57) + 'px';
       ls.forEach(function (kids) {
         if (!kids[i]) return;
-        kids[i].style.height = Math.round(9 + norm * 57) + 'px';
+        kids[i].style.height = h;
         kids[i].style.background = '';
       });
     }
