@@ -740,12 +740,13 @@
       if(!raf) raf=requestAnimationFrame(frame);
     }
     function stop(){
-      cv.classList.remove('on');
       if(raf){ cancelAnimationFrame(raf); raf=0; }
-      if(g){ g.clearRect(0,0,cv.width,cv.height); }
       for(var i=0;i<N;i++) vals[i]=0;
+      ph=0; rot=0; cv.classList.add('on');
+      if(g){ place(); draw(); }
     }
     au.addEventListener('play',start); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
+    setTimeout(function(){ if(au.paused){ place(); cv.classList.add('on'); draw(); } }, 400);
     window.__wring={real:function(){return real}, playing:function(){return !au.paused}, levels:function(){return vals.slice(0)}, peak:function(){return Math.round(lvl*1000)/1000}, level:function(){return Math.round(lvl*1000)/1000}, cost:function(){return cn?Math.round(ct/cn*100)/100:0}};
   })();
   /* ---------- مكان وحجم السبلتين والحلقة الذهبية: دايماً، بغض النظر عن reduce أو عرض الشاشة ---------- */

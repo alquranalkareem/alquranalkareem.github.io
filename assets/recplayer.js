@@ -104,8 +104,11 @@
       raf=requestAnimationFrame(frame);
     }
     function start(){ initAudio(); try{ if(actx&&actx.state==='suspended') actx.resume(); }catch(e){} cv.classList.add('on'); size(); if(!raf) raf=requestAnimationFrame(frame); }
-    function stop(){ cv.classList.remove('on'); if(raf){ cancelAnimationFrame(raf); raf=0; } }
+    /* الهالة ظاهرة دايمًا كحلقة ساكنة، وبتلف وتتنبض بس وقت التشغيل */
+    function idle(){ for(var i=0;i<N;i++) vals[i]=0; ph=0; rot=0; draw(size()); }
+    function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } cv.classList.add('on'); idle(); }
     au.addEventListener('play',start); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
-    window.addEventListener('resize',function(){ curW=0; if(!au.paused) draw(size()); });
+    window.addEventListener('resize',function(){ curW=0; if(au.paused){ idle(); } else { draw(size()); } });
+    cv.classList.add('on'); idle();
   });
 })();
