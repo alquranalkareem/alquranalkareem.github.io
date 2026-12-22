@@ -78,3 +78,6 @@ body.rcp .dtxt{text-align:center!important;flex:1 1 auto!important;width:100%!im
 body.rcp .dthumb .times{bottom:-26px!important}
 /* اسم القارئ تحت الوسام بقى بيتغطّى على العنوان بعد التوسيط، والعنوان تحت الصورة فيه نفس الاسم */
 body.rcp .dthumb span{display:none!important}
+/* الحلقة الذهبية حوالين صورة المشغّل — ::before عشان recframe.css بيلغي border وbox-shadow */
+body.rcp .dthumb::before{content:""!important;position:absolute!important;inset:0!important;border-radius:50%!important;
+  border:2px solid #C8A24A!important;box-sizing:border-box!important;pointer-events:none!important;z-index:2!important}
