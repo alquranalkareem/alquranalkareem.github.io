@@ -44,6 +44,14 @@
 .qgh{font-size:18px;color:#0B4A34;margin:0 0 10px;display:flex;align-items:center;gap:8px;font-weight:800}
 .qgh b{font-size:13px;font-weight:600;color:#8A6B24;background:#FBF1D6;border:1px solid #E6D5A8;border-radius:999px;padding:2px 9px}
 .qlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px}
+/* نفس شبكة كروت الرئيسية .recstrip بالظبط */
+.qlist.qcards{grid-template-columns:repeat(6,1fr);gap:14px}
+@media(max-width:1120px){.qlist.qcards{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:900px){.qlist.qcards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:860px){.qlist.qcards{grid-template-columns:repeat(2,1fr)}}
+.qlist.qcards .qcardli{padding:0;background:none;border:0;border-radius:0}
+.qlist.qcards .rc{display:block;text-decoration:none}
+.qlist.qcards .rc .pl{margin:8px auto 0}
 .qlist li{background:#FFFDF8;border:1px solid #EDE3CB;border-radius:12px;padding:10px 13px}
 .qlist li.qrec{padding:8px 10px}
 .qlist li.qrec>a{display:flex;align-items:center;gap:10px;text-decoration:none}
@@ -139,11 +147,16 @@
     });
     return Object.keys(set).length;
   }
-  function group(title,items){
+  function group(title,items,cards){
     if(!items.length) return '';
     var shown=items.slice(0,24);
-    var h='<section class="qgrp"><h2 class="qgh">'+title+' <b>'+ar(items.length)+'</b></h2><ul class="qlist">';
+    var h='<section class="qgrp"><h2 class="qgh">'+title+' <b>'+ar(items.length)+'</b></h2><ul class="qlist'+(cards?' qcards':'')+'">';
     shown.forEach(function(it){
+      if(cards){
+        /* نفس كارت «اختر قارئك المفضل» بالحرف: نفس الماركب ونفس كلاسات .rc/.av */
+        h+='<li class="qcardli"><a class="rc" href="'+it[0]+'"><div class="av"><img src="'+it[3]+'" alt="'+it[1]+'" onerror="this.onerror=null;this.src=\'photos/ms/cov-green-card.png\'" loading="lazy" decoding="async"></div><b>'+it[1]+'</b><span>'+it[2].split('·')[0].replace(/\s+$/,'')+'</span><i class="pl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.4v13.2L19 12z" fill="currentColor" stroke="none"/></svg></i></a></li>';
+        return;
+      }
       if(it[3]){
         h+='<li class="qrec"><a href="'+it[0]+'"><span class="qph"><img src="'+it[3]+'" alt="" width="52" height="52" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'photos/ms/cov-green-card.png\'"></span>'
           +'<span class="qinfo"><b>'+it[1]+'</b>'+(it[2]?'<span class="qmeta">'+it[2]+'</span>':'')+'</span></a></li>';
@@ -191,7 +204,7 @@
   PAGES.forEach(function(p){ if(hit(p[1])) gPg.push([p[0],esc(p[1]),'صفحة']); });
   var total=gRec.length+gSur.length+gJuz.length+gTaf.length+gTv.length+gPg.length;
   sum.innerHTML='نتائج البحث عن «'+esc(raw)+'»: <b>'+ar(total)+'</b> نتيجة في '+ar([gRec,gSur,gJuz,gTaf,gTv,gPg].filter(function(x){return x.length}).length)+' أقسام.';
-  var html=group('قرّاء',gRec)+group('سور',gSur)+group('أجزاء',gJuz)+group('تفسير',gTaf)+group('تلاوات',gTv)+group('صفحات',gPg);
+  var html=group('قرّاء',gRec,true)+group('سور',gSur)+group('أجزاء',gJuz)+group('تفسير',gTaf)+group('تلاوات',gTv)+group('صفحات',gPg);
   res.innerHTML = html || '<div class="qempty">مفيش نتائج مطابقة. جرّب اسم قارئ أو اسم سورة أو رقم جزء.</div>';
   }
   run(raw);
