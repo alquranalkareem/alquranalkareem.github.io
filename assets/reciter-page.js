@@ -91,7 +91,11 @@
   /* زر «المصحف كاملًا في ملف MP3 واحد» يظهر فقط عند اكتمال ١١٤ سورة في التلاوة المختارة */
   function syncMergeVis(){
     var mg=document.getElementById('rMerge');
-    if(mg) mg.style.display=(list.length===114)?'':'none';
+    var full=(list.length===114);
+    if(mg) mg.style.display=full?'':'none';
+    /* سطر «ملف واحد متصل، بدون فواصل بين السور» يخصّ الملف الواحد الكامل فقط */
+    var zi=document.querySelector('.zinfo');
+    if(zi) zi.style.display=full?'block':'none';
   }
 
   /* الأرقام الحقيقية للكارت: مجموع أحجام الملفات ومجموع مدتها (الحجم × ٨ ÷ البِت ريت المقروء من الملف) */
