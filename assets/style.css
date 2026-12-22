@@ -1,13 +1,13 @@
-@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Regular.ttf);font-weight:400}
-@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Medium.ttf);font-weight:500}
-@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Bold.ttf);font-weight:700}
-@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-ExtraBold.ttf);font-weight:800}
-@font-face{font-family:Almarai;src:url(../fonts/Almarai-Regular.ttf);font-weight:400}
-@font-face{font-family:Almarai;src:url(../fonts/Almarai-Bold.ttf);font-weight:700}
-@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Bold.ttf);font-weight:700}
-@font-face{font-family:Kufi;src:url(../fonts/ReemKufi.ttf);font-weight:700}
-@font-face{font-family:Quran;src:url(../fonts/ScheherazadeNew-Regular.ttf)}
-@font-face{font-family:Scheh;src:url(../fonts/ScheherazadeNew-Regular.ttf) format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Medium.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-ExtraBold.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Almarai;src:url(../fonts/Almarai-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Almarai;src:url(../fonts/Almarai-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Kufi;src:url(../fonts/ReemKufi.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:Quran;src:url(../fonts/ScheherazadeNew-Regular.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Scheh;src:url(../fonts/ScheherazadeNew-Regular.woff2) format('woff2') format('truetype');font-weight:400;font-display:swap}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
 :root{
 --cream:#F9F8F3; --cream2:#FBFAF7; --card:#FCFBF9;
@@ -1863,7 +1863,7 @@ body.rc .orn{display:flex;justify-content:center;align-items:center}
 
 
 /* ============ kf pass 12: reference-matched player + reciter cards ============ */
-@font-face{font-family:AmiriB;src:url(../fonts/Amiri-Bold.ttf);font-weight:700}
+@font-face{font-family:AmiriB;src:url(../fonts/Amiri-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 body.kf .banner .ttl{font-family:AmiriB,Amiri,serif;font-weight:700;font-size:100px;line-height:1.3;letter-spacing:0;
   margin-top:-6px;padding-bottom:8px}
 body.kf .player .pctrl2{display:flex;align-items:center;justify-content:space-between;gap:10px}
