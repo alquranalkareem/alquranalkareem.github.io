@@ -2748,7 +2748,7 @@
  show('27');
 })();
 </script>
-<script src="assets/store.js"></script><script src="assets/fav.js"></script><script src="assets/reciters-ayat.js"></script><script src="assets/reciter-sync.js"></script><script>function __ar2(v){return String(v).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+<script src="assets/store.js"></script><script src="assets/fav.js"></script><script src="assets/reciters-ayat.js"></script><script src="assets/reciter-sync.js?v=2"></script><script>function __ar2(v){return String(v).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
 (function(){var n=Object.keys(window.REC_PHOTOS||{}).length,e=document.getElementById('stPhoto');if(e&&n)e.textContent=__ar2(n);})();</script>
 <script src="assets/reciters-data.js"></script>
 <script>function __ar3(v){return String(v).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
@@ -2764,7 +2764,7 @@ var e=document.getElementById('stTilawa');if(e&&t)e.textContent=__ar3(String(t).
  var AR='\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
  function ar(n){return String(n).replace(/[0-9]/g,function(d){return AR.charAt(+d);});}
  [].forEach.call(document.querySelectorAll('article.rcc'),function(card){
-   var a=card.querySelector('a[href^="reciter.html?id="]');
+   var a=card.querySelector('a[href^="reciter-"]');
    var el=card.querySelector('.rcsc');
    if(!a||!el) return;
    var m=/id=(\d+)/.exec(a.getAttribute('href')); if(!m) return;

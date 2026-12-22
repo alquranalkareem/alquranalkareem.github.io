@@ -1,6 +1,6 @@
 /* روابط القرّاء جوه الكروت: اللينك بيفتح صفحة القارئ، وما بيشغّلش الكارت اللي حواليه */
 (function () {
-  function linkOf(t) { return (t && t.closest) ? t.closest('a[href^="reciter.html?id="]') : null; }
+  function linkOf(t) { return (t && t.closest) ? t.closest('a[href^="reciter-"]') : null; }
   document.addEventListener('click', function (e) {
     if (linkOf(e.target)) e.stopPropagation();
   }, true);

@@ -94,7 +94,7 @@
       return '<div class="rsel-row' + (has ? (on ? ' on' : '') : ' off') + '"' +
         (has ? ' data-v="' + esc(v) + '"' : ' data-off="1"') +
         ' role="option" aria-selected="' + (on ? 'true' : 'false') + '">' +
-        '<span class="rsel-nm">' + (rid ? '<a href="reciter.html?id=' + rid + '">' + esc(nm) + '</a>' : esc(nm)) + '</span>' +
+        '<span class="rsel-nm">' + (rid ? '<a href="reciter-' + rid + '.html">' + esc(nm) + '</a>' : esc(nm)) + '</span>' +
         '<span class="rsel-ty' + (has ? '' : ' na') + '">' + esc(has ? ty : 'مش متاح للسورة') + '</span>' +
         '<svg class="rsel-ck" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' +
         '</div>';
@@ -180,7 +180,7 @@
 
   /* دوسة على الصف = اختيار. دوسة على الاسم/الصورة = صفحة القارئ */
   listEl.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('a[href^="reciter.html?id="]')) return;
+    if (e.target.closest && e.target.closest('a[href^="reciter-"]')) return;
     var row = e.target.closest ? e.target.closest('.rsel-row') : null;
     if (!row || row.getAttribute('data-off')) return;
     var v = row.getAttribute('data-v');

@@ -4,9 +4,9 @@
   var KEY = 'qrec';
   var AY = window.AYAH_REC || {};
   function idOfCard(c) {
-    var a = c.querySelector('a[href*="reciter.html?id="]');
+    var a = c.querySelector('a[href*="reciter-"]');
     if (!a) return null;
-    var m = a.getAttribute('href').match(/id=(\d+)/);
+    var m = (a.getAttribute('href').match(/reciter-(\d+)\.html/)||a.getAttribute('href').match(/id=(\d+)/));
     return m ? m[1] : null;
   }
   function mark() {

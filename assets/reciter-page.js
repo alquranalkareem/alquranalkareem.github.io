@@ -948,8 +948,8 @@
     picks.forEach(function(o){
       var r2=R[o], mm=r2.m[0];
       h+='<div class="rother">'
-        +'<a class="ring'+(PH[o]?'':' mush')+'" href="reciter.html?id='+o+'"><div class="ph">'+(PH[o]?'<img src="'+PH[o]+'" alt="" onerror="this.onerror=null;this.src=\''+MUSH_IMG+'\'" loading="lazy" decoding="async">':'<img src="'+MUSH_IMG+'" alt="" loading="lazy" decoding="async">')+'</div></a>'
-        +'<div style="min-width:0"><a href="reciter.html?id='+o+'" style="text-decoration:none"><b>'+esc(r2.n)+'</b></a>'
+        +'<a class="ring'+(PH[o]?'':' mush')+'" href="reciter-'+o+'.html"><div class="ph">'+(PH[o]?'<img src="'+PH[o]+'" alt="" onerror="this.onerror=null;this.src=\''+MUSH_IMG+'\'" loading="lazy" decoding="async">':'<img src="'+MUSH_IMG+'" alt="" loading="lazy" decoding="async">')+'</div></a>'
+        +'<div style="min-width:0"><a href="reciter-'+o+'.html" style="text-decoration:none"><b>'+esc(r2.n)+'</b></a>'
         +(mm.t?'<span>'+esc(mm.t)+'</span>':'')+'<span class="sc">'+ar(decode(mm.c).length)+' سورة</span></div>'
         +'<button class="pl" data-other="'+o+'" aria-label="تشغيل"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M8 5.4v13.2L19 12z" fill="currentColor"/></svg></button></div>';
     });
