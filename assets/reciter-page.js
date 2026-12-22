@@ -420,7 +420,8 @@
   /* ---- المدة من ملف الـMP3 نفسه (Content-Length × 8 ÷ معدل البت) + كاش ---- */
   var DUR={};
   try{ DUR=JSON.parse(localStorage.getItem('recDur2')||'{}')||{}; }catch(e){ DUR={}; }
-  Object.keys(DUR).forEach(function(k){ if(DUR[k]==='—') DUR[k]=''; });
+  /* الخانات الفاضية القديمة (ملفات VBR) تتشال من الكاش عشان تتحسب بالطريقة الجديدة؛ المدد المحسوبة بتفضل زي ما هي */
+  Object.keys(DUR).forEach(function(k){ if(!DUR[k]||DUR[k]==='—') delete DUR[k]; });
   var durT=null;
   function saveDur(){ clearTimeout(durT); durT=setTimeout(function(){ try{ localStorage.setItem('recDur2',JSON.stringify(DUR)); }catch(e){} },800); }
   function parseMp3(buf){
@@ -453,6 +454,52 @@
     [].forEach.call(document.querySelectorAll('th.durcol'),function(th){ th.style.display=any?'':'none'; });
     cells.forEach(function(c){ var td=c.closest('td'); if(td) td.style.display=any?'':'none'; });
   }
+  /* ---- لو الملف VBR (Xing/Info) أو الهيدر مش واضح: نقيس المدة من metadata الملف نفسه، ٤ في المرة ---- */
+  var durQ=[], durActive=0, DUR_MAX=4, DUR_TO=15000;
+  function mediaDuration(url){
+    return new Promise(function(res){
+      var a=document.createElement('audio'), done=false, t=null;
+      a.preload='metadata'; a.style.display='none';
+      function finish(v){
+        if(done) return; done=true; clearTimeout(t);
+        a.removeAttribute('src');
+        try{ a.load(); }catch(e){}
+        if(a.parentNode) a.parentNode.removeChild(a);
+        res(v);
+      }
+      t=setTimeout(function(){ finish(0); }, DUR_TO);
+      a.addEventListener('loadedmetadata',function(){
+        var d=a.duration;
+        finish(isFinite(d)&&d>0 ? Math.round(d) : 0);
+      });
+      a.addEventListener('error',function(){ finish(0); });
+      a.src=url;
+      document.body.appendChild(a);
+    });
+  }
+  function durNext(){
+    while(durActive<DUR_MAX && durQ.length){
+      (function(job){
+        durActive++;
+        mediaDuration(job.u).then(function(secs){
+          durActive--;
+          /* فحص معقولية: بعض ملفات الـCDN هيدر Xing فيها قديم/غلط (مثال: المنشاوي 001 هيدره بيقول ٢٩:٣٧ والملف الحقيقي ٠:٥٠).
+             لو المعدل الطالع من الحجم÷المدة مستحيل، نرجع لتقدير الحجم÷معدل البت */
+          if(secs>0 && job.total>0){
+            var bps=job.total*8/secs;
+            if((bps<16000||bps>512000) && job.br>0){
+              var alt=Math.round(job.total*8/job.br);
+              if(alt>0) secs=alt;
+            }
+          }
+          DUR[job.u] = secs>0 ? fmtDur(secs) : '';
+          if(job.c && job.c.isConnected) job.c.textContent = DUR[job.u] ? ar(DUR[job.u]) : '';
+          tidyDurColumn(); saveDur(); durNext();
+        });
+      })(durQ.shift());
+    }
+  }
+  function queueDur(u,c,total,br){ durQ.push({u:u,c:c,total:total||0,br:br||0}); durNext(); }
   function fillDurations(){
     var cells=[].slice.call(document.querySelectorAll('.dur'));
     cells.forEach(function(c){
@@ -464,11 +511,9 @@
         var total=res[0], buf=res[1];
         var info=buf?parseMp3(buf):null;
         if(!info && buf && buf.byteLength){ /* الـID3 ممكن يكون أطول من أول ٣٢ كيلو */ }
-        if(!info||info.vbr||!total){ DUR[u]=''; }
-        else{
-          var secs=Math.round(total*8/info.br);
-          DUR[u]=fmtDur(secs);
-        }
+        if(!info||info.vbr||!total){ queueDur(u,c,total,info?info.br:0); return; } /* VBR أو هيدر مش واضح: نقيس المدة من الملف نفسه */
+        var secs=Math.round(total*8/info.br);
+        DUR[u]=fmtDur(secs);
         if(c.isConnected) c.textContent=DUR[u];
         tidyDurColumn(); saveDur();
       }).catch(function(){ DUR[u]=''; if(c.isConnected) c.textContent=''; saveDur(); });
@@ -517,8 +562,6 @@
   (function waveRing(){
     var cv=document.getElementById('wRing'); if(!cv) return;
     if(!PH[id]){ cv.style.display='none'; return; }   /* من غير صورة: الغلاف زي الكارت، من غير حلقة */
-    var mm=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
-    if(mm&&mm.matches) return;
     if(window.matchMedia&&window.matchMedia('(max-width:900px)').matches) return;
     var g=cv.getContext('2d'); if(!g) return;
     var N=96, DPR=1, vals=[], STOPS=[];
@@ -782,12 +825,8 @@
       };
       box.appendChild(b);
     });
-    /* لو الأنواع كتير: سطر واحد بيتزحلق بدل ما ينزل على الاسم */
-    requestAnimationFrame(function(){
-      if(box.scrollWidth>box.clientWidth+1) box.style.justifyContent='flex-start';
-      var on=box.querySelector('button.on');
-      if(on&&box.scrollWidth>box.clientWidth+1){ try{ on.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
-    });
+    /* الشرايط بتتوزّع على العرض المتاح: مفيش سكرول ولا قص */
+    box.style.justifyContent='';
   })();
 
   function syncStats(){
@@ -882,11 +921,9 @@
     });
     box.innerHTML='<div class="rtrack" id="rtrack">'+h+'</div>';
     var track=document.getElementById('rtrack');
-    var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var setW=0, x=0, paused=false, last=0, SPEED=26; /* px per second */
     function fill(){
       if(!track) return;
-      if(REDUCE){ track.style.transform='none'; return; }
       x=0; track.style.transform='translateX(0)';
       var kids=track.children, n=picks.length, gap=12;
       if(!kids.length||!n) return;
@@ -900,7 +937,7 @@
       x=-setW; track.style.transform='translateX('+x.toFixed(2)+'px)';
     }
     function tick(t){
-      if(!paused && setW>0 && !REDUCE){
+      if(!paused && setW>0){
         if(!last) last=t;
         var dt=Math.min(80,t-last)/1000; last=t;
         x += SPEED*dt;
@@ -911,21 +948,13 @@
     }
     if(track){
       fill();
-      if(REDUCE){
-        var rw=track.parentNode;
-        if(rw&&rw.classList) rw.classList.add('scrollx');
-        var st=document.createElement('style');
-        st.textContent='body.rcp .rrow.scrollx{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;mask-image:none!important;-webkit-mask-image:none!important;padding-inline:2px}'
-          +'body.rcp .rrow.scrollx .rtrack{transform:none!important;will-change:auto;direction:rtl;padding-inline:2px;gap:12px}';
-        document.head.appendChild(st);
-      }
       box.addEventListener('mouseenter',function(){ paused=true; });
       box.addEventListener('mouseleave',function(){ paused=false; last=0; });
       box.addEventListener('focusin',function(){ paused=true; });
       box.addEventListener('focusout',function(){ paused=false; last=0; });
       box.addEventListener('touchstart',function(){ paused=true; },{passive:true});
       box.addEventListener('touchend',function(){ setTimeout(function(){ paused=false; last=0; },2500); },{passive:true});
-      if(!REDUCE) requestAnimationFrame(tick);
+      requestAnimationFrame(tick);
       var rt; window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(fill,180); });
     }
     box.addEventListener('click',function(e){

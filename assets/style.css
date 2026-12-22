@@ -33,6 +33,9 @@ svg{display:block}
 .header{background:var(--cream2);border-bottom:1px solid var(--line)}
 .header .wrap{display:flex;align-items:center;gap:16px;height:86px}
 .brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+a.brand{text-decoration:none;color:inherit;cursor:pointer}
+a.brand:hover,a.brand:visited,a.brand:active{text-decoration:none;color:inherit}
+a.brand:focus-visible{outline:2px solid #C8A24A;outline-offset:4px;border-radius:12px}
 .brand .mark{width:58px;height:58px;flex:0 0 auto}
 .brand .txt h1,.brand .txt .bh1{font-family:Kufi;font-size:25px;color:var(--green2);line-height:1.05;letter-spacing:0}
 .brand .txt .lat{font-family:Almarai;font-size:9.5px;letter-spacing:.22em;color:var(--gold3);margin-top:2px}
@@ -222,6 +225,15 @@ svg{display:block}
 .pager a{min-width:28px;height:28px;border-radius:7px;border:1px solid #E4D9BE;background:#fff;display:grid;place-items:center;padding:0 8px}
 .pager a.on{background:var(--green2);color:#fff;border-color:var(--green2);font-weight:700}
 .pager a.nav{color:#9AA598;background:#F6F0E2;border-color:#EDE3CC}
+.pager .dots{color:#9AA598;padding:0 4px;font-weight:700}
+.pager a[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.pager a.all{border:0;background:transparent;color:var(--green2);font-weight:700;text-decoration:none;min-width:0;height:auto;padding:0 6px}
+@media(max-width:600px){
+  .pager{flex-wrap:wrap;gap:4px;font-size:12px}
+  .pager a{flex:0 0 auto;width:auto;min-width:24px;height:24px;padding:0 6px;border-radius:6px}
+  .pager a.nav{flex:0 0 auto;width:26px;min-width:26px;height:26px;padding:0}
+  .pager a.all{flex:0 0 100%;order:9;margin-top:6px;text-align:center;white-space:nowrap;height:auto;min-width:0}
+}
 .pstrip{margin-top:30px;background:#F3EBD7;border:1px solid #E3D3A9;border-radius:18px;padding:20px 26px;display:flex;align-items:center;gap:20px}
 .pstrip .txt b{font-size:19px;color:var(--green);font-weight:800}
 .pstrip .txt span{display:block;font-size:12px;color:#5A6553;margin-top:5px}
@@ -3518,14 +3530,16 @@ html.am-open,body.am-open{overflow:hidden}
 
 /* ---------- features card: live text instead of raster (crisp at any DPR) ---------- */
 .three .feat{aspect-ratio:584/288;line-height:1.3;
-  background:radial-gradient(115% 95% at 0% 100%,rgba(11,74,52,.10),rgba(11,74,52,0) 58%),
-             linear-gradient(180deg,#FDFBF5 0%,#F8F3E8 100%)}
+  background:radial-gradient(120% 105% at 0% 62%,rgba(224,222,203,.60),rgba(255,255,255,0) 64%),
+             linear-gradient(180deg,#FBFAF6 0%,#FDFCF9 100%)}
 .three .feat .featcard{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:3.4cqw 5cqw}
 .three .feat h3{margin:0 0 3.4cqw;font-size:7.3cqw;line-height:1.1;font-weight:800;color:#0B4A34;text-align:right;letter-spacing:0}
 .three .feat ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2.3cqw}
 .three .feat li{display:flex;align-items:center;gap:2.4cqw;font-size:3.6cqw;font-weight:600;color:#1B3A2D;text-align:right}
-.three .feat .ck{flex:0 0 auto;width:4.8cqw;height:4.8cqw;border-radius:50%;background:#12805C;color:#fff;
-  display:grid;place-items:center;font-size:2.9cqw;font-style:normal;font-weight:700;line-height:1}
+.three .feat .ck{flex:0 0 auto;width:4.9cqw;height:4.9cqw;border-radius:50%;color:#fff;
+  background:radial-gradient(circle at 34% 26%,#4FB08C 0%,#12875E 56%,#0C6B49 100%);
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.38),0 1px 3px rgba(12,80,55,.22);
+  display:grid;place-items:center;font-size:3cqw;font-style:normal;font-weight:700;line-height:1}
 @media (max-width:1000px){
   .three .feat{aspect-ratio:auto}
   .three .feat .featcard{position:static;padding:20px 18px}
@@ -3534,3 +3548,47 @@ html.am-open,body.am-open{overflow:hidden}
   .three .feat li{font-size:15.5px}
   .three .feat .ck{width:22px;height:22px;font-size:14px}
 }
+
+/* ---------- reciter hero fixes ---------- */
+body.rcp .cardtop{aspect-ratio:1089/600}
+body.rcp .rphoto{background:#F7F0DE url(assets/rec-ph.png) center/cover no-repeat}
+body.rcp .ovs b:empty{display:inline-block;width:46px;height:15px;border-radius:6px;
+  background:linear-gradient(90deg,#EFE6CE,#E4D6B4,#EFE6CE);background-size:200% 100%;animation:sk 1.1s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){body.rcp .ovs b:empty{animation:none}}
+@media (min-width:901px){
+  body.rcp .ovb{display:flex!important;align-items:center;justify-content:space-between!important;gap:14px}
+  body.rcp .opills{position:static!important;left:auto!important;right:auto!important;top:auto!important;
+    transform:none!important;justify-content:flex-start!important}
+  body.rcp .ovb .ozip{position:static!important;left:auto!important;bottom:auto!important;
+    width:34%!important;max-width:430px;height:52px}
+  body.rcp .rbioblk{width:29%!important}
+}
+@media (min-width:901px){body.rcp .rnote{bottom:14px!important}}
+@media (min-width:901px){body.rcp .ovb .ozip{height:56px!important}body.rcp .ovb .ozip b{font-size:13px!important;white-space:nowrap}}
+
+/* تمركز وش القارئ في الإطار الدائري — محسوب لكل صورة على حدة (face detection) */
+img[src="photos/rec/7.jpg"]{object-position:50% 0%}
+img[src="photos/rec/14.jpg"]{object-position:100% 50%}
+img[src="photos/rec/27.jpg"]{object-position:100% 50%}
+img[src="photos/rec/29.jpg"]{object-position:16% 50%}
+img[src="photos/rec/82.jpg"]{object-position:50% 0%}
+img[src="photos/rec/98.jpg"]{object-position:26% 50%}
+img[src="photos/rec/135.jpg"]{object-position:50% 39%}
+img[src="photos/rec/138.jpg"]{object-position:100% 50%}
+img[src="photos/rec/188.jpg"]{object-position:92% 50%}
+img[src="photos/rec/193.jpg"]{object-position:0% 50%}
+img[src="photos/rec/209.jpg"]{object-position:50% 65%}
+img[src="photos/rec/212.jpg"]{object-position:50% 0%}
+img[src="photos/rec/230.jpg"]{object-position:50% 0%}
+img[src="photos/rec/255.jpg"]{object-position:50% 100%}
+img[src="photos/rec/282.jpg"]{object-position:100% 50%}
+img[src="photos/rec/283.jpg"]{object-position:59% 50%}
+img[src="photos/rec/285.jpg"]{object-position:56% 50%}
+img[src="photos/rec/287.jpg"]{object-position:66% 50%}
+img[src="photos/rec/290.jpg"]{object-position:50% 0%}
+img[src="photos/rec/301.jpg"]{object-position:50% 0%}
+img[src="photos/rec/21181.jpg"]{object-position:50% 0%}
+img[src="photos/rec/21186.jpg"]{object-position:50% 0%}
+img[src="photos/rec/21191.jpg"]{object-position:50% 0%}
+img[src="photos/rec/21197.jpg"]{object-position:50% 0%}
