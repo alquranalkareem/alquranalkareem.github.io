@@ -295,10 +295,6 @@ body.su1.night .sqnav a{background:#0F3227;border-color:#1B4B3B;color:#D9C58E}
      <button type="button" class="fsb" id="fsUp" aria-label="تكبير الخط">أ+</button></div>
    </div>
    <div class="sqgrp">
-    <div class="sqlbl">نوع الخط</div>
-    <div class="sqseg" id="fontSeg"><button type="button" data-f="hafs" class="on">المصحف العثماني</button></div>
-   </div>
-   <div class="sqgrp">
     <div class="sqlbl">الإضاءة</div>
     <input type="range" id="briRange" min="70" max="120" step="1" value="100" aria-label="الإضاءة">
    </div>
@@ -623,15 +619,8 @@ body.su1.night .sqnav a{background:#0F3227;border-color:#1B4B3B;color:#D9C58E}
  document.getElementById('fsUp').onclick=function(){FS+=2;applyFS();};
  document.getElementById('fsDown').onclick=function(){FS-=2;applyFS();};
  fsRange.addEventListener('input',function(){FS=+fsRange.value;applyFS();});
- function setFont(f){
-   document.body.classList.toggle('qf-naskh',f==='naskh');
-   document.getElementById('fontSeg').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.f===f)});
-   localStorage.setItem('qfont',f);
- }
- document.getElementById('fontSeg').querySelectorAll('button').forEach(function(b){
-   b.onclick=function(){setFont(b.dataset.f)};
- });
- localStorage.removeItem('qfont');setFont('hafs');
+ localStorage.removeItem('qfont');
+ document.body.classList.remove('qf-naskh');
  var briRange=document.getElementById('briRange');
  function setBri(v){document.body.style.setProperty('--qbri',(v/100).toFixed(2));localStorage.setItem('qbri',v);briRange.value=v;}
  setBri(+(localStorage.getItem('qbri')||100));
