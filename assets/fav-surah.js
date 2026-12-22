@@ -42,36 +42,51 @@
       + '.herofav:focus-visible{outline:2px solid #C8A24A;outline-offset:2px}';
     document.head.appendChild(st);
     var STAR_W = function () { return b.offsetWidth || 26; };
-    function inkEdge(img) {
+    /* صندوق حبر العنوان جوه صورة الشريط: أول وآخر عمود فيه حبر، وآخر صف */
+    function inkBox(img) {
       try {
         var iw = img.naturalWidth, ih = img.naturalHeight;
-        if (!iw || !ih) return -1;
+        if (!iw || !ih) return null;
         var cv = document.createElement('canvas');
         cv.width = iw; cv.height = ih;
         var cx = cv.getContext('2d');
         cx.drawImage(img, 0, 0, iw, ih);
         var y0 = Math.round(ih * 0.26), rows = Math.round(ih * 0.46);
         var d = cx.getImageData(0, y0, iw, rows).data;
+        var L = -1, R = -1, B = -1;
         for (var x = 0; x < iw; x++) {
-          var hits = 0;
+          var hits = 0, lastY = -1;
           for (var y = 0; y < rows; y++) {
             var i = ((y * iw) + x) * 4;
-            if (d[i] + d[i + 1] + d[i + 2] < 555) { hits++; if (hits >= 4) break; }
+            if (d[i] + d[i + 1] + d[i + 2] < 520) { hits++; lastY = y; }
           }
-          if (hits >= 4) return x;
+          if (hits >= 3) { if (L < 0) L = x; R = x; if (lastY > B) B = lastY; }
         }
-      } catch (e) { return -1; }
-      return -1;
+        if (L < 0) return null;
+        return { l: L, r: R, b: y0 + B };
+      } catch (e) { return null; }
     }
-    /* مكان ثابت على شمال الاسم — مش بيعتمد على قياس حبر العنوان */
+    /* النجمة تحت كلام السورة ومتوسّطة على عرض الكلام نفسه */
     function place() {
-      var bw = band ? band.clientWidth : 0;
-      if (!bw) return;
-      var left = 10, maxLeft = bw - STAR_W() - 4;
+      var img = band && band.querySelector('img');
+      if (!band || !img || !img.naturalWidth) return false;
+      var bw = band.clientWidth, bh = band.clientHeight;
+      var box = inkBox(img);
+      if (!box) return false;
+      var ratio = bw / img.naturalWidth;
+      var cx = (box.l + box.r) / 2 * ratio;
+      var left = Math.round(cx - STAR_W() / 2);
+      var maxLeft = bw - STAR_W() - 2;
+      if (left < 2) left = 2;
       if (left > maxLeft) left = maxLeft;
-      if (left < 0) left = 0;
       b.style.left = left + 'px';
       b.style.right = 'auto';
+      /* تحت آخر حبر في العنوان، وجوه الشريط */
+      var top = bh - STAR_W() - 4;
+      if (top < 0) top = 0;
+      b.style.top = top + 'px';
+      b.style.transform = 'none';
+      return true;
     }
     function ready() {
       var img = band && band.querySelector('img');
@@ -81,7 +96,7 @@
     ready();
     var t = 0;
     window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(place, 120); });
-    setTimeout(place, 400);
+    [200, 500, 1000, 1800, 3000].forEach(function(t){ setTimeout(place, t); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
   else go();
