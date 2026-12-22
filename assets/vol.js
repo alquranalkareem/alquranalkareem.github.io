@@ -5,7 +5,7 @@
 '.volwrap .vbtn{width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;border:1px solid rgba(230,205,146,.45);background:rgba(255,253,248,.08);color:#EBD9A8;border-radius:50%;cursor:pointer;padding:0}',
 '.volwrap .vbtn:hover{border-color:#D9B45E}',
 '.volwrap .vbtn.on{background:rgba(230,205,146,.22);border-color:#D9B45E;color:#F0DCA6}',
-'.vpop{display:none;align-items:center;gap:8px;background:#FFFDF8;border:1px solid #E2D6B8;border-radius:999px;padding:5px 12px;box-shadow:0 2px 8px rgba(11,40,28,.18)}',
+'.vpop{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:60;display:none;align-items:center;gap:8px;background:#FFFDF8;border:1px solid #E2D6B8;border-radius:999px;padding:5px 12px;box-shadow:0 2px 8px rgba(11,40,28,.18)}',
 '.vpop.on{display:flex}',
 '.vpop .vrange{-webkit-appearance:none;appearance:none;width:104px;height:4px;border-radius:3px;background:#E4DCC6;outline:none;cursor:pointer;margin:0;direction:ltr}',
 '.vpop .vrange::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#C8A24A;border:2px solid #FFFDF8;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}',
@@ -39,12 +39,19 @@
       rng.style.background='linear-gradient(to right,#C8A24A 0%,#C8A24A '+v+'%,#E4DCC6 '+v+'%,#E4DCC6 100%)';
       btn.setAttribute('aria-label', v>0 ? 'مستوى الصوت' : 'الصوت مكتوم');
     }
-    function close(){ pop.classList.remove('on'); pop.style.display='none'; btn.setAttribute('aria-expanded','false'); btn.classList.remove('on'); }
-    function open(){ pop.classList.add('on'); pop.style.display='flex'; btn.setAttribute('aria-expanded','true'); btn.classList.add('on'); }
+    function close(){ pop.classList.remove('on'); pop.style.display='none'; btn.setAttribute('aria-expanded','false'); syncState(); }
+    function open(){ pop.classList.add('on'); pop.style.display='flex'; btn.setAttribute('aria-expanded','true'); syncState(); }
+    function syncState(){ var off=(audio.muted||audio.volume===0); btn.classList.toggle('on',off); btn.setAttribute('aria-label',off?'الصوت مكتوم':'مستوى الصوت'); btn.innerHTML=off?ICO_OFF:ICO_ON; }
 
+    var lp=0;
+    btn.addEventListener('pointerdown',function(){ lp=setTimeout(function(){ lp=0; if(pop.style.display!=='none') close(); else open(); },550); });
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ btn.addEventListener(ev,function(){ if(lp){ clearTimeout(lp); lp=0; } }); });
     btn.addEventListener('click',function(e){
       e.preventDefault(); e.stopPropagation();
-      if(pop.style.display!=='none') close(); else open();
+      if(pop.style.display!=='none'){ close(); return; }
+      try{ audio.muted=!audio.muted; if(!audio.muted&&audio.volume===0) audio.volume=1; }catch(err){}
+      syncState();
+      var rng2=w.querySelector('.vrange'); if(rng2) rng2.value=Math.round((audio.muted?0:audio.volume)*100);
     });
     document.addEventListener('click',function(e){ if(!w.contains(e.target)&&!pop.contains(e.target)) close(); });
 
