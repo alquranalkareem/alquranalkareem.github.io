@@ -835,36 +835,31 @@
         gd.style.display='block';
       }
       /* ===== أزرار النوع (مرتل/مجود/معلم) في وضع الكمبيوتر =====
-         صف مستقل تحت نص التعريف، بحجم مقروء، وبمسافة ١٦px على الأقل فوق الكروت.
-         لو المساحة مش كفاية الكارت بيطول (شريط كريمي تحت) والكروت بتنزل معاه — مفيش أي تداخل */
+         فوق الصورة في أعلى الكارت، صف مستقل بحجم مقروء، وبيلفّ لو المساحة ضيقة */
       (function chipsRow(){
-        var rs=document.getElementById('rStyles'), bioEl=document.getElementById('rBio');
-        var cards=[].slice.call(document.querySelectorAll('.ovrow .ovs'));
-        var ovb=document.querySelector('.ovb');
-        if(!rs||!bioEl||!cards.length||!ovb) return;
+        var rs=document.getElementById('rStyles');
+        if(!rs) return;
         if(rs.hidden||rs.offsetParent===null||window.innerWidth<901) return;
-        var rc=cov.getBoundingClientRect(), br=bioEl.getBoundingClientRect();
-        if(!br.height||!br.width||!rc.height) return;
         var btns=[].slice.call(rs.querySelectorAll('button'));
         if(!btns.length) return;
-
         rs.style.setProperty('position','absolute','important');
         rs.style.setProperty('left','4%','important');
         rs.style.setProperty('right','4%','important');
         rs.style.setProperty('width','auto','important');
         rs.style.setProperty('max-width','none','important');
+        rs.style.setProperty('top','8px','important');
         rs.style.setProperty('overflow','visible','important');
         rs.style.setProperty('flex-wrap','wrap','important');
         rs.style.setProperty('gap','10px','important');
+        rs.style.setProperty('justify-content','center','important');
         rs.style.setProperty('align-items','stretch','important');
-        rs.style.setProperty('justify-content','flex-start','important');
         btns.forEach(function(b){
-          b.style.setProperty('flex','0 1 auto','important');
+          b.style.setProperty('flex','0 0 auto','important');   /* حجمها الطبيعي، مفيش ضغط ولا قص */
           b.style.setProperty('min-width','0','important');
           b.style.setProperty('max-width','none','important');
           b.style.setProperty('height','48px','important');
           b.style.setProperty('min-height','0','important');
-          b.style.setProperty('padding','3px 14px','important');
+          b.style.setProperty('padding','3px 16px','important');
           b.style.setProperty('box-sizing','border-box','important');
           b.style.setProperty('display','flex','important');
           b.style.setProperty('flex-direction','column','important');
@@ -878,75 +873,47 @@
         [].forEach.call(rs.querySelectorAll('button b'),function(x){ x.style.setProperty('font-size','13px','important'); x.style.setProperty('line-height','1.15','important'); });
         [].forEach.call(rs.querySelectorAll('button span'),function(x){ x.style.setProperty('font-size','10px','important'); x.style.setProperty('line-height','1.15','important'); });
 
-        /* زي التليفون: الشرايط تحت سطر النوع/الرواية، والتعريف بينزل تحتها */
-        var subEl=document.getElementById('rSub');
-        var bioBlk=document.querySelector('.rbioblk');
-        function placeChips(){
-          var rc0=cov.getBoundingClientRect();
-          var anchor=(subEl&&subEl.offsetParent!==null)?subEl:null;
-          var ar=anchor?anchor.getBoundingClientRect():bioEl.getBoundingClientRect();
-          /* نفس عمود النص (نفس عرض وموضع التعريف) */
-          var bcol=bioBlk?bioBlk.getBoundingClientRect():bioEl.getBoundingClientRect();
-          var phEl=document.getElementById('rPhoto');
-          var phR=phEl?phEl.getBoundingClientRect():null;
-          var colW=Math.round(bcol.width);
-          if(phR && phR.width && (phR.left-bcol.left-24)>colW) colW=Math.round(phR.left-bcol.left-24);
-          rs.style.setProperty('left',Math.round(bcol.left-rc0.left)+'px','important');
-          rs.style.setProperty('width',colW+'px','important');
-          rs.style.setProperty('right','auto','important');
-          rs.style.setProperty('justify-content','center','important');
-          rs.style.setProperty('top',Math.round(ar.bottom-rc0.top+10)+'px','important');
-          if(bioBlk){
-            var rb1=rs.getBoundingClientRect();
-            bioBlk.style.setProperty('top',Math.round(rb1.bottom-rc0.top+14)+'px','important');
+        /* لو الصف سطر واحد: بنكبّر الأزرار تملا الشريط الفاضي فوق الصورة بالظبط (مفيش فراغ فوق ولا تحت) */
+        (function fillBand(){
+          var ph0=document.getElementById('rPhoto');
+          if(!ph0) return;
+          var band=Math.round(ph0.getBoundingClientRect().top-cov.getBoundingClientRect().top);
+          if(band<=0) return;
+          var rb0=rs.getBoundingClientRect();
+          var oneLine=rb0.height<=60;
+          if(oneLine){
+            var h=Math.max(44,Math.min(76,band-16));
+            btns.forEach(function(b){ b.style.setProperty('height',h+'px','important'); });
+            [].forEach.call(rs.querySelectorAll('button b'),function(x){ x.style.setProperty('font-size',(h>=60?14:13)+'px','important'); });
+            [].forEach.call(rs.querySelectorAll('button span'),function(x){ x.style.setProperty('font-size',(h>=60?10.5:10)+'px','important'); });
+          }
+        })();
+
+        /* الصف فوق الصورة بالظبط: لو لفّ وبقى أطول من المساحة الفاضية فوق، الكارت بيطول من فوق
+           (padding-top) عشان مفيش أي تداخل مع الصورة أو الاسم */
+        var cardtop=document.querySelector('.cardtop'), phEl=document.getElementById('rPhoto');
+        if(cardtop && phEl){
+          if(cardtop.__padTop==null) cardtop.__padTop=0;
+          var nameEl=document.getElementById('rName'), subEl2=document.getElementById('rSub');
+          for(var pass=0; pass<6; pass++){
+            var rb=rs.getBoundingClientRect(), pb=phEl.getBoundingClientRect();
+            var limit=pb.top;
+            [nameEl,subEl2].forEach(function(e){ if(e && e.offsetParent!==null){ var r2=e.getBoundingClientRect(); if(r2.height && r2.top<limit) limit=r2.top; } });
+            var need=Math.round(rb.bottom-limit+6);
+            if(need<=0) break;
+            cardtop.__padTop+=need+4;
+            cardtop.style.setProperty('padding-top',cardtop.__padTop+'px','important');
           }
         }
-        placeChips();
-
-        /* لو التعريف (بآخر سطر الميلاد) نزل على الكروت: نطوّل الكارت بالمسافة الناقصة */
-        var cardtop=document.querySelector('.cardtop');
-        if(cardtop && cardtop.__pad==null) cardtop.__pad=0;
-        /* الكروت والزرار: ارتفاع ثابت عشان مايتضخّموش مع طول الكارت، والزرار ملزوقة تحت */
-        cards.forEach(function(c){ c.style.setProperty('height','135px','important'); });
-        ovb.style.setProperty('top','auto','important');
-        ovb.style.setProperty('bottom','0','important');
-        /* صف الأزرار وبار التحميل فوق بعض في عمود، مفيش أي تراكب بينهم */
-        ovb.style.setProperty('height','auto','important');
-        ovb.style.setProperty('min-height','0','important');
-        ovb.style.setProperty('display','flex','important');
-        ovb.style.setProperty('flex-direction','column','important');
-        ovb.style.setProperty('align-items','center','important');
-        ovb.style.setProperty('justify-content','center','important');
-        ovb.style.setProperty('gap','10px','important');
-        ovb.style.setProperty('padding','10px 0','important');
-        var pillsEl=document.querySelector('.ovb .opills'), zipEl=document.querySelector('.ovb .ozip');
-        [pillsEl,zipEl].forEach(function(el){
-          if(!el) return;
-          el.style.setProperty('position','static','important');
-          el.style.setProperty('top','auto','important');
-          el.style.setProperty('bottom','auto','important');
-          el.style.setProperty('left','auto','important');
-          el.style.setProperty('right','auto','important');
-          el.style.setProperty('transform','none','important');
-          el.style.setProperty('width','46%','important');
-          el.style.setProperty('max-width','46%','important');
-          el.style.setProperty('margin','0','important');
-        });
-
-        for(var pass=0; pass<10; pass++){
-          var blkR=(bioBlk||bioEl).getBoundingClientRect();
-          var cardsTop=Math.min.apply(null, cards.map(function(c){return c.getBoundingClientRect().top;}));
-          var cardsBottom=Math.max.apply(null, cards.map(function(c){return c.getBoundingClientRect().bottom;}));
-          var ovbTop=ovb.getBoundingClientRect().top;
-          var need=0;
-          if(cardsTop-blkR.bottom<16) need=Math.max(need, 16-(cardsTop-blkR.bottom));
-          if(ovbTop-cardsBottom<12) need=Math.max(need, 12-(ovbTop-cardsBottom));
-          if(need<=0) break;
-          if(!cardtop) break;
-          cardtop.__pad+=Math.ceil(need/0.45)+6;
-          cardtop.style.setProperty('padding-bottom',cardtop.__pad+'px','important');
-          placeChips();
-        }
+        /* التعريف مايتداخلش مع سطر النوع/الرواية */
+        (function bioBelow(){
+          var subEl3=document.getElementById('rSub'), blk=document.querySelector('.rbioblk');
+          if(!subEl3||!blk||subEl3.offsetParent===null) return;
+          var rc3=cov.getBoundingClientRect(), sr=subEl3.getBoundingClientRect(), br3=blk.getBoundingClientRect();
+          if(br3.top < sr.bottom+12){
+            blk.style.setProperty('top',Math.round(sr.bottom-rc3.top+14)+'px','important');
+          }
+        })();
       })();
       /* شارة «قارئ معتمد» في النص تحت الصورة بالظبط، بين السبلتين */
       var vb=document.getElementById('rVer');
