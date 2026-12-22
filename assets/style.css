@@ -3571,12 +3571,8 @@ body.rcp .ovs b:empty{display:inline-block;width:46px;height:15px;border-radius:
 @media (min-width:901px){
   body.rcp .ovb .ozip{position:relative!important;min-width:0!important;max-width:100%!important}
 }
-@media (min-width:901px) and (max-width:1100px){
-  body.rcp .ovb{position:static!important;left:auto!important;right:auto!important;top:auto!important;
-    width:auto!important;max-width:none!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important}
-  body.rcp .ovb .ozip{width:100%!important;max-width:none!important;flex:0 0 100%!important}
-  body.rcp .ovb .opills{width:100%!important;justify-content:center!important;flex-wrap:wrap!important}
-  body.rcp .ovb .ozip b{white-space:normal!important}
+/* 901-1100: نفس تخطيط الديسكتوب (الصف مطلق فمش بيأثر على ارتفاع الكارت) */
+
 }
 
 /* تمركز وش القارئ في الإطار الدائري — محسوب لكل صورة على حدة (face detection) */

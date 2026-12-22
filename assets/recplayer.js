@@ -112,22 +112,49 @@
     }
     /* المحلّل بيتركّب بس لو الـcontext شغّال فعلاً — لأن MediaElementSource بيحوّل صوت العنصر
        جوه الـcontext، ولو مقفول الصوت بيختفي تمامًا والعنصر بيكمل. لو مقفول: مفيش توصيل والصوت مباشر. */
-    function initAudio(){
-      if(actx||audioBlocked) return;
+    /* المحلّل: الـAudioContext بيتعمل ويتستأنف جوّه لمسة المستخدم نفسها، وبعد كده بنركّب
+       المحلّل لما يكون شغّال فعلاً. لو مش شغّال بنحاول تاني في اللمسة اللي بعدها —
+       مفيش قفل دائم. createMediaElementSource بيتركّب مرة واحدة بس. */
+    var srcNode=null;
+    function attachAnalyser(){
+      if(an||!actx||actx.state!=='running') return;
+      /* الجراف واحد للصفحة كلها: لو حد تاني عمل المحلّل أو المصدر، بنستخدمه بدل ما نعمل واحد تاني
+         (createMediaElementSource تاني على نفس العنصر بيرمي InvalidStateError) */
+      if(window.__qAnalyser && window.__qCtx===actx){
+        an=window.__qAnalyser; dat=new Uint8Array(an.frequencyBinCount); return;
+      }
       try{
-        actx=new (window.AudioContext||window.webkitAudioContext)();
-        var go=function(){
-          if(!actx||actx.state!=='running'){ audioBlocked=true; actx=null; an=null; dat=null; return; }
-          try{
-            var src=actx.createMediaElementSource(au);
-            an=actx.createAnalyser(); an.fftSize=256; an.smoothingTimeConstant=.78;
-            src.connect(an); an.connect(actx.destination); dat=new Uint8Array(an.frequencyBinCount);
-          }catch(e){ actx=null; an=null; dat=null; audioBlocked=true; }
-        };
-        if(actx.state==='running'){ go(); }
-        else { var pr=actx.resume(); if(pr&&pr.then) pr.then(go,function(){ audioBlocked=true; actx=null; }); else go(); }
-      }catch(e){ actx=null; an=null; dat=null; audioBlocked=true; }
+        if(!srcNode){
+          if(window.__qAudioSrc && window.__qCtx===actx) srcNode=window.__qAudioSrc;
+          else { srcNode=actx.createMediaElementSource(au); window.__qAudioSrc=srcNode; window.__qCtx=actx; }
+        }
+        an=actx.createAnalyser(); an.fftSize=256; an.smoothingTimeConstant=.78;
+        srcNode.connect(an); an.connect(actx.destination);
+        dat=new Uint8Array(an.frequencyBinCount);
+        window.__qAnalyser=an; window.__qCtx=actx;
+      }catch(e){ an=null; dat=null; window.__ae=(e&&e.name)+': '+(e&&e.message); }
     }
+    function primeAudio(){
+      if(an) return;
+      try{
+        if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+        if(actx.state==='running'){ attachAnalyser(); return; }
+        var pr=actx.resume();
+        if(pr&&pr.then) pr.then(attachAnalyser,function(){});
+        else attachAnalyser();
+      }catch(e){ actx=null; an=null; dat=null; window.__ae='prime: '+(e&&e.name)+': '+(e&&e.message); }
+    }
+    window.qPrime=primeAudio;
+    /* أول لمسة في أي حتة في الصفحة بتفتح الـcontext (جوّه اللمسة نفسها) */
+    ['pointerdown','touchstart','mousedown','keydown'].forEach(function(ev){
+      try{ document.addEventListener(ev,primeAudio,{capture:true,passive:true}); }catch(e){ document.addEventListener(ev,primeAudio,true); }
+    });
+    /* قراءة تشخيصية: حالة الـcontext والمحلّل وأعلى قيمة ترددات (0 = مفيش قراءة) */
+    window.qAudio=function(){
+      var m=0;
+      if(an&&dat){ try{ an.getByteFrequencyData(dat); for(var i=0;i<dat.length;i++) if(dat[i]>m) m=dat[i]; }catch(e){} }
+      return {state:actx?actx.state:null, err:window.__ae||null, analyser:!!an, max:m, muted:au.muted, volume:au.volume, paused:au.paused, t:Math.round(au.currentTime*10)/10};
+    };
     /* ===== الشريط: أعمدة مستوى حقيقية من الصوت (مفيش حركة وهمية) ===== */
     var wbars=wave?[].slice.call(wave.children):[];
     var baseH=wbars.map(function(b){ return parseInt(b.style.height,10)||14; });
@@ -163,13 +190,14 @@
       draw(size());
       raf=requestAnimationFrame(frame);
     }
-    function start(){ initAudio(); try{ if(actx&&actx.state==='suspended') actx.resume(); }catch(e){} cv.classList.add('on'); size(); if(!raf) raf=requestAnimationFrame(frame); }
+    function start(){ primeAudio(); try{ if(actx&&actx.state==='suspended') actx.resume().then(attachAnalyser,function(){}); }catch(e){} cv.classList.add('on'); size(); if(!raf) raf=requestAnimationFrame(frame); }
     /* الهالة ظاهرة دايمًا كحلقة ساكنة، وبتلف وتتنبض بس وقت التشغيل */
     function idle(){ restMode=true; for(var i=0;i<N;i++) vals[i]=0; ph=0; rot=0; draw(size()); }
     /* عند الوقفة: الهالة تختفي بتلاشي ناعم وبعدها الكانفس بيتفضّى — مفيش أثر ولا لون ساكن */
     function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } cv.classList.remove('on'); barsFlat();
       setTimeout(function(){ if(au.paused){ var gg=cv.getContext('2d'); if(gg) gg.clearRect(0,0,cv.width,cv.height); } },420); }
-    au.addEventListener('play',start); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
+    au.addEventListener('play',start);
+    au.addEventListener('playing',primeAudio); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
     window.addEventListener('resize',function(){ curW=0; if(!au.paused) draw(size()); });
   });
 })();

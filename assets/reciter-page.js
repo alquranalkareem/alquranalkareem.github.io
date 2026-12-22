@@ -709,12 +709,14 @@
     place();
     function initAudio(){
       if(actx) return;
+      /* جراف صوت واحد للصفحة كلها. شريط المستويات هو اللي بيعمل الـcontext والمحلّل
+         جوّه أول لمسة؛ هنا بنستخدمهم بس — مفيش createMediaElementSource تاني */
+      try{ if(window.qPrime) window.qPrime(); }catch(e){}
       try{
-        actx=new (window.AudioContext||window.webkitAudioContext)();
-        var src=actx.createMediaElementSource(au);
-        an=actx.createAnalyser(); an.fftSize=256; an.smoothingTimeConstant=.78;
-        src.connect(an); an.connect(actx.destination);
-        dat=new Uint8Array(an.frequencyBinCount);
+        if(window.__qAnalyser && window.__qCtx){
+          actx=window.__qCtx; an=window.__qAnalyser; dat=new Uint8Array(an.frequencyBinCount);
+          if(actx.state==='suspended'){ try{ actx.resume(); }catch(e){} }
+        }
       }catch(e){ actx=null; an=null; }
     }
     function frame(){
@@ -742,6 +744,7 @@
     }
     function start(){
       initAudio();
+      [200,600,1400,2600].forEach(function(ms){ setTimeout(initAudio,ms); });
       place();   /* إعادة قياس الكانفس لحظة التشغيل — لو الصفحة اتحركت بعد التحميل */
       if(actx&&actx.state==='suspended') actx.resume().catch(function(){});
       place();
@@ -842,78 +845,47 @@
         if(rs.hidden||rs.offsetParent===null||window.innerWidth<901) return;
         var btns=[].slice.call(rs.querySelectorAll('button'));
         if(!btns.length) return;
-        rs.style.setProperty('position','absolute','important');
-        rs.style.setProperty('left','4%','important');
-        rs.style.setProperty('right','4%','important');
-        rs.style.setProperty('width','auto','important');
-        rs.style.setProperty('max-width','none','important');
-        rs.style.setProperty('top','8px','important');
-        rs.style.setProperty('overflow','visible','important');
-        rs.style.setProperty('flex-wrap','wrap','important');
-        rs.style.setProperty('gap','10px','important');
-        rs.style.setProperty('justify-content','center','important');
-        rs.style.setProperty('align-items','stretch','important');
-        btns.forEach(function(b){
-          b.style.setProperty('flex','0 0 auto','important');   /* حجمها الطبيعي، مفيش ضغط ولا قص */
-          b.style.setProperty('min-width','0','important');
-          b.style.setProperty('max-width','none','important');
-          b.style.setProperty('height','48px','important');
-          b.style.setProperty('min-height','0','important');
-          b.style.setProperty('padding','3px 16px','important');
-          b.style.setProperty('box-sizing','border-box','important');
-          b.style.setProperty('display','flex','important');
-          b.style.setProperty('flex-direction','column','important');
-          b.style.setProperty('align-items','center','important');
-          b.style.setProperty('justify-content','center','important');
-          b.style.setProperty('gap','1px','important');
-          b.style.setProperty('line-height','1.1','important');
-          b.style.setProperty('white-space','nowrap','important');
-          b.style.setProperty('border-radius','10px','important');
-        });
-        [].forEach.call(rs.querySelectorAll('button b'),function(x){ x.style.setProperty('font-size','13px','important'); x.style.setProperty('line-height','1.15','important'); });
-        [].forEach.call(rs.querySelectorAll('button span'),function(x){ x.style.setProperty('font-size','10px','important'); x.style.setProperty('line-height','1.15','important'); });
-
-        /* لو الصف سطر واحد: بنكبّر الأزرار تملا الشريط الفاضي فوق الصورة بالظبط (مفيش فراغ فوق ولا تحت) */
-        (function fillBand(){
-          var ph0=document.getElementById('rPhoto');
-          if(!ph0) return;
-          var band=Math.round(ph0.getBoundingClientRect().top-cov.getBoundingClientRect().top);
-          if(band<=0) return;
-          var rb0=rs.getBoundingClientRect();
-          var oneLine=rb0.height<=60;
-          if(oneLine){
-            var h=Math.max(44,Math.min(76,band-16));
-            btns.forEach(function(b){ b.style.setProperty('height',h+'px','important'); });
-            [].forEach.call(rs.querySelectorAll('button b'),function(x){ x.style.setProperty('font-size',(h>=60?14:13)+'px','important'); });
-            [].forEach.call(rs.querySelectorAll('button span'),function(x){ x.style.setProperty('font-size',(h>=60?10.5:10)+'px','important'); });
-          }
-        })();
-
-        /* الصف فوق الصورة بالظبط: لو لفّ وبقى أطول من المساحة الفاضية فوق، الكارت بيطول من فوق
-           (padding-top) عشان مفيش أي تداخل مع الصورة أو الاسم */
-        var cardtop=document.querySelector('.cardtop'), phEl=document.getElementById('rPhoto');
-        if(cardtop && phEl){
-          if(cardtop.__padTop==null) cardtop.__padTop=0;
-          var nameEl=document.getElementById('rName'), subEl2=document.getElementById('rSub');
-          for(var pass=0; pass<6; pass++){
-            var rb=rs.getBoundingClientRect(), pb=phEl.getBoundingClientRect();
-            var limit=pb.top;
-            [nameEl,subEl2].forEach(function(e){ if(e && e.offsetParent!==null){ var r2=e.getBoundingClientRect(); if(r2.height && r2.top<limit) limit=r2.top; } });
-            var need=Math.round(rb.bottom-limit+6);
-            if(need<=0) break;
-            cardtop.__padTop+=need+4;
-            cardtop.style.setProperty('padding-top',cardtop.__padTop+'px','important');
-          }
+        /* ===== صف الأنماط: برّه الكارت خالص، في شريط فوقه =====
+           الكارت مقفول على نسبة صورته الطبيعية، ومفيش أي حاجة جواه بتغيّر مقاسه. */
+        var covR0=cov.getBoundingClientRect();
+        var band=document.getElementById('chipband');
+        if(!rs.__home){ rs.__home={parent:rs.parentNode, next:rs.nextSibling}; }
+        if(!band){
+          band=document.createElement('div');
+          band.id='chipband';
+          var anchor=document.querySelector('.bigcard')||cov;
+          anchor.parentNode.insertBefore(band, anchor);
         }
-        /* التعريف مايتداخلش مع سطر النوع/الرواية */
-        (function bioBelow(){
-          var subEl3=document.getElementById('rSub'), blk=document.querySelector('.rbioblk');
-          if(!subEl3||!blk||subEl3.offsetParent===null) return;
-          var rc3=cov.getBoundingClientRect(), sr=subEl3.getBoundingClientRect(), br3=blk.getBoundingClientRect();
-          if(br3.top < sr.bottom+12){
-            blk.style.setProperty('top',Math.round(sr.bottom-rc3.top+14)+'px','important');
-          }
-        })();
+        if(rs.parentElement!==band) band.appendChild(rs);
+        band.style.setProperty('display','flex','important');
+        band.style.setProperty('justify-content','center','important');
+        band.style.setProperty('width',Math.round(covR0.width)+'px','important');
+        band.style.setProperty('max-width','100%','important');
+        band.style.setProperty('margin','0 auto 12px','important');
+        band.style.setProperty('box-sizing','border-box','important');
+
+        /* القواعد في ستايل شيت مش inline — عشان لو الأزرار اتعاد بناؤها تفضل بنفس المقاس */
+        if(!document.getElementById('chipbandCSS')){
+          var st=document.createElement('style');
+          st.id='chipbandCSS';
+          st.textContent=[
+            '#chipband{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:10px!important;box-sizing:border-box!important}',
+            '#chipband #rStyles{position:static!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;',
+            'width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;display:flex!important;flex-wrap:wrap!important;',
+            'gap:10px!important;justify-content:center!important;align-items:stretch!important;overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important}',
+            '#chipband #rStyles button{flex:0 0 auto!important;min-width:112px!important;max-width:340px!important;height:56px!important;',
+            'padding:0 14px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;',
+            'justify-content:center!important;gap:1px!important;line-height:1.1!important;white-space:nowrap!important;border-radius:12px!important;',
+            'background:#FBF0D6!important;border:1px solid #DCC48A!important;color:#0B4A34!important;cursor:pointer!important}',
+            '#chipband #rStyles button.on{background:#F4E2B6!important;border-color:#A87C24!important;box-shadow:inset 0 0 0 1.6px rgba(168,124,36,.95)!important}',
+            '#chipband #rStyles button b{font-size:13.5px!important;font-weight:800!important;line-height:1.15!important;color:#0B4A34!important}',
+            '#chipband #rStyles button span{font-size:10.5px!important;font-weight:600!important;line-height:1.2!important;color:#7A6A3E!important;white-space:nowrap!important}'
+          ].join('\n');
+          document.head.appendChild(st);
+        }
+        /* الكارت مقفول: شيل أي padding اتحط على .cardtop قبل كده */
+        var cardtop=document.querySelector('.cardtop');
+        if(cardtop){ if(cardtop.__padTop){ cardtop.__padTop=0; } cardtop.style.removeProperty('padding-top'); }
       })();
       /* شارة «قارئ معتمد» في النص تحت الصورة بالظبط، بين السبلتين */
       var vb=document.getElementById('rVer');
