@@ -222,7 +222,43 @@
     prev.addEventListener('click',function(){ if(o.onPrev) o.onPrev(); });
     next.addEventListener('click',function(){ if(o.onNext) o.onNext(); });
     rep.addEventListener('click',function(){ au.loop=!au.loop; paintRep(); if(o.onRepeat) o.onRepeat(au.loop); });
-    if(volBtn) volBtn.addEventListener('click',function(){ au.muted=!au.muted; volBtn.classList.toggle('on',au.muted); });
+    /* صوت واحد بس: لو فيه سلايدر صوت (vol.js) بنخفي زرار الكتم الأعمى ده ونسيب السلايدر،
+       ولو مفيش، الزرار بيعكس الحالة الحقيقية (muted أو volume=0) بأيقونة مكتوم واضحة */
+    function volOff(){ return !!(au.muted||au.volume===0); }
+    function paintVol(){
+      if(!volBtn) return;
+      var off=volOff();
+      volBtn.classList.toggle('on',off);
+      volBtn.setAttribute('aria-label',off?'الصوت مكتوم':'الصوت شغّال');
+      volBtn.setAttribute('title',off?'الصوت مكتوم':'الصوت شغّال');
+      var sv=volBtn.querySelector('svg');
+      if(sv && off && !volBtn.__offIcon){
+        volBtn.__onIcon=sv.outerHTML;
+        sv.outerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.4v13.2L7.2 14.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+        volBtn.__offIcon=true;
+      }else if(volBtn.__offIcon && !off && volBtn.__onIcon){
+        var cur=volBtn.querySelector('svg');
+        if(cur) cur.outerHTML=volBtn.__onIcon;
+        volBtn.__offIcon=false;
+      }
+    }
+    if(volBtn){
+      volBtn.addEventListener('click',function(){
+        var slider=document.querySelector('.volwrap .vbtn');
+        if(slider && slider!==volBtn){ slider.click(); return; }
+        au.muted=!au.muted; paintVol();
+      });
+      au.addEventListener('volumechange',paintVol);
+      paintVol();
+      /* فيه سلايدر صوت في نفس الصف؟ نسيبه لوحده ونخفي الزرار المكرر */
+      setTimeout(function(){
+        var slider=document.querySelector('.volwrap .vbtn');
+        if(slider && volBtn.parentNode && volBtn.parentNode!==slider.parentNode){
+          volBtn.style.display='none';
+          volBtn.setAttribute('aria-hidden','true');
+        }
+      },300);
+    }
     listBtn.addEventListener('click',function(){ if(o.onList) o.onList(); });
 
     au.addEventListener('play',function(){ paintBtn(); refresh(); });
