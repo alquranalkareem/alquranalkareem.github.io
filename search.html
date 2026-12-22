@@ -45,6 +45,13 @@
 .qgh b{font-size:13px;font-weight:600;color:#8A6B24;background:#FBF1D6;border:1px solid #E6D5A8;border-radius:999px;padding:2px 9px}
 .qlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px}
 .qlist li{background:#FFFDF8;border:1px solid #EDE3CB;border-radius:12px;padding:10px 13px}
+.qlist li.qrec{padding:8px 10px}
+.qlist li.qrec>a{display:flex;align-items:center;gap:10px;text-decoration:none}
+.qph{flex:0 0 auto;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#0B4A34;border:2px solid #C8A24A;display:block}
+.qph img{width:100%;height:100%;object-fit:cover;display:block}
+.qinfo{min-width:0}
+.qinfo b{display:block;font-size:14.5px;color:#0F5B41;font-weight:700}
+.qinfo .qmeta{margin-top:2px}
 .qlist a{color:#0F5B41;font-weight:700;text-decoration:none;font-size:14.5px}
 .qlist a:hover{text-decoration:underline}
 .qmeta{display:block;font-size:12px;color:#7A6A3E;margin-top:3px}
@@ -111,18 +118,19 @@
   }
   var inp=document.getElementById('sq'), sum=document.getElementById('qsum'), res=document.getElementById('qres');
   if(inp){ inp.value=raw; }
+  /* الموقع حفص عن عاصم بس دلوقتي — بنعرض رواية حفص وبنعدّ سورها هي بس */
+  function hafsList(v){
+    var all=v.m||[];
+    var h=all.filter(function(x){ return (x.r||'').indexOf('حفص')>=0; });
+    return h.length?h:all;
+  }
   function shortRw(v){
-    var out=[];
-    (v.m||[]).forEach(function(x){
-      var r=(x.r||'').trim(); if(!r) return;
-      var s=(r.indexOf(' عن ')>=0)?r.split(' عن ')[0].trim():r.replace(/^قراءة\s+/,'').split(' ')[0];
-      if(s&&out.indexOf(s)<0) out.push(s);
-    });
-    return out.join(' و');
+    var h=hafsList(v), r=(h[0]&&h[0].r||'').trim();
+    return r;
   }
   function suraCount(v){
     var set={};
-    (v.m||[]).forEach(function(x){
+    hafsList(v).forEach(function(x){
       String(x.c||'').split(',').forEach(function(p){
         p=p.trim(); if(!p) return;
         if(p.indexOf('-')>0){ var a=p.split('-'); for(var n=+a[0];n<=+a[1];n++) set[n]=1; }
@@ -135,18 +143,29 @@
     if(!items.length) return '';
     var shown=items.slice(0,24);
     var h='<section class="qgrp"><h2 class="qgh">'+title+' <b>'+ar(items.length)+'</b></h2><ul class="qlist">';
-    shown.forEach(function(it){ h+='<li><a href="'+it[0]+'">'+it[1]+'</a>'+(it[2]?'<span class="qmeta">'+it[2]+'</span>':'')+'</li>'; });
+    shown.forEach(function(it){
+      if(it[3]){
+        h+='<li class="qrec"><a href="'+it[0]+'"><span class="qph"><img src="'+it[3]+'" alt="" width="52" height="52" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'photos/ms/cov-green-card.png\'"></span>'
+          +'<span class="qinfo"><b>'+it[1]+'</b>'+(it[2]?'<span class="qmeta">'+it[2]+'</span>':'')+'</span></a></li>';
+        return;
+      }
+      h+='<li><a href="'+it[0]+'">'+it[1]+'</a>'+(it[2]?'<span class="qmeta">'+it[2]+'</span>':'')+'</li>';
+    });
     h+='</ul>';
     if(items.length>shown.length) h+='<div class="qmeta">+'+ar(items.length-shown.length)+' نتيجة تانية — ضيّق البحث</div>';
     return h+'</section>';
   }
-  if(!q){ sum.textContent='اكتب كلمة في خانة البحث فوق.'; return; }
+  function run(rawIn){
+    raw=rawIn; q=norm(raw); qn=/^[0-9]+$/.test(q)?parseInt(q,10):null;
+    qT=norm(raw).split(' ').filter(function(t){ return t && STOP.indexOf(t)<0; });
+    qDigits=norm(raw).replace(/[^0-9]/g,'');
+  if(!q){ sum.textContent='اكتب كلمة في خانة البحث فوق.'; res.innerHTML=''; return; }
   var gRec=[],gSur=[],gJuz=[],gTaf=[],gTv=[],gPg=[];
   Object.keys(R).forEach(function(k){
     var v=R[k], nm=v.n||'';
     if(hit(nm)){
       var rw=shortRw(v), c=suraCount(v);
-      gRec.push(['reciter-'+k+'.html',esc(nm),(rw?esc(rw)+' · ':'')+ar(c)+' سورة']);
+      gRec.push(['reciter-'+k+'.html',esc(nm),(rw?esc(rw)+' · ':'')+ar(c)+' سورة','photos/rec/'+k+'.jpg']);
     }
   });
   gRec.sort(function(a,b){ return a[1].localeCompare(b[1],'ar'); });
@@ -174,6 +193,21 @@
   sum.innerHTML='نتائج البحث عن «'+esc(raw)+'»: <b>'+ar(total)+'</b> نتيجة في '+ar([gRec,gSur,gJuz,gTaf,gTv,gPg].filter(function(x){return x.length}).length)+' أقسام.';
   var html=group('قرّاء',gRec)+group('سور',gSur)+group('أجزاء',gJuz)+group('تفسير',gTaf)+group('تلاوات',gTv)+group('صفحات',gPg);
   res.innerHTML = html || '<div class="qempty">مفيش نتائج مطابقة. جرّب اسم قارئ أو اسم سورة أو رقم جزء.</div>';
+  }
+  run(raw);
+  /* بحث لحظي: كل حرف بيضيّق النتايج، مع debounce قصير عشان يفضل سريع */
+  var _liveT=null;
+  if(inp){
+    inp.addEventListener('input',function(){
+      var v=inp.value||'';
+      clearTimeout(_liveT);
+      _liveT=setTimeout(function(){
+        var t=v.trim();
+        run(t);
+        try{ history.replaceState(null,'',t?('search.html?q='+encodeURIComponent(t)):'search.html'); }catch(e){}
+      },110);
+    });
+  }
   var b=document.getElementById('qsbtn');
   if(b) b.addEventListener('click',function(){ var v=inp?(inp.value||'').trim():''; location.href='search.html'+(v?'?q='+encodeURIComponent(v):''); });
   if(inp) inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var v=inp.value.trim(); location.href='search.html'+(v?'?q='+encodeURIComponent(v):''); } });
