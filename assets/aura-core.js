@@ -2,7 +2,7 @@
    حرف الإطار الذهبي الخارجي = (1.19048×عرض الصورة − 2.381)/2 = 0.59524×w − 1.19
    الحلقة: base 0.012R + amp 0.062R + rip 0.22×amp → أقصى بروز 0.0876R، والتمويه 1.5px عند R=33.33 */
 (function(){
-  var STOPS=[[0,'#F5F5F5'],[0.33,'#C4C4C4'],[0.66,'#DEC68C'],[1,'#F5F5F5']];
+  var STOPS=[[0,'#F5F5F5'],[0.10,'#FFF3CC'],[0.18,'#8A6B22'],[0.26,'#E9D08A'],[0.33,'#C4C4C4'],[0.40,'#FFFFFF'],[0.47,'#9AA6B4'],[0.55,'#8A6B22'],[0.63,'#FFE9A8'],[0.71,'#C8A24A'],[0.79,'#FFF6DA'],[0.87,'#9C7A2E'],[0.95,'#E4D6B4'],[1,'#F5F5F5']];
   /* مقيس من بكسلات medallion3.png نفسها: حرف الدهبي الظاهر = 0.44 × عرض صندوق الوسام
      (صندوق الـCSS = 1.19048w − 2.381، وفيه 3.33px حشو شفاف، فالصندوق أكبر من المعدن الظاهر) */
   var GOLD_RATIO=0.44;
@@ -32,7 +32,7 @@
   }
   /* يرسم الهالة على كانفس موجود: cx,cy,R بالبكسل الحقيقي للكانفس */
   /* نسخة الخلفية الفاتحة: الدهبي هو الأساس مع لمسة فضي وأبيض — نفس العيلة، مفيش لون جديد */
-  var STOPS_LIGHT=[[0,'#B08F3C'],[0.30,'#DEC68C'],[0.55,'#C4C4C4'],[0.75,'#DEC68C'],[1,'#B08F3C']];
+  var STOPS_LIGHT=[[0,'#8A6B22'],[0.08,'#FFE9A8'],[0.16,'#A98430'],[0.24,'#FFF3CC'],[0.33,'#C4C4C4'],[0.40,'#FFFFFF'],[0.47,'#9AA6B4'],[0.55,'#8A6B22'],[0.63,'#FFE9A8'],[0.71,'#C8A24A'],[0.79,'#FFF6DA'],[0.87,'#8A6B22'],[1,'#8A6B22']];
   function paint(g,cv,cx,cy,R,vals,N,ph,rot,opts){
     opts=opts||{};
     var p=params(R);
@@ -59,6 +59,25 @@
     g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=aB;
     band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
     g.restore();
+    /* وميض البرق: قلب أبيض بارد رفيع جوّه الشريحة الفضية، حدّته عالية والضوء بيقوى مع الصوت */
+    if(opts.glint!==false){
+      var on=0.35+0.65*L;
+      var gg=g.createConicGradient(-Math.PI/2,cx,cy);
+      var W=[[0.00,1.00],[0.50,0.82]];
+      for(var wi=0;wi<W.length;wi++){
+        var c0=W[wi][0], st=W[wi][1]*on;
+        gg.addColorStop((c0+0.94)%1,'rgba(236,244,255,0)');
+        gg.addColorStop((c0+0.965)%1,'rgba(244,250,255,'+(0.45*st).toFixed(3)+')');
+        gg.addColorStop(c0,'rgba(255,255,255,'+(0.95*st).toFixed(3)+')');
+        gg.addColorStop((c0+0.035)%1,'rgba(244,250,255,'+(0.45*st).toFixed(3)+')');
+        gg.addColorStop((c0+0.06)%1,'rgba(236,244,255,0)');
+      }
+      g.save(); g.fillStyle=gg;
+      g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
+      g.filter='blur(0.5px)'; g.globalAlpha=1;
+      band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
+      g.restore();
+    }
     g.save(); g.globalCompositeOperation='destination-out';
     g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
     g.restore();
