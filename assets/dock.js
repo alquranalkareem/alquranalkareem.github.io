@@ -126,16 +126,10 @@
         g.beginPath(); g.arc(cx,cy,R*0.985,0,2*Math.PI,false); g.fill();
         g.restore();
       }
-      function initAudio(){
-        if(actx) return;
-        try{
-          actx=new (window.AudioContext||window.webkitAudioContext)();
-          var src=actx.createMediaElementSource(au);
-          an=actx.createAnalyser(); an.fftSize=256; an.smoothingTimeConstant=.78;
-          src.connect(an); an.connect(actx.destination);
-          dat=new Uint8Array(an.frequencyBinCount);
-        }catch(e){ actx=null; an=null; dat=null; }
-      }
+      /* مش بنعمل MediaElementSource خالص هنا: توصيله بيحوّل صوت العنصر جوه AudioContext،
+         ولو الـcontext مقفول (سياسة التشغيل التلقائي) الصوت بيختفي تمامًا والعنصر بيكمل.
+         الهالة هنا بتتحرك بشكل جمالي، والصوت بيفضل مباشر من العنصر — مفيش أي مخاطرة على الصوت. */
+      function initAudio(){ return; }
       function frame(){
         raf=0;
         if(!au.paused){ raf=requestAnimationFrame(frame); } else { return; }

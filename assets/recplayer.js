@@ -66,12 +66,32 @@
 
     var au=document.getElementById('au');
     if(!au||!cv) return;
+    /* المحلّل لازم crossOrigin قبل تحميل المصدر عشان يقرا الصوت الحقيقي (السيرفرات بتبعت ACAO:*) */
+    (function corsFix(){
+      try{
+        if(au.crossOrigin!=='anonymous'){
+          var hadSrc=au.getAttribute('src');
+          var wasPlaying=!au.paused, t0=au.currentTime;
+          au.crossOrigin='anonymous';
+          if(hadSrc){
+            au.setAttribute('src',hadSrc);
+            try{ au.load(); }catch(e){}
+            if(wasPlaying){
+              au.addEventListener('loadedmetadata',function once(){
+                au.removeEventListener('loadedmetadata',once);
+                try{ au.currentTime=t0; au.play().catch(function(){}); }catch(e){}
+              });
+            }
+          }
+        }
+      }catch(e){}
+    })();
     var g=cv.getContext('2d'); if(!g) return;
 
     /* الهالة: نفس فكرة dock-v5 — حلقة بره حرف الوسام، مفيش توهّج جوّه */
     /* الهالة: أحمر وأصفر وأخضر بس — مفيش أي لون تاني */
     var STOPS=[[0,'#FFFFFF'],[0.33,'#D9D9D9'],[0.66,'#EBD9A8'],[1,'#FFFFFF']];
-    var N=96, vals=[], raf=0, ph=0, rot=0, actx=null, an=null, dat=null, curW=0, DPR=1, restMode=false;
+    var N=96, vals=[], raf=0, ph=0, rot=0, actx=null, an=null, dat=null, curW=0, DPR=1, restMode=false, audioBlocked=false;
     for(var k=0;k<N;k++) vals.push(0);
     function size(){
       var w=th.getBoundingClientRect().width; if(!w) return 0;
@@ -90,24 +110,56 @@
       g.clearRect(0,0,cv.width,cv.height);
       if(window.QAura) window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{glint:!restMode, flat:restMode?'#35E0D0':null, flatAlpha:0.88});
     }
+    /* المحلّل بيتركّب بس لو الـcontext شغّال فعلاً — لأن MediaElementSource بيحوّل صوت العنصر
+       جوه الـcontext، ولو مقفول الصوت بيختفي تمامًا والعنصر بيكمل. لو مقفول: مفيش توصيل والصوت مباشر. */
     function initAudio(){
-      if(actx) return;
+      if(actx||audioBlocked) return;
       try{
         actx=new (window.AudioContext||window.webkitAudioContext)();
-        var src=actx.createMediaElementSource(au);
-        an=actx.createAnalyser(); an.fftSize=256; an.smoothingTimeConstant=.78;
-        src.connect(an); an.connect(actx.destination); dat=new Uint8Array(an.frequencyBinCount);
-      }catch(e){ actx=null; an=null; dat=null; }
+        var go=function(){
+          if(!actx||actx.state!=='running'){ audioBlocked=true; actx=null; an=null; dat=null; return; }
+          try{
+            var src=actx.createMediaElementSource(au);
+            an=actx.createAnalyser(); an.fftSize=256; an.smoothingTimeConstant=.78;
+            src.connect(an); an.connect(actx.destination); dat=new Uint8Array(an.frequencyBinCount);
+          }catch(e){ actx=null; an=null; dat=null; audioBlocked=true; }
+        };
+        if(actx.state==='running'){ go(); }
+        else { var pr=actx.resume(); if(pr&&pr.then) pr.then(go,function(){ audioBlocked=true; actx=null; }); else go(); }
+      }catch(e){ actx=null; an=null; dat=null; audioBlocked=true; }
+    }
+    /* ===== الشريط: أعمدة مستوى حقيقية من الصوت (مفيش حركة وهمية) ===== */
+    var wbars=wave?[].slice.call(wave.children):[];
+    var baseH=wbars.map(function(b){ return parseInt(b.style.height,10)||14; });
+    var CY=[53,224,208], GD=[235,208,138];
+    function mixc(a,b,t){ return 'rgb('+Math.round(a[0]+(b[0]-a[0])*t)+','+Math.round(a[1]+(b[1]-a[1])*t)+','+Math.round(a[2]+(b[2]-a[2])*t)+')'; }
+    function barsFlat(){
+      for(var i=0;i<wbars.length;i++){ wbars[i].style.height=baseH[i]+'px'; wbars[i].style.background=''; }
+    }
+    function barsFromAudio(){
+      if(!wbars.length) return;
+      if(!an||!dat){ barsFlat(); return; }
+      an.getByteFrequencyData(dat);
+      var max=0; for(var z=0;z<dat.length;z++) if(dat[z]>max) max=dat[z];
+      if(max===0){ barsFlat(); return; }   /* مفيش قراءة حقيقية = سكون */
+      var n=wbars.length;
+      for(var i=0;i<n;i++){
+        var k=Math.floor(i/n*dat.length*0.55);
+        var v=(dat[k]||0)/255;
+        wbars[i].style.height=Math.round(6+v*38)+'px';
+        wbars[i].style.background=mixc(CY,GD,Math.max(0,(v-0.45)/0.55));
+      }
     }
     function frame(){
       raf=0;
-      if(au.paused) return;
+      if(au.paused){ barsFlat(); return; }
       restMode=false; ph+=0.055; rot+=0.010;
       if(an&&dat){ an.getByteFrequencyData(dat);
         for(var i=0;i<N;i++){ var kk=Math.floor(i/N*dat.length); vals[i]=vals[i]*0.72+((dat[kk]||0)/255)*0.28; }
       }else{
         for(var j=0;j<N;j++){ vals[j]=Math.max(0,0.35+0.30*Math.sin(ph*1.9+j*0.5)+0.15*Math.sin(ph*3.1+j*1.3)); }
       }
+      barsFromAudio();
       draw(size());
       raf=requestAnimationFrame(frame);
     }
@@ -115,7 +167,7 @@
     /* الهالة ظاهرة دايمًا كحلقة ساكنة، وبتلف وتتنبض بس وقت التشغيل */
     function idle(){ restMode=true; for(var i=0;i<N;i++) vals[i]=0; ph=0; rot=0; draw(size()); }
     /* عند الوقفة: الهالة تختفي بتلاشي ناعم وبعدها الكانفس بيتفضّى — مفيش أثر ولا لون ساكن */
-    function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } cv.classList.remove('on');
+    function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } cv.classList.remove('on'); barsFlat();
       setTimeout(function(){ if(au.paused){ var gg=cv.getContext('2d'); if(gg) gg.clearRect(0,0,cv.width,cv.height); } },420); }
     au.addEventListener('play',start); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
     window.addEventListener('resize',function(){ curW=0; if(!au.paused) draw(size()); });
