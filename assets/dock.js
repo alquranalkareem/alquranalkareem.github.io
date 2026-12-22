@@ -206,7 +206,9 @@
     function refresh(){
       if(!o.info) return;
       var v=o.info()||{};
-      if(v.title){ d.querySelector('#dpTitle').textContent=v.title; d.querySelector('#dpThumbName').textContent=v.title; }
+      var ayT=(window.__ayTitle&&au&&/everyayah\.com/.test(au.getAttribute('src')||''))?window.__ayTitle:'';
+      if(ayT){ d.querySelector('#dpTitle').textContent=ayT; }
+      else if(v.title){ d.querySelector('#dpTitle').textContent=v.title; d.querySelector('#dpThumbName').textContent=v.title; }
       if(v.sub!=null) d.querySelector('#dpSub').textContent=v.sub;
       if(v.thumb){ var im=d.querySelector('.dthumb img'); var src=(badThumb&&v.thumb===badThumb)?MSH_THUMB:v.thumb;
         if(im&&im.getAttribute('src')!==src) im.src=src;

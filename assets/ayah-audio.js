@@ -66,7 +66,9 @@
   }
   function setTitle(ayah) {
     var t = document.getElementById('dpTitle'), s = document.getElementById('dpSub');
-    if (t) t.textContent = 'الآية ' + String(ayah).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+    var txt = 'الآية ' + String(ayah).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+    window.__ayTitle = txt;              /* dock.js بيعرضه طالما الملف من everyayah */
+    if (t) t.textContent = txt;
     if (s) s.textContent = 'رواية حفص عن عاصم';
   }
 
@@ -114,8 +116,22 @@
 
   au.addEventListener('ended', function () { if (playing > 0) next(); });
 
+  /* الضغط بين سطرين جوّه آية طويلة بيقع على الفقرة نفسها مش على الآية،
+     فبنحدّد الآية من موضع المؤشر (caret) بدل ما الضغطة تضيع. */
+  function ayahFromPoint(x, y) {
+    var node = null;
+    try {
+      if (document.caretPositionFromPoint) { var p = document.caretPositionFromPoint(x, y); if (p) node = p.offsetNode; }
+      else if (document.caretRangeFromPoint) { var r = document.caretRangeFromPoint(x, y); if (r) node = r.startContainer; }
+    } catch (e) { }
+    if (!node) return null;
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    return el && el.closest ? el.closest('.sqay') : null;
+  }
+
   qtext.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('.sqay') : null;
+    if (!a) a = ayahFromPoint(e.clientX, e.clientY);
     if (!a) return;
     setTimeout(function () { playAyah(a); }, 0);
   }, false);
