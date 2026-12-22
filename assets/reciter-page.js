@@ -610,6 +610,12 @@
           x1=Math.max(x1,pr.right); y1=Math.max(y1,pr.bottom);
         }
       }
+      /* الموبايل: الصورة بتبقى فوق الغلاف، فالحلقة والشعاعات محتاجة مساحة زيادة
+         فوق الصورة وإلا بتتقص بحرف الكانفس */
+      if(window.matchMedia&&window.matchMedia('(max-width:900px)').matches&&rp){
+        var pr2=rp.getBoundingClientRect(), pad=Math.round(pr2.width/2)+14;
+        x0-=pad; y0-=pad; x1+=pad; y1+=pad;
+      }
       var W=Math.max(1,x1-x0), H=Math.max(1,y1-y0);
       DPR=Math.min(2,window.devicePixelRatio||1);
       cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
