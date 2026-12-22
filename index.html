@@ -191,4 +191,25 @@
   });
 })();
 </script>
-</body></html>
+<script>
+/* أيقونة البحث في الرئيسية: تضغط عليها فيشتغل البحث زي ما دوست Enter */
+(function(){
+ var form=document.querySelector('form.h2search');
+ var mag=document.querySelector('form.h2search .h2mag');
+ if(!form||!mag||mag.dataset.h2magGo==='1') return;
+ mag.dataset.h2magGo='1';
+ mag.setAttribute('role','button');
+ mag.setAttribute('tabindex','0');
+ mag.setAttribute('aria-label','بحث');
+ mag.style.cursor='pointer';
+ function go(){
+  var inp=form.querySelector('input[name="q"]');
+  var v=inp?(inp.value||'').trim():'';
+  if(form.requestSubmit){ form.requestSubmit(); }
+  else { location.href='search.html'+(v?'?q='+encodeURIComponent(v):''); }
+ }
+ mag.addEventListener('click',go);
+ mag.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+})();
+</script>
+<script src="assets/hdr-search.js" defer></script></body></html>

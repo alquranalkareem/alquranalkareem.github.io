@@ -175,8 +175,8 @@
   var html=group('قرّاء',gRec)+group('سور',gSur)+group('أجزاء',gJuz)+group('تفسير',gTaf)+group('تلاوات',gTv)+group('صفحات',gPg);
   res.innerHTML = html || '<div class="qempty">مفيش نتائج مطابقة. جرّب اسم قارئ أو اسم سورة أو رقم جزء.</div>';
   var b=document.getElementById('qsbtn');
-  if(b) b.addEventListener('click',function(){ if(inp){ inp.focus(); inp.dispatchEvent(new Event('input',{bubbles:true})); } });
+  if(b) b.addEventListener('click',function(){ var v=inp?(inp.value||'').trim():''; location.href='search.html'+(v?'?q='+encodeURIComponent(v):''); });
   if(inp) inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ var v=inp.value.trim(); location.href='search.html'+(v?'?q='+encodeURIComponent(v):''); } });
 })();
 </script>
-</body></html>
+<script src="assets/hdr-search.js" defer></script></body></html>
