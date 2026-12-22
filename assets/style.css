@@ -336,6 +336,10 @@ a.brand:focus-visible{outline:2px solid #C8A24A;outline-offset:4px;border-radius
 .flag{width:16px;height:11px;border-radius:2px;display:inline-block}
 .rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
 .rcard{position:relative;background:var(--card);border:1px solid #E9DEC4;border-radius:16px;padding:14px;text-align:center;box-shadow:0 8px 18px rgba(24,56,44,.06)}
+/* كروت القرّاء: مفيش إطار تركيز أزرق عند اللمس أو الماوس — ويفضل ظاهر بالكيبورد */
+.rcard{-webkit-tap-highlight-color:transparent}
+.rcard:focus:not(:focus-visible){outline:none!important}
+.rcard:focus-visible{outline:2px solid #C8A24A!important;outline-offset:3px}
 .rcard .ring{width:104px;height:104px;margin:0 auto 10px;border-radius:50%;padding:4px;background:linear-gradient(160deg,#E6CD92,#0F5B41);position:relative}
 .rcard .ring .ph{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#0B4A34}
 .rcard .ring img{width:100%;height:100%;object-fit:cover;display:block}
@@ -3663,3 +3667,8 @@ body.su1 .sqtext .sqan,body.su1 .sqtext .sqan *{font-family:KFGQPC,"KFGQPC Hafs"
 #rPhoto[src*="cov-green-card"],.rphoto img[src*="cov-green-card"]{border-radius:8px!important;object-fit:contain!important}.rcov.nomedal .rmed,.rcov:has(#rPhoto[src*="cov-green-card"]) .rmed{display:none!important}
 /* غلاف المصحف: الوسام والسنابل بيترسموا كـ::after على .rphoto — بيتشالوا خالص للغلاف */
 body.rcp .rphoto.plain::after,body.rcp .rphoto.plain::before{display:none!important;content:none!important;background:none!important}
+
+/* كروت القرّاء (reciters.html): مفيش إطار تركيز أزرق عند اللمس/الماوس، ويفضل ظاهر بالكيبورد */
+.rcart{-webkit-tap-highlight-color:transparent}
+.rcart:focus:not(:focus-visible){outline:none!important}
+.rcart:focus-visible{outline:2px solid #C8A24A!important;outline-offset:3px}
