@@ -70,25 +70,8 @@
     g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=aB;
     band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
     g.restore();
-    /* وميض البرق: قلب أبيض بارد رفيع جوّه الشريحة الفضية، حدّته عالية والضوء بيقوى مع الصوت */
-    if(opts.glint!==false){
-      var on=0.35+0.65*L;
-      var gg=g.createConicGradient(-Math.PI/2,cx,cy);
-      var W=[[0.00,1.00],[0.50,0.82]];
-      for(var wi=0;wi<W.length;wi++){
-        var c0=W[wi][0], st=W[wi][1]*on;
-        gg.addColorStop((c0+0.94)%1,'rgba(236,244,255,0)');
-        gg.addColorStop((c0+0.965)%1,'rgba(244,250,255,'+(0.45*st).toFixed(3)+')');
-        gg.addColorStop(c0,'rgba(255,255,255,'+(0.95*st).toFixed(3)+')');
-        gg.addColorStop((c0+0.035)%1,'rgba(244,250,255,'+(0.45*st).toFixed(3)+')');
-        gg.addColorStop((c0+0.06)%1,'rgba(236,244,255,0)');
-      }
-      g.save(); g.fillStyle=gg;
-      g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
-      g.filter='blur(0.5px)'; g.globalAlpha=1;
-      band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
-      g.restore();
-    }
+    /* مفيش طبقة وميض منفصلة: كانت بتعمل خط أبيض حادّ بيبان كأن الهالة مقطوعة.
+       اللمعة الفاتحة بقت جوّه التدرّج نفسه (لون #BFF7F2 في _loop) فالحلقة شريحة واحدة متصلة */
     g.save(); g.globalCompositeOperation='destination-out';
     g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
     g.restore();

@@ -753,8 +753,17 @@
       var cov=document.querySelector('.rcov'), rp=document.querySelector('.rphoto');
       if(!cov||!rp) return;
       var r=cov.getBoundingClientRect(), p=rp.getBoundingClientRect();
-      if(!r.width||!p.width) return;
+      if(!p.width) return;
       var med=document.getElementById('rMed');
+      var gd0=document.getElementById('rGold');
+      /* غلاف المصحف (مفيش صورة قارئ): مفيش وسام ولا سنابل خالص — بنخفي الاتنين ونخرج
+         قبل أي قياس، عشان أي نداء تاني (load/resize/المواعيد) مايرجّعهمش */
+      if(rp.classList.contains('plain')){
+        if(med) med.style.display='none';
+        if(gd0) gd0.style.display='none';
+        return;
+      }
+      if(!r.width) return;
       /* الصورة أصغر من الفتحة الداخلية للوسام (الفتحة = 0.628 من عرض الوسام، مقيسة من الملف نفسه)
          فبنسيب الوسام 1.64× عرض الصورة عشان الكريمي والأخضر يبانوا 360° حوالين الصورة */
       var dy=0;
@@ -1024,3 +1033,7 @@
 
   render(); play(list[0],false); paintBtn(); tidyStats(); setTimeout(tidyStats,1200);
 })();
+
+  /* غلاف المصحف بيتعرض كامل، فبنشيل الوسام الدائري والسنابل من حواليه */
+  (function(){var rp=document.getElementById('rPhoto');
+    if(rp && /cov-green-card/.test(rp.getAttribute('src')||'')){ var rv=rp.closest('.rcov'); if(rv) rv.classList.add('nomedal'); }})();

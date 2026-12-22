@@ -64,3 +64,17 @@ body.rcp .dthumb .times>span{position:static!important;left:auto!important;right
 body.rcp .dthumb .times b{font-size:10.5px!important;color:#F0DCA6!important}
 body.rcp .dthumb .times span{font-size:9.5px!important;color:#BFD6C8!important}
 body.rcp .dwho{padding-bottom:56px!important;padding-block-start:14px!important}
+
+/* ===== ٥) وسام المشغّل: من غير سنابل — حلقة ذهبية بس، والصورة في نص المشغّل وبكبر شوية =====
+   الصورة بقت ٧٤px بدل ٥٨px، والهالة بتحسب حرفها من عرض الصورة نفسها (QAura.radius) فبتكبر معاها */
+body.rcp .dthumb{width:74px!important;height:74px!important;border-radius:50%!important;
+  border:2px solid #C8A24A!important;box-sizing:border-box;overflow:visible!important}
+body.rcp .dthumb::after{display:none!important;content:none!important;background:none!important}
+body.rcp .dthumb img{border-radius:50%!important}
+body.rcp .dwho{flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;gap:10px!important;padding-inline-start:0!important}
+body.rcp .dtxt{text-align:center!important;flex:1 1 auto!important;width:100%!important;margin-top:30px!important}
+/* وقت التشغيل تحت الوسام بالظبط، مش فوق العنوان */
+body.rcp .dthumb .times{bottom:-26px!important}
+/* اسم القارئ تحت الوسام بقى بيتغطّى على العنوان بعد التوسيط، والعنوان تحت الصورة فيه نفس الاسم */
+body.rcp .dthumb span{display:none!important}

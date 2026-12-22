@@ -3566,6 +3566,18 @@ body.rcp .ovs b:empty{display:inline-block;width:46px;height:15px;border-radius:
 }
 @media (min-width:901px){body.rcp .rnote{bottom:14px!important}}
 @media (min-width:901px){body.rcp .ovb .ozip{height:56px!important}body.rcp .ovb .ozip b{font-size:13px!important;white-space:nowrap}}
+/* الديسكتوب على شاشة ضيقة (متصفح الموبايل في وضع «موقع الكمبيوتر»): الكارت مايخرجش بره الشاشة
+   وأيقونة التحميل تفضل جوّه الكارت، والصفّ يفضل متوسّط ومتظبط */
+@media (min-width:901px){
+  body.rcp .ovb .ozip{position:relative!important;min-width:0!important;max-width:100%!important}
+}
+@media (min-width:901px) and (max-width:1100px){
+  body.rcp .ovb{position:static!important;left:auto!important;right:auto!important;top:auto!important;
+    width:auto!important;max-width:none!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important}
+  body.rcp .ovb .ozip{width:100%!important;max-width:none!important;flex:0 0 100%!important}
+  body.rcp .ovb .opills{width:100%!important;justify-content:center!important;flex-wrap:wrap!important}
+  body.rcp .ovb .ozip b{white-space:normal!important}
+}
 
 /* تمركز وش القارئ في الإطار الدائري — محسوب لكل صورة على حدة (face detection) */
 img[src="photos/rec/7.jpg"]{object-position:50% 0%}
@@ -3643,3 +3655,7 @@ body.su1 .sqtext .sqan,body.su1 .sqtext .sqan *{font-family:KFGQPC,"KFGQPC Hafs"
   .nav{font-size:13.5px}
   .nav a{padding:8px 9px}
 }
+/* غلاف المصحف (لما القارئ ملوش صورة) بيتعرض كامل — من غير ما تتقص أطرافه بحاوية دايرة */
+#rPhoto[src*="cov-green-card"],.rphoto img[src*="cov-green-card"]{border-radius:8px!important;object-fit:contain!important}.rcov.nomedal .rmed,.rcov:has(#rPhoto[src*="cov-green-card"]) .rmed{display:none!important}
+/* غلاف المصحف: الوسام والسنابل بيترسموا كـ::after على .rphoto — بيتشالوا خالص للغلاف */
+body.rcp .rphoto.plain::after,body.rcp .rphoto.plain::before{display:none!important;content:none!important;background:none!important}
