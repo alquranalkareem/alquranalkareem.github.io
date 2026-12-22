@@ -49,6 +49,17 @@
     /* نبضة الشدّة: لما المساحة ضيقة (صورة الشيخ) النبضة تبان في قوة الضوء مش في العرض */
     var aA=0.78, aB=1;
     if(opts.intensity){ aA=0.62+0.38*L; aB=0.80+0.20*L; }
+    /* حالة السكون: حلقة مسطّحة بلون واحد بالظبط — مفيش تدرّج ولا وميض ولا أي منطقة أفتح */
+    if(opts.flat){
+      var Rf=R+(p.base+p.amp*0.35+p.rip);
+      g.save(); g.fillStyle=opts.flat; g.globalAlpha=(opts.flatAlpha||0.9);
+      g.beginPath(); g.arc(cx,cy,Rf,0,2*Math.PI,false); g.fill();
+      g.restore();
+      g.save(); g.globalCompositeOperation='destination-out';
+      g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
+      g.restore();
+      return;
+    }
     var S=opts.stops||STOPS;
     var cg=g.createConicGradient(-Math.PI/2,cx,cy);
     for(var s=0;s<S.length;s++) cg.addColorStop(S[s][0],S[s][1]);

@@ -657,7 +657,7 @@
           var nx=Math.max(br.left,Math.min(pr2.left+pr2.width/2,br.right));
           var ny=Math.max(br.top,Math.min(pr2.top+pr2.height/2,br.bottom));
           capCss=Math.hypot(nx-(pr2.left+pr2.width/2), ny-(pr2.top+pr2.height/2))-2; }
-        window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{stops:window.QAura.STOPS_LIGHT, bandScale:0.62, blurScale:0.8, intensity:true, glint:!restMode, cap:capCss?capCss*DPR:null});
+        window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{stops:window.QAura.STOPS_LIGHT, bandScale:0.62, blurScale:0.8, intensity:true, glint:!restMode, flat:restMode?'#1AA37F':null, flatAlpha:0.9, cap:capCss?capCss*DPR:null});
       }
     }
     /* خطوط رفيعة طالعة من الميّة لفوق — لمعة على الموجة، مش حلقة تانية */
@@ -741,12 +741,10 @@
     }
     function stop(){
       if(raf){ cancelAnimationFrame(raf); raf=0; }
-      for(var i=0;i<N;i++) vals[i]=0;
-      ph=0; rot=0; restMode=true; cv.classList.add('on');
-      if(g){ place(); draw(); }
+      cv.classList.remove('on');
+      setTimeout(function(){ if(g&&au.paused){ g.clearRect(0,0,cv.width,cv.height); } },420);
     }
     au.addEventListener('play',start); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
-    setTimeout(function(){ if(au.paused){ restMode=true; place(); cv.classList.add('on'); draw(); } }, 400);
     window.__wring={real:function(){return real}, playing:function(){return !au.paused}, levels:function(){return vals.slice(0)}, peak:function(){return Math.round(lvl*1000)/1000}, level:function(){return Math.round(lvl*1000)/1000}, cost:function(){return cn?Math.round(ct/cn*100)/100:0}};
   })();
   /* ---------- مكان وحجم السبلتين والحلقة الذهبية: دايماً، بغض النظر عن reduce أو عرض الشاشة ---------- */

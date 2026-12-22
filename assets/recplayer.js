@@ -80,7 +80,7 @@
       /* المكوّن الواحد: نفس أرقام الهالة المستخدمة في صورة الشيخ وفي الكروت */
       var R=(window.QAura?window.QAura.radius(w):(0.59524*w-1.19))*DPR, cx=cv.width/2, cy=cv.height/2;
       g.clearRect(0,0,cv.width,cv.height);
-      if(window.QAura) window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{glint:!restMode});
+      if(window.QAura) window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{glint:!restMode, flat:restMode?'#35E0D0':null, flatAlpha:0.88});
     }
     function initAudio(){
       if(actx) return;
@@ -106,9 +106,10 @@
     function start(){ initAudio(); try{ if(actx&&actx.state==='suspended') actx.resume(); }catch(e){} cv.classList.add('on'); size(); if(!raf) raf=requestAnimationFrame(frame); }
     /* الهالة ظاهرة دايمًا كحلقة ساكنة، وبتلف وتتنبض بس وقت التشغيل */
     function idle(){ restMode=true; for(var i=0;i<N;i++) vals[i]=0; ph=0; rot=0; draw(size()); }
-    function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } cv.classList.add('on'); idle(); }
+    /* عند الوقفة: الهالة تختفي بتلاشي ناعم وبعدها الكانفس بيتفضّى — مفيش أثر ولا لون ساكن */
+    function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } cv.classList.remove('on');
+      setTimeout(function(){ if(au.paused){ var gg=cv.getContext('2d'); if(gg) gg.clearRect(0,0,cv.width,cv.height); } },420); }
     au.addEventListener('play',start); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
-    window.addEventListener('resize',function(){ curW=0; if(au.paused){ idle(); } else { draw(size()); } });
-    cv.classList.add('on'); idle();
+    window.addEventListener('resize',function(){ curW=0; if(!au.paused) draw(size()); });
   });
 })();
