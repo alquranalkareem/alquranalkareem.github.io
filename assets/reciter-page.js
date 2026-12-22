@@ -730,6 +730,7 @@
     }
     function start(){
       initAudio();
+      place();   /* إعادة قياس الكانفس لحظة التشغيل — لو الصفحة اتحركت بعد التحميل */
       if(actx&&actx.state==='suspended') actx.resume().catch(function(){});
       place();
       cv.classList.add('on');
