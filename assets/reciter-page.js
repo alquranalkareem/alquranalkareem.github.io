@@ -969,6 +969,11 @@
       }
       /* بنبدأ مسحوبين دورة لليسار عشان القطار يمشي ناحية اليمين */
       x=-setW; track.style.transform='translateX('+x.toFixed(2)+'px)';
+      /* القطار يكمّل من نفس النقطة اللي المستخدم سابها لما يرجع للصفحة */
+      try{
+        var pr=parseFloat(sessionStorage.getItem('qk.rtrain'));
+        if(isFinite(pr)&&pr>0&&pr<1){ x=-setW+pr*setW; track.style.transform='translateX('+x.toFixed(2)+'px'); }
+      }catch(e){}
     }
     function tick(t){
       if(!paused && setW>0){
@@ -989,6 +994,9 @@
       box.addEventListener('touchstart',function(){ paused=true; },{passive:true});
       box.addEventListener('touchend',function(){ setTimeout(function(){ paused=false; last=0; },2500); },{passive:true});
       requestAnimationFrame(tick);
+      setInterval(function(){
+        try{ if(setW>0){ sessionStorage.setItem('qk.rtrain', ((((x%setW)+setW)%setW)/setW).toFixed(4)); } }catch(e){}
+      },800);
       var rt; window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(fill,180); });
     }
     box.addEventListener('click',function(e){
