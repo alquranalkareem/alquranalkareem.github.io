@@ -3604,3 +3604,7 @@ details.rcblock>p{margin-top:10px}
 /* تفسير الآية في صفحات السور: يتبع حجم خط القارئ (سلايدر حجم الخط) ومش أصغر من ١٦px */
 body.su1 #tfText{font-size:max(16px, calc(var(--qfs, 34px) * .68)) !important;line-height:1.9 !important}
 body.su1 #tfText.taf-ph{font-size:max(16px, calc(var(--qfs, 34px) * .62)) !important;line-height:1.85 !important}
+
+/* رقم الآية لازم يفضل جوه زخرفة ۝ — خط النسخ مفيهوش علامة ۝ (U+06DD)،
+   فنثبت رقم الآية على خط المصحف في الوضعين. */
+body.su1 .sqtext .sqan,body.su1 .sqtext .sqan *{font-family:KFGQPC,"KFGQPC Hafs",serif}

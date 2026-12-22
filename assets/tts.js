@@ -100,6 +100,17 @@
   }
 
   var audio = null, sources = [], stopAt = 0;
+  /* فتح الصوت لازم يحصل جوه ضغطة الزرار نفسها (قبل أي await)،
+     وإلا المتصفح بيمنع التشغيل ويفضل الصوت مكتوم على الموبايل. */
+  function unlockAudio() {
+    try {
+      var ac = ctx();
+      if (ac.state === 'suspended') { try { ac.resume(); } catch (e) { } }
+      var b = ac.createBuffer(1, 1, ac.sampleRate || 22050);
+      var s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination);
+      try { s.start(0); } catch (e) { }
+    } catch (e) { }
+  }
   function ctx() {
     if (!audio) {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -138,7 +149,7 @@
     if (state === 'loading') { state = 'speaking'; paint(); }
     say('');
     var ac = ctx();
-    if (ac.state === 'suspended') await ac.resume();
+    if (ac.state === 'suspended') { try { await ac.resume(); } catch (e) { } }
     sources = []; stopAt = 0;
     for await (var part of voice.stream(text)) {
       if (state !== 'speaking') return;
@@ -179,6 +190,8 @@
 
   btn.addEventListener('click', function () {
     if (state === 'speaking' || state === 'loading') { finish(); return; }
+    unlockAudio();          /* لازم جوه الضغطة وقبل أي await */
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.resume(); } catch (e) { } }
     start();
   });
 
