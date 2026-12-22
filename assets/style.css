@@ -3431,7 +3431,7 @@ body.su1.night .tfnote{color:#C9A24B}
 html.am-open,body.am-open{overflow:hidden}
 /* اللوحي: الهيدر بيبقى مزنوق — زر الحساب أيقونة والناف بار يضيق شوية */
 @media (min-width:861px) and (max-width:1439px){
-  .acts .acctbtn{width:34px;height:34px;padding:0;border-radius:50%;justify-content:center;border:1px solid #DDD2B4;background:#fff;color:#5E6A5C}
+  .acts .acctbtn{width:34px;height:34px;padding:0;border-radius:50%;justify-content:center;border:1px solid #DDD2B4;background:#fff;color:#5E6A5C;overflow:hidden}
   .acts .acctbtn .acctbtn-tx{display:none}
   .acts .acctbtn.is-in{color:#0F5B41;border-color:#0F5B41;background:#FBF6EA}
 }
@@ -3441,17 +3441,19 @@ html.am-open,body.am-open{overflow:hidden}
 }
 @media (max-width:860px){
   .acts .acctbtn{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;
-    border:1px solid #DDD2B4;background:#fff;color:#5E6A5C;flex:0 0 auto;max-width:none}
+    border:1px solid #DDD2B4;background:#fff;color:#5E6A5C;flex:0 0 auto;max-width:none;overflow:hidden}
   .acts .acctbtn .acctbtn-tx{display:none}
   .acts .acctbtn.is-in{color:#0F5B41;border-color:#0F5B41;background:#FBF6EA}
   .am-card{padding:18px;max-width:100%}
 }
 
 /* ---------- صورة/حرف الحساب ---------- */
-.acctbtn-av{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
-  overflow:hidden;flex:0 0 auto;background:#F3EAD2;color:#14563D;font:800 11px Tajawal,sans-serif}
-.acctbtn-av svg{width:15px;height:15px}
-.acctbtn-av img{width:100%;height:100%;object-fit:cover;display:block}
+.acctbtn-av{display:grid;place-items:center;width:22px;height:22px;min-width:22px;min-height:22px;border-radius:50%;
+  overflow:hidden;flex:0 0 auto;background:#F3EAD2;color:#14563D;font:800 11px Tajawal,sans-serif;
+  line-height:1;text-align:center;transform:none;position:relative}
+.acctbtn-av svg{width:15px;height:15px;display:block;margin:auto}
+.acctbtn-av img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;object-position:center;
+  border-radius:50%;transform:none}
 .acctbtn.is-in .acctbtn-av{background:#E8DDBE}
 .acctbtn .acctbtn-av b{font-size:11px;line-height:1}
 .acct-ava{overflow:hidden}
@@ -3672,3 +3674,14 @@ body.rcp .rphoto.plain::after,body.rcp .rphoto.plain::before{display:none!import
 .rcart{-webkit-tap-highlight-color:transparent}
 .rcart:focus:not(:focus-visible){outline:none!important}
 .rcart:focus-visible{outline:2px solid #C8A24A!important;outline-offset:3px}
+/* ===== زر الحساب في الهيدر: الدايرة مظبوطة والصورة/الحرف في نصها بالظبط =====
+   كان الزر بياخد width/height ٢٨px من قاعدة تانية من غير ما يصفّر الـpadding،
+   فالصورة كانت بتزحف لبره النص (باينة مقطوعة على الشمال). */
+@media (max-width:900px){
+  .acts .acctbtn{display:grid!important;place-items:center!important;padding:0!important;gap:0!important;overflow:hidden;flex:0 0 auto}
+  .acts .acctbtn .acctbtn-av{margin:0!important}
+}
+@media (min-width:901px) and (max-width:1439px){
+  .acts .acctbtn{display:grid!important;place-items:center!important;padding:0!important;gap:0!important;overflow:hidden;flex:0 0 auto}
+  .acts .acctbtn .acctbtn-av{margin:0!important}
+}
