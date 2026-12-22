@@ -63,7 +63,7 @@
     /* الهالة: نفس فكرة dock-v5 — حلقة بره حرف الوسام، مفيش توهّج جوّه */
     /* الهالة: أحمر وأصفر وأخضر بس — مفيش أي لون تاني */
     var STOPS=[[0,'#FFFFFF'],[0.33,'#D9D9D9'],[0.66,'#EBD9A8'],[1,'#FFFFFF']];
-    var N=96, vals=[], raf=0, ph=0, rot=0, actx=null, an=null, dat=null, curW=0, DPR=1;
+    var N=96, vals=[], raf=0, ph=0, rot=0, actx=null, an=null, dat=null, curW=0, DPR=1, restMode=false;
     for(var k=0;k<N;k++) vals.push(0);
     function size(){
       var w=th.getBoundingClientRect().width; if(!w) return 0;
@@ -80,7 +80,7 @@
       /* المكوّن الواحد: نفس أرقام الهالة المستخدمة في صورة الشيخ وفي الكروت */
       var R=(window.QAura?window.QAura.radius(w):(0.59524*w-1.19))*DPR, cx=cv.width/2, cy=cv.height/2;
       g.clearRect(0,0,cv.width,cv.height);
-      if(window.QAura) window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot);
+      if(window.QAura) window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{glint:!restMode});
     }
     function initAudio(){
       if(actx) return;
@@ -94,7 +94,7 @@
     function frame(){
       raf=0;
       if(au.paused) return;
-      ph+=0.055; rot+=0.010;
+      restMode=false; ph+=0.055; rot+=0.010;
       if(an&&dat){ an.getByteFrequencyData(dat);
         for(var i=0;i<N;i++){ var kk=Math.floor(i/N*dat.length); vals[i]=vals[i]*0.72+((dat[kk]||0)/255)*0.28; }
       }else{
@@ -105,7 +105,7 @@
     }
     function start(){ initAudio(); try{ if(actx&&actx.state==='suspended') actx.resume(); }catch(e){} cv.classList.add('on'); size(); if(!raf) raf=requestAnimationFrame(frame); }
     /* الهالة ظاهرة دايمًا كحلقة ساكنة، وبتلف وتتنبض بس وقت التشغيل */
-    function idle(){ for(var i=0;i<N;i++) vals[i]=0; ph=0; rot=0; draw(size()); }
+    function idle(){ restMode=true; for(var i=0;i<N;i++) vals[i]=0; ph=0; rot=0; draw(size()); }
     function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } cv.classList.add('on'); idle(); }
     au.addEventListener('play',start); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
     window.addEventListener('resize',function(){ curW=0; if(au.paused){ idle(); } else { draw(size()); } });
