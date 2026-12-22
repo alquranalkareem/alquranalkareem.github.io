@@ -90,14 +90,17 @@
       /* حرف الهالة الداخلي = حرف الإطار الذهبي الخارجي بالظبط (نفس حساب الوسام: (1.19048×w−2.381)/2) */
       var R=(0.59524*w-1.19)*DPR, cx=cv.width/2, cy=cv.height/2;
       g.clearRect(0,0,cv.width,cv.height);
-      var base=R*0.045, amp=R*0.055, rip=amp*0.30;
+      /* الحلقة رفيعة وملزوقة في الدهبي — كل حاجة محسوبة من نصف قطر الإطار الذهبي المقيس:
+         R = (1.19048×w − 2.381)/2 = حرف الدهبي الخارجي.
+         السماكة: base 0.012R + amp 0.062R + rip 0.22×amp → أقصى بروز 0.0876R = 2.92px عند R=33.33 */
+      var base=R*0.012, amp=R*0.062, rip=amp*0.22;
       var cg=g.createConicGradient(-Math.PI/2,cx,cy);
       for(var s=0;s<STOPS.length;s++) cg.addColorStop(STOPS[s][0],STOPS[s][1]);
       g.save(); g.fillStyle=cg;
       /* الهالة بتلف حوالين الصورة وهي شغالة */
       g.translate(cx,cy); g.rotate(rot); g.translate(-cx,-cy);
-      g.filter='blur('+Math.max(2.5,R*0.110).toFixed(1)+'px)'; g.globalAlpha=0.50; band(cx,cy,R,base,amp,rip); g.fill();
-      g.filter='blur('+Math.max(1.0,R*0.032).toFixed(1)+'px)'; g.globalAlpha=0.85; band(cx,cy,R,base,amp,rip); g.fill();
+      g.filter='blur('+Math.max(1.2,R*0.045).toFixed(1)+'px)'; g.globalAlpha=0.55; band(cx,cy,R,base,amp,rip); g.fill();
+      g.filter='blur('+Math.max(0.6,R*0.018).toFixed(1)+'px)'; g.globalAlpha=0.92; band(cx,cy,R,base,amp,rip); g.fill();
       g.restore();
       g.save(); g.globalCompositeOperation='destination-out';
       g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
