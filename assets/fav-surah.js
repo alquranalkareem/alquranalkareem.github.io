@@ -26,17 +26,23 @@
     /* النجمة جنب اسم السورة جوه شريط العنوان: نقيس آخر حبر في صف العنوان ونحطها بعده */
     var band = document.querySelector('.pdbanner.sbanner') || document.querySelector('.pdbanner');
     if (band) { band.appendChild(b); } else { wrap.appendChild(b); }
+    /* شكل النجمة: 'always' = دايرة دهبي ونجمة بيضا دايمًا (المطلوب) — 'saved' = المفرّغة قبل الحفظ والدهبي بعدها.
+       التغيير سطر واحد: بدّل القيمة دي. */
+    var STAR_STYLE = 'always';
+    var STAR_LOOK = STAR_STYLE === 'saved'
+      ? '.herofav svg path{fill:none;stroke:currentColor;stroke-width:1.7}'
+        + '.herofav.on svg path{fill:currentColor;stroke:none}'
+      : '';
     var st = document.createElement('style');
     st.textContent = '.pdbanner.sbanner{position:relative}'
-      + '.herofav{position:absolute;left:auto;right:6px;top:48%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid rgba(200,162,74,.85);background:rgba(255,253,248,.94);color:#B08A33;border-radius:50%;cursor:pointer;z-index:3}'
-      + '.herofav svg{display:block}'
-      + '.herofav.on{background:#C8A24A;border-color:#C8A24A;color:#FFFDF8}'
-      + '.herofav.on svg path{fill:currentColor}'
-      + '.herofav:focus-visible{outline:2px solid #C8A24A;outline-offset:2px}'
-      + '@media(max-width:420px){.herofav{width:24px;height:24px}.herofav svg{width:15px;height:15px}}';
+      + '.herofav{position:absolute;left:auto;right:6px;top:48%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:1px solid #C8A24A;background:rgba(255,253,248,.94);color:#C8A24A;border-radius:50%;cursor:pointer;z-index:3}'
+      + '.herofav svg{display:block;width:14px;height:14px}'
+      + '.herofav svg path{fill:currentColor;stroke:none}'
+      + STAR_LOOK
+      + '.herofav:focus-visible{outline:2px solid #C8A24A;outline-offset:2px}';
     document.head.appendChild(st);
     var STAR_W = function () { return b.offsetWidth || 26; };
-    function inkRight(img) {
+    function inkEdge(img) {
       try {
         var iw = img.naturalWidth, ih = img.naturalHeight;
         if (!iw || !ih) return -1;
@@ -46,7 +52,7 @@
         cx.drawImage(img, 0, 0, iw, ih);
         var y0 = Math.round(ih * 0.26), rows = Math.round(ih * 0.46);
         var d = cx.getImageData(0, y0, iw, rows).data;
-        for (var x = iw - 1; x >= 0; x--) {
+        for (var x = 0; x < iw; x++) {
           var hits = 0;
           for (var y = 0; y < rows; y++) {
             var i = ((y * iw) + x) * 4;
@@ -61,11 +67,11 @@
       var img = band && band.querySelector('img');
       if (!band || !img || !img.naturalWidth) return;
       var bw = band.clientWidth, sw = STAR_W();
-      var r = inkRight(img);
+      var r = inkEdge(img);
       var left = -1;
       if (r > 0) {
         var ratio = bw / img.naturalWidth;
-        left = Math.round(r * ratio + 8);
+        left = Math.round(r * ratio - 8 - sw);
       }
       var maxLeft = bw - sw - 6;
       if (left < 0) left = maxLeft;
