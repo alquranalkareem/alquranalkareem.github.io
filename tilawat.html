@@ -131,6 +131,14 @@
 .tvx .tvplayer{flex:1 1 auto;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:790/513;
   background:#0B2A20 center/cover no-repeat;box-shadow:0 20px 44px rgba(14,50,36,.28)}
 .tvx .tvplayer:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,26,18,.15),rgba(6,26,18,.62))}
+.tvx .tvplayer.tvplain{background:#0B2A20}
+.tvx .tvplayer.tvplain:after{display:none}
+.tvx .tvmount{position:absolute;inset:0;z-index:2}
+.tvx .tvmount iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.tvx .tvfb[hidden]{display:none}
+.tvx .tvfb{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:#0B2A20;color:#F7F0DE;text-align:center;padding:18px;font:700 15px Tajawal,sans-serif}
+.tvx .tvfb a{color:#F2D79A;border-bottom:1px solid #C8A24A;text-decoration:none;font-weight:800}
 .tvx .tvpl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2}
 .tvx .tvpl span{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.92);color:#0F5B41;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .tvx .tvcap{position:absolute;inset-inline-start:22px;bottom:18px;z-index:2;color:#fff;font-family:AmiriB,Amiri,serif;font-size:24px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
@@ -261,14 +269,14 @@
    <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 3L5.5 13.4h5.3L10 21l7.7-10.4h-5.3z"/></svg><b>تشغيل مباشر</b><br>داخل الصفحة</div>
    <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6.5" r="2.4"/><circle cx="18" cy="17.5" r="2.4"/><path d="M8.2 10.9l7.6-3.4M8.2 13.1l7.6 3.4"/></svg><b>مشاركة سهلة</b><br>رابط لكل تلاوة</div>
   </div>
-  <div class="tvnow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> <span>سورة <b>الكهف</b> · مشاري راشد العفاسي</span></div>
+  <div class="tvnow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l4.6 4.6L19.5 6.8"/></svg> <span>سورة <b>الحشر</b> · مشاري راشد العفاسي</span></div>
   <div class="tvbtns"><button class="tvb1" data-src="https://cdn.mp3quran.net/audio/mishary-alafasy/r1/018.mp3" data-s="الكهف"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="none"/></svg> <span class="lbl">استمع الآن</span></button>
    <button class="tvb2" id="cp"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="6.5" r="2.4"/><circle cx="18" cy="17.5" r="2.4"/><path d="M8.2 10.9l7.6-3.4M8.2 13.1l7.6 3.4"/></svg> نسخ الرابط</button></div>
  </div>
- <a class="tvplayer" role="button" tabindex="0" data-src="https://cdn.mp3quran.net/audio/mishary-alafasy/r1/018.mp3" data-s="الكهف" style="background-image:url(https://i.ytimg.com/vi/fLHVCOLU_WI/maxresdefault.jpg)">
-  <span class="tvpl"><span><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor" stroke="none"/></svg></span></span>
-  <span class="tvcap">سورة الكهف — مشاري راشد العفاسي</span>
- </a>
+ <div class="tvplayer tvplain" id="tvMain" data-yt="_nw6A9ydJ1g" data-label="سورة الحشر — مشاري راشد العفاسي">
+  <div class="tvmount" id="tvMount"></div>
+  <div class="tvfb" id="tvFb" hidden><b>الفيديو ده مش متاح للتشغيل جوه الموقع</b><a id="tvFbLink" href="https://www.youtube.com/" target="_blank" rel="noopener">شاهده على يوتيوب</a></div>
+ </div>
 </div></section>
 <section class="tvbar"><div class="wrap in">
  <label class="tvq"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" type="search" placeholder="ابحث عن سورة أو قارئ..."></label>
@@ -409,31 +417,80 @@
    var c=el.closest('.shc,.tvthumb,.tvplayer');
    return !!(c&&ytIdOf(c));
  };
- function openVideo(card){
-   var id=ytIdOf(card); if(!id) return;
-   var host=card.classList.contains('shc') ? (card.querySelector('.shth')||card) : card;
-   var same=host.querySelector('.ytbox');
-   window.__tvCloseAll(same||null);
-   if(same) return;
-   var box=document.createElement('div'); box.className='ytbox';
-   var f=document.createElement('iframe');
-   f.setAttribute('allow','autoplay; encrypted-media; fullscreen');
-   f.setAttribute('allowfullscreen','');
-   f.setAttribute('loading','eager');
-   f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-   var b=document.createElement('button');
-   b.className='ytclose'; b.setAttribute('aria-label','إغلاق'); b.innerHTML='&times;';
-   box.appendChild(f); box.appendChild(b); host.appendChild(box);
-   var pl=host.querySelector('.tvplay,.shplay,.tvpl'); if(pl) pl.style.display='none';
+ var YT_ORIGIN=(location.origin&&location.origin!=='null')?location.origin:'https://alquranalkareem.github.io';
+ window.__yt={state:null,err:null,ready:false};
+ window.addEventListener('message',function(ev){
+   if(!/youtube(-nocookie)?\.com$/.test(ev.origin.replace(/^https?:\/\//,''))) return;
+   var d=ev.data; if(typeof d==='string'){ try{ d=JSON.parse(d); }catch(e){ return; } }
+   if(!d||typeof d!=='object') return;
+   var cur=document.getElementById('tvFrame');
+   if(cur&&ev.source&&ev.source!==cur.contentWindow) return;
+   if(d.event==='onReady'){ window.__yt.ready=true; }
+   if(d.event==='onError'){ window.__yt.err=d.info||d.data||1; showFb(window.__yt.err); }
+   if(d.event==='infoDelivery'&&d.info){
+     if(d.info.playerState!==undefined) window.__yt.state=d.info.playerState;
+     if(d.info.errorCode){ window.__yt.err=d.info.errorCode; showFb(d.info.errorCode); }
+   }
+ });
+ function showFb(code){
+   if([2,5,100,101,150].indexOf(+code)<0) return;
+   var fb=document.getElementById('tvFb'), a=document.getElementById('tvFbLink'), m=document.getElementById('tvMain');
+   if(!fb) return;
+   if(a&&m) a.href='https://www.youtube.com/watch?v='+(m.getAttribute('data-yt')||'');
+   fb.hidden=false;
  }
+ function ytPost(fn){ try{ var f=document.getElementById('tvFrame'); if(f) f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:[]}),'*'); }catch(e){} }
+ function mountPlayer(id,label,auto){
+   var mount=document.getElementById('tvMount'); if(!mount||!id) return;
+   var fb=document.getElementById('tvFb'); if(fb) fb.hidden=true;
+   var main=document.getElementById('tvMain'); if(main) main.setAttribute('data-yt',id);
+   if(label){
+     if(main) main.setAttribute('data-label',label);
+     var now=document.querySelector('.tvnow span'); if(now) now.innerHTML=label;
+   }
+   window.__yt={state:null,err:null,ready:false};
+   mount.innerHTML='';
+   var f=document.createElement('iframe');
+   f.id='tvFrame';
+   f.setAttribute('allow','autoplay; encrypted-media; fullscreen; picture-in-picture');
+   f.setAttribute('allowfullscreen','');
+   f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+   f.setAttribute('title',label||'تشغيل التلاوة');
+   f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay='+(auto===false?0:1)+'&mute='+(auto===false?1:0)+'&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(YT_ORIGIN);
+   mount.appendChild(f);
+   var n=0,t=setInterval(function(){ try{ f.contentWindow.postMessage('{"event":"listening","id":"tv","channel":"widget"}','*'); }catch(e){} if(++n>16) clearInterval(t); },250);
+ }
+ function labelOf(card){
+   if(!card) return '';
+   if(card.id==='tvMain') return card.getAttribute('data-label')||'';
+   var h=card.querySelector('h3'), m=card.querySelector('.tvmeta'), b=card.querySelector('b'), i=card.querySelector('i');
+   var s=h?h.textContent.trim():(b?b.textContent.trim():'');
+   var r=m?m.textContent.trim():(i?i.textContent.trim():'');
+   return (s?('سورة '+s):'')+(r?(' — '+r):'');
+ }
+ window.__tvPause=function(){
+   var main=document.getElementById('tvMain'); if(!main) return;
+   var id=main.getAttribute('data-yt'); if(id) mountPlayer(id, main.getAttribute('data-label')||'', false);
+ };
+ window.__tvPlay=function(card){
+   var id=ytIdOf(card); if(!id) return false;
+   mountPlayer(id,labelOf(card));
+   var main=document.getElementById('tvMain');
+   if(main){ var r=main.getBoundingClientRect(); if(r.top<0||r.bottom>innerHeight) main.scrollIntoView({block:'center',behavior:'smooth'}); }
+   document.querySelectorAll('.tvc.on').forEach(function(x){x.classList.remove('on')});
+   var c=card.closest?card.closest('.tvc'):null; if(c) c.classList.add('on');
+   return true;
+ };
+ /* التشغيل الافتراضي: مشاري راشد */
+ (function(){
+   var main=document.getElementById('tvMain');
+   if(main&&main.getAttribute('data-yt')) mountPlayer(main.getAttribute('data-yt'), main.getAttribute('data-label')||'');
+ })();
  document.addEventListener('click',function(e){
-   var x=e.target.closest('.ytclose');
-   if(x){ stopBox(x.closest('.ytbox')); return; }
    var card=e.target.closest('.shc,.tvthumb,.tvplayer');
-   if(card && ytIdOf(card)){ e.preventDefault(); openVideo(card); return; }
+   if(card && ytIdOf(card)){ e.preventDefault(); window.__tvPlay(card); return; }
    var a=e.target.closest('[data-yt]');
-   if(!a) return;
-   e.preventDefault(); openVideo(a);
+   if(a){ e.preventDefault(); window.__tvPlay(a); }
  });
  document.addEventListener('keydown',function(e){
    if(e.key!=='Escape') return;
@@ -540,6 +597,7 @@
   b.addEventListener('click',function(e){
    e.preventDefault();
    if(window.__tvVideoCard&&window.__tvVideoCard(b)) return;
+   try{ if(window.__tvPause) window.__tvPause(); }catch(e){}
    if(window.__tvCloseAll) window.__tvCloseAll();
    if(b===cur){ if(a.paused){a.play();} else {a.pause();} return; }
    cur=b; a.src=b.getAttribute('data-src'); a.play();
