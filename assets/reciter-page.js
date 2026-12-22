@@ -764,10 +764,12 @@
       var dy=0;
       var ccx=(p.left-r.left)+p.width/2, ccy=(p.top-r.top)+p.height/2+dy;
       if(med){
-        var mw=p.width*1.64;
+        /* فتحة الوسام = 0.624 من عرضه، ومركزها عند 0.488 من ارتفاعه (مقيسة من الملف)
+           فبنكبّر الوسام 1/0.624 وبنزحزحه 0.012×عرضه لتحت عشان الفتحة تساوي الصورة بالظبط (-2px تداخل) */
+        var mw=(p.width-2)/0.624;
         med.style.width=mw.toFixed(1)+'px'; med.style.height=mw.toFixed(1)+'px';
         med.style.left=(ccx-mw/2).toFixed(1)+'px';
-        med.style.top=(ccy-mw/2).toFixed(1)+'px';
+        med.style.top=(ccy-mw*0.488).toFixed(1)+'px';
         med.style.display='block';
       }
       var gd=document.getElementById('rGold');

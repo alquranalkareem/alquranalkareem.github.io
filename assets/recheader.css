@@ -6,13 +6,13 @@
   /* الصورة: مقاس ثابت ومسافة ثابتة من فوق — مفيش حساب من ارتفاع محتوى */
   body.rcp .rphoto{width:92px!important;height:92px!important;margin-top:-54px!important;flex:0 0 auto!important}
   /* الوسام والحلقة: السنتر محسوب من فوق الكارت نفسه (116 - 54 + 46) — ثابت دايمًا */
-  body.rcp .rmed{left:50%!important;top:-73px!important;width:130px!important;height:130px!important;
+  body.rcp .rmed{left:50%!important;top:-96px!important;width:147px!important;height:147px!important;
     transform:translateX(-50%)!important;display:block!important}
   body.rcp .rgold{left:50%!important;top:-57px!important;width:98px!important;height:98px!important;
     transform:translateX(-50%)!important;display:block!important}
   /* القارئ بدون صورة: صورة المصحف الطولية */
   body.rcp .rphoto.plain{width:128px!important;height:217px!important;margin-top:-44px!important}
-  body.rcp .rphoto.plain ~ .rmed{top:0px!important;width:130px!important;height:130px!important}
+  body.rcp .rphoto.plain ~ .rmed{top:0px!important;width:147px!important;height:147px!important}
   body.rcp .rphoto.plain ~ .rgold{top:16px!important}
 }
 
