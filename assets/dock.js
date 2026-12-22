@@ -15,6 +15,9 @@
 
   function bars(){ var h=''; for(var i=0;i<HEIGHTS.length;i++) h+='<i style="height:'+HEIGHTS[i]+'px"></i>'; return h; }
   function ar(s){ return String(s).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  function normNm(t){ return String(t||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,'').trim(); }
+  function portraitOf(name){ var M=window.REC_QID||{}; var id=M[normNm(name)]; return id?('photos/rec/'+id+'.jpg'):''; }
+  var MSH_THUMB='photos/ms/cov-green-card.png';
   function mmss(s){ s=Math.max(0,Math.floor(s||0)); var m=Math.floor(s/60), x=s%60; return ar(m)+':'+ar(('0'+x).slice(-2)); }
   function ready(fn){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fn); else fn(); }
 
@@ -65,7 +68,8 @@
       var v=o.info()||{};
       if(v.title){ d.querySelector('#dpTitle').textContent=v.title; d.querySelector('#dpThumbName').textContent=v.title; }
       if(v.sub!=null) d.querySelector('#dpSub').textContent=v.sub;
-      if(v.thumb){ var im=d.querySelector('.dthumb img'); if(im&&im.getAttribute('src')!==v.thumb) im.src=v.thumb; }
+      if(v.thumb){ var im=d.querySelector('.dthumb img'); if(im&&im.getAttribute('src')!==v.thumb) im.src=v.thumb;
+        var th=d.querySelector('.dthumb'); if(th) th.classList.toggle('portrait', v.thumb!==MSH_THUMB); }
     }
     function paintRep(){
       var on=!!au.loop;
@@ -143,15 +147,43 @@
     function nm(){ var t=nameEl?nameEl.textContent.trim():''; return t||('سورة '+(n?ar(n):'')); }
     function sb(){ var r=recName(); return r?('بصوت '+r):''; }
 
-    var d=build(host,{title:nm(),sub:sb(),thumb:'photos/ms/cov-green-card.png'});
+    var _pr0=portraitOf(recName());
+    var d=build(host,{title:nm(),sub:sb(),thumb:(_pr0||MSH_THUMB)});
+    if(_pr0){ var _th0=d.querySelector('.dthumb'); if(_th0) _th0.classList.add('portrait'); }
     var refs=wire(d,{
       au:au,
-      info:function(){ return {title:nm(),sub:sb()}; },
+      info:function(){ return {title:nm(),sub:sb(),thumb:(portraitOf(recName())||MSH_THUMB)}; },
       onPlay:function(){ if(oldPlay) oldPlay.click(); else if(au.paused) au.play().catch(function(){}); else au.pause(); },
       onPrev:function(){ if(n>1) location.href='surah-'+(n-1)+'.html'; },
       onNext:function(){ if(n&&n<114) location.href='surah-'+(n+1)+'.html'; },
       onList:function(){ location.href='surahs.html'; }
     });
+    /* زرار تغيير القارئ تحت صورة المصحف */
+    (function(){
+      var th=d.querySelector('.dthumb'); if(!th||th.querySelector('.dchg')) return;
+      var c=document.createElement('button');
+      c.type='button'; c.className='dchg';
+      c.setAttribute('aria-haspopup','listbox');
+      c.innerHTML='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.5l3 3-3 3"/><path d="M19 7.5H8.5A3.5 3.5 0 0 0 5 11"/><path d="M8 19.5l-3-3 3-3"/><path d="M5 16.5h10.5A3.5 3.5 0 0 0 19 13"/></svg><span>تغيير القارئ</span>';
+      var col=document.createElement('div'); col.className='dthumbcol';
+      th.parentNode.insertBefore(col,th); col.appendChild(th); col.appendChild(c);
+      var st=document.createElement('style');
+      st.textContent='#dockPlayer .dthumbcol{display:flex;flex-direction:column;align-items:stretch;gap:3px;flex:0 0 auto;width:52px}'
+        +'#dockPlayer .dchg{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;margin:0;padding:3px 1px;border:0;border-radius:6px;background:#0F5B41;color:#F3E7C8;font-family:inherit;font-size:8px;font-weight:700;line-height:1.15;cursor:pointer;white-space:normal;text-align:center}'
+        +'#dockPlayer .dchg svg{flex:0 0 auto;margin-inline-end:2px}'
+        +'#dockPlayer .dthumb.portrait #dpThumbName{display:none}'
+        +'@media(max-width:420px){#dockPlayer .dthumbcol{width:44px}#dockPlayer .dchg{font-size:7.5px}}';
+      document.head.appendChild(st);
+      function openPicker(e){
+        e.preventDefault(); e.stopPropagation();
+        var h=document.querySelector('.pplayer .ppsel');
+        if(h){ h.click(); return; }
+        var r=document.querySelector('.rsel-btn'); if(r){ r.click(); return; }
+        var s=document.getElementById('recSel'); if(s){ try{ if(s.showPicker) s.showPicker(); else s.focus(); }catch(err){ s.focus(); } }
+      }
+      c.addEventListener('click',openPicker);
+      c.addEventListener('touchstart',function(){}, {passive:true});
+    })();
     if(n<=1){ var p=d.querySelector('#dpPrev'); p.disabled=true; p.style.opacity='.4'; p.style.cursor='default'; }
     if(n>=114||!n){ var q=d.querySelector('#dpNext'); q.disabled=true; q.style.opacity='.4'; q.style.cursor='default'; }
     if(sel) sel.addEventListener('change',function(){ setTimeout(refs.refresh,60); });
