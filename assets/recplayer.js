@@ -30,6 +30,9 @@
     }
 
     /* 4) مفيش شرطة بدل الوقت، ومفيش نصوص فاضية */
+    /* الوقت تحت اسم السورة اللي تحت الصورة المستديرة — عنصر واحد بس في الصفحة */
+    var tmEl=dock.querySelector('.times');
+    if(tmEl&&th&&tmEl.parentElement!==th){ th.appendChild(tmEl); tmEl.classList.add('under'); }
     var dur=dock.querySelector('#dpDur'), cur=dock.querySelector('#dpCur');
     if(dur&&(dur.textContent||'').trim()==='—'){ dur.textContent=''; }
     var t=dock.querySelector('#dpTitle'), sub=dock.querySelector('#dpSub'), tn=dock.querySelector('#dpThumbName');
@@ -43,20 +46,9 @@
     var g=cv.getContext('2d'); if(!g) return;
 
     /* الهالة: نفس فكرة dock-v5 — حلقة بره حرف الوسام، مفيش توهّج جوّه */
-    var PAL=[[0,'#0f0fe4'],[15,'#1010e6'],[30,'#0907eb'],[45,'#0e5ef3'],[60,'#12cdec'],
-             [75,'#20d4a4'],[90,'#10ed3b'],[105,'#5ee329'],[120,'#bddb22'],[135,'#fcaa05'],
-             [150,'#ee1f09'],[165,'#ed0d0e'],[180,'#dd1716']];
-    function hex2rgb(h){ h=h.slice(1); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
-    function colAt(a){
-      a=((a%360)+360)%360; if(a>180) a=360-a;
-      var i=0; while(i<PAL.length-2&&a>PAL[i+1][0]) i++;
-      var A=PAL[i],B=PAL[i+1],t=(a-A[0])/((B[0]-A[0])||1);
-      if(t<0)t=0; if(t>1)t=1;
-      var ca=hex2rgb(A[1]),cb=hex2rgb(B[1]);
-      return 'rgb('+Math.round(ca[0]+(cb[0]-ca[0])*t)+','+Math.round(ca[1]+(cb[1]-ca[1])*t)+','+Math.round(ca[2]+(cb[2]-ca[2])*t)+')';
-    }
-    var STOPS=[]; for(var q=0;q<=360;q+=3) STOPS.push([q/360,colAt(q)]);
-    var N=96, vals=[], raf=0, ph=0, actx=null, an=null, dat=null, curW=0, DPR=1;
+    /* الهالة: أحمر وأصفر وأخضر بس — مفيش أي لون تاني */
+    var STOPS=[[0,'#1FA84A'],[0.31,'#1FA84A'],[0.345,'#F2C230'],[0.635,'#F2C230'],[0.67,'#E2261C'],[0.97,'#E2261C'],[1,'#1FA84A']];
+    var N=96, vals=[], raf=0, ph=0, rot=0, actx=null, an=null, dat=null, curW=0, DPR=1;
     for(var k=0;k<N;k++) vals.push(0);
     function band(cx,cy,R,base,amp,rip){
       var pts=[],i,a,r;
@@ -80,12 +72,15 @@
     }
     function draw(w){
       if(!w) return;
-      var R=w*0.47*DPR, cx=cv.width/2, cy=cv.height/2;
+      /* الحلقة بره الإطار الذهبي: الوسام عرضه 1.19×الصورة فحرفه عند 0.595×w، والهالة تبدأ بعده */
+      var R=w*0.612*DPR, cx=cv.width/2, cy=cv.height/2;
       g.clearRect(0,0,cv.width,cv.height);
       var base=R*0.045, amp=R*0.055, rip=amp*0.30;
       var cg=g.createConicGradient(-Math.PI/2,cx,cy);
       for(var s=0;s<STOPS.length;s++) cg.addColorStop(STOPS[s][0],STOPS[s][1]);
       g.save(); g.fillStyle=cg;
+      /* الهالة بتلف حوالين الصورة وهي شغالة */
+      g.translate(cx,cy); g.rotate(rot); g.translate(-cx,-cy);
       g.filter='blur('+Math.max(2.5,R*0.110).toFixed(1)+'px)'; g.globalAlpha=0.50; band(cx,cy,R,base,amp,rip); g.fill();
       g.filter='blur('+Math.max(1.0,R*0.032).toFixed(1)+'px)'; g.globalAlpha=0.85; band(cx,cy,R,base,amp,rip); g.fill();
       g.restore();
@@ -105,7 +100,7 @@
     function frame(){
       raf=0;
       if(au.paused) return;
-      ph+=0.055;
+      ph+=0.055; rot+=0.010;
       if(an&&dat){ an.getByteFrequencyData(dat);
         for(var i=0;i<N;i++){ var kk=Math.floor(i/N*dat.length); vals[i]=vals[i]*0.72+((dat[kk]||0)/255)*0.28; }
       }else{

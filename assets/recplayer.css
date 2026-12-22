@@ -8,7 +8,7 @@ body.rcp .rphoto{margin-top:-70px!important}
 /* 3) المشغّل: صورة القارئ + هالة + شريط عريض + وقت حقيقي */
 body.rcp .dock{display:grid!important;grid-template-columns:1fr auto auto;grid-template-areas:"who who who" "wave wave wave" "ctl dic time";
   gap:12px 10px!important;align-items:center;padding:14px!important;border-radius:18px!important}
-body.rcp .dwho{grid-area:who;display:flex!important;align-items:center;gap:11px;min-width:0!important}
+body.rcp .dwho{grid-area:who;display:flex!important;align-items:center;gap:11px;min-width:0!important;padding-inline-start:10px!important}
 body.rcp .dthumb{width:58px!important;height:58px!important;border-radius:50%!important;border:0!important;
   position:relative;overflow:visible!important;background:none;flex:0 0 auto}
 body.rcp .dthumb img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
@@ -52,3 +52,15 @@ body.rcp .dic{grid-area:dic;display:flex!important;align-items:center;gap:6px;ju
   body.rcp .times b{font-size:11.5px!important}
   body.rcp .times span{font-size:10.5px!important}
 }
+
+
+/* الوقت تحت اسم السورة تحت الصورة المستديرة (مش على صف الأزرار) */
+body.rcp .dthumb .times{position:absolute!important;left:-24px!important;right:-24px!important;width:auto!important;bottom:-30px!important;
+  justify-content:center!important;gap:5px!important;grid-area:auto!important;min-width:0!important;
+  flex-direction:row!important;flex-wrap:nowrap!important}
+body.rcp .dthumb .times>span{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;
+  background:none!important;padding:0!important;border-radius:0!important;text-shadow:0 1px 3px rgba(0,0,0,.55)!important;
+  white-space:nowrap!important;overflow:visible!important}
+body.rcp .dthumb .times b{font-size:10.5px!important;color:#F0DCA6!important}
+body.rcp .dthumb .times span{font-size:9.5px!important;color:#BFD6C8!important}
+body.rcp .dwho{padding-bottom:20px!important;padding-block-start:14px!important}
