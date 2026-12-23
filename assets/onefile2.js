@@ -100,27 +100,55 @@
     }
     return {done:done,written:written,failed:failed};
   }
-  var __onefileMsg=false;
+  var __onefileMsg=false, __progress=false;
   function watchProgress(st){
     if(__onefileMsg) return;
     __onefileMsg=true;
     if(navigator.serviceWorker){
       navigator.serviceWorker.addEventListener('message',function(e){
         var d=e.data||{};
-        if(d.onefile==='progress'){ st.textContent='بيتحمّل في المتصفح… ('+ar(d.i)+' من '+ar(d.n)+')'; }
+        if(d.onefile==='progress'){ __progress=true; st.textContent='بيتحمّل في المتصفح… ('+ar(d.i)+' من '+ar(d.n)+')'; }
       });
     }
   }
   function fallbackUI(q,st){
     st.innerHTML='<div style="margin:6px 0 8px;font-size:13px;color:#8a3b2e">التحميل ما بدأش. يتيمه برنامج تحميل خطف الطلب.</div>'
       +'<button class="ofopt" data-act="retry" style="margin:4px 0">جرّب تاني</button>'
-      +'<button class="ofopt" data-act="fsa" style="margin:4px 0">حفظ مباشر (نافذة حفظ)</button>';
+      +'<button class="ofopt" data-act="fsa" style="margin:4px 0">حفظ مباشر (نافذة حفظ)</button>'
+      +'<button class="ofopt" data-act="direct" style="margin:4px 0">فتح الرابط المباشر</button>';
     st.querySelector('[data-act="retry"]').addEventListener('click',function(){
       st.textContent=''; swStart(q,st);
     });
     st.querySelector('[data-act="fsa"]').addEventListener('click',function(){
       st.textContent=''; saveFSA(q,st);
     });
+    st.querySelector('[data-act="direct"]').addEventListener('click',function(){
+      var m=mergedUrl(q)||q.parts[0].url;
+      var a=document.createElement('a');
+      a.href=m; a.target='_blank'; a.rel='noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
+      st.textContent='اتفتح الرابط المباشر في تاب جديد.';
+    });
+  }
+  /* the synthetic download only goes through the service worker when THIS page is
+     controlled by it; on a first visit the worker is not in control yet, so wait for it */
+  function ensureSW(){
+    if(!('serviceWorker' in navigator)) return Promise.resolve(false);
+    if(navigator.serviceWorker.controller) return Promise.resolve(true);
+    return navigator.serviceWorker.register('./sw-onefile.js',{scope:'./'})
+      .then(function(){ return navigator.serviceWorker.ready; })
+      .then(function(){
+        if(navigator.serviceWorker.controller) return true;
+        return new Promise(function(res){
+          var t0=Date.now();
+          var iv=setInterval(function(){
+            if(navigator.serviceWorker.controller){ clearInterval(iv); res(true); }
+            else if(Date.now()-t0>3500){ clearInterval(iv); res(false); }
+          },150);
+        });
+      })
+      .catch(function(){ return false; });
   }
   function swStart(q,st){
     var urls=q.parts.map(function(p){return p.url;});
@@ -187,15 +215,17 @@
         if(mu){
           st.textContent='بيبدأ التحميل…';
           watchProgress(st);
-          navigator.serviceWorker.register('./sw-onefile.js',{scope:'./'})
-            .then(function(){return navigator.serviceWorker.ready;})
-            .then(function(){
+          __progress=false;
+          ensureSW()
+            .then(function(ok){
+              if(!ok) throw new Error('sw-not-controlling');
               var u='./__onefile?direct='+encodeURIComponent(mu)+'&name='+encodeURIComponent(nameFor(q));
               var a=document.createElement('a');
               a.href=u; a.download=nameFor(q); a.rel='noopener';
               document.body.appendChild(a); a.click();
               setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
               st.textContent='التحميل بدأ في المتصفح…';
+              setTimeout(function(){ if(!__progress) fallbackUI(q,st); },20000);
             })
             .catch(function(){
               var a=document.createElement('a');
@@ -229,6 +259,7 @@
   function boot(){
     css();
     fixStatSize();
+    if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw-onefile.js',{scope:'./'}).catch(function(){}); }catch(e){} }
     /* the legacy note under the button shows a stale stored size - hide it */
     var note=document.getElementById('rMergeNote');
     if(note){ note.textContent=''; note.style.display='none'; }
