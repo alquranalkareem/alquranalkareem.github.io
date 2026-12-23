@@ -76,12 +76,21 @@
   }
   /* low quality lives on GitHub Releases: one click, the browser's own download manager */
   var REL={
-    'عبد الباسط عبد الصمد':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-abdulbasit-low/quran-kareem-kamel-abdulbasit-mp3-893mb.mp3',
-    'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-minshawi-32/quran-kareem-kamel-minshawi-mp3-414mb.mp3',
-    'محمود خليل الحصري':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-husary-low/quran-kareem-kamel-husary-mp3-612mb.mp3',
-    'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-sudais-low/quran-kareem-kamel-sudais-mp3-606mb.mp3',
-    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-low/quran-kareem-kamel-muaiqly-mp3-604mb.mp3',
-    'سعد الغامدي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-ghamidi-low/quran-kareem-kamel-ghamidi-mp3-698mb.mp3'
+    'عبد الباسط عبد الصمد':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-abdulbasit-low/abdulbasit-mp3-893mb.mp3',
+    'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-minshawi-32/minshawi-mp3-414mb.mp3',
+    'محمود خليل الحصري':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-husary-low/husary-mp3-612mb.mp3',
+    'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-sudais-low/sudais-mp3-606mb.mp3',
+    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-low/muaiqly-mp3-604mb.mp3',
+    'سعد الغامدي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-ghamidi-low/ghamidi-mp3-698mb.mp3'
+  };
+  /* file names are ascii: <sheikh>-mp3-<size>mb.mp3 */
+  var SLUG={
+    'عبد الباسط عبد الصمد':'abdulbasit',
+    'محمد صديق المنشاوي':'minshawi',
+    'محمود خليل الحصري':'husary',
+    'عبدالرحمن السديس':'sudais',
+    'ماهر المعيقلي':'muaiqly',
+    'سعد الغامدي':'ghamidi'
   };
   function relFor(){ return REL[(window.QP||{}).reciter]||null; }
   function sizeFor(q){ return (window.__sz||{})[q.br]||0; }
@@ -90,7 +99,10 @@
     return 'القرآن الكريم كاملًا — '+r+' — MP3'+(sz?' — '+fmtSize(sz):'');
   }
   function nameFor(q){
-    return titleFor(q,sizeFor(q)).replace(/[\\/:*?"<>|]/g,'-')+'.mp3';
+    var r=(window.QP&&window.QP.reciter)||'';
+    var slug=SLUG[r]||'mushaf';
+    var sz=sizeFor(q);
+    return slug+'-mp3-'+(sz?Math.round(sz/1e6):'')+'mb.mp3';
   }
   function css(){
     var s=document.createElement('style');
