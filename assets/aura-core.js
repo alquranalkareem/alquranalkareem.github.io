@@ -13,13 +13,15 @@
   /* size = مضاعف الحجم (base الأصلي = 0.045R). الكارت ٢٫٥× والمشغّل ٢×. */
   function params(R,size){
     var b=R*0.045*(size||1);
-    return {base:b, wave:b*0.90, lv:null, lmean:0};
+    /* minOut = أرضية ثابتة بره الصورة: الموجة ما بتنزلش تحتها أبدًا مهما كان الصوت واطي */
+    return {base:b, wave:b*0.95, minOut:b*0.55, lv:null, lmean:0};
   }
 
   /* ===== نفس محرّك الأعمدة (bars-core) لكن بنسخة داخلية بمقاس NB =====
      كل عمود بيتقاس على تغيّره هو حوالين متوسطه، وفي بوّابة على الصوت العام. */
   var MEAN_T=0.34, SPR_T=1.60, MINBAND=0.024, OWN=0.86, GAIN=1.40, FLOOR=0.03;
   var bhi=32, bmean=[], bspr=[], blastT=0, bgGain=0, bgSlow=0, bdat=null;
+  var smooth={};
   function smv(k){ return ((bdat[k-1]||0)+(bdat[k]||0)*2+(bdat[k+1]||0))/4; }
   function breset(){ bhi=32; bmean=[]; bspr=[]; blastT=0; bgGain=0; bgSlow=0; }
   function compute(dat,n){
@@ -75,17 +77,19 @@
   var LOBES=9;
   function bandPath(g,cx,cy,R,p,rot,cap){
     var M=Math.max(216,LOBES*24), pts=[], i, a, r;
-    var lv=p.lv||[], b=p.base, w=p.wave;
-    var thick=b*(1+0.18*(p.lmean||0));
+    var lv=p.lv||[], w=p.wave, mo=p.minOut||0;
+    var lm=p.lmean||0; if(lm<0) lm=0; if(lm>1) lm=1;
+    /* سماكة القاعدة بتتنفس شوية مع الصوت، لكن الأرضية ثابتة: أدنى نقطة = R + minOut دايمًا */
+    var grow=1+0.22*lm;
     for(i=0;i<M;i++){
       a=-Math.PI/2+i*2*Math.PI/M;
       var li=Math.floor(((a+Math.PI/2)/(2*Math.PI))*LOBES)%LOBES; if(li<0) li+=LOBES;
       var v=lv[li]; if(!(v>0)) v=0; if(v>1) v=1;
-      /* سعة القمة: من ١٠٪ لـ ١٠٠٪ حسب مستوى الصوت في الناحية دي — الفرق بيبان للعين */
-      var amp=w*(0.10+0.90*v);
-      r=R+thick+amp*Math.sin(LOBES*a+(rot||0)*0.0+ (p.ph||0)*0.12);
+      /* سعة القمة: من ٣٥٪ لـ ١٠٠٪ — والتغيير بيتحرك على (0.5+0.5·sin) فالقاع يفضل فوق الأرضية */
+      var amp=w*(0.35+0.65*v)*grow;
+      r=R+mo+amp*(0.5+0.5*Math.sin(LOBES*a+(p.ph||0)*0.12));
       if(cap&&r>cap) r=cap;
-      if(r<R+0.5) r=R+0.5;
+      if(r<R+mo) r=R+mo;
       pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
     }
     g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
@@ -124,7 +128,16 @@
       for(i=s0;i<s1;i++){ m+=arr[i]; c++; }
       lv[j]=c?m/c:0; sum+=lv[j];
     }
-    p.lv=lv; p.lmean=LOBES?sum/LOBES:0;
+    p.lmean=LOBES?sum/LOBES:0;
+    /* تنعيم الحركة (attack/release): الصعود أسرع من النزول، مفيش قفزات بين الفريمات */
+    var skey=String(opts.size||1), S=smooth[skey];
+    if(!S||!S.init){ S=smooth[skey]={lv:lv.slice(),lmean:p.lmean,init:true}; }
+    for(j=0;j<LOBES;j++){
+      var kk=(lv[j]>S.lv[j])?0.20:0.09;
+      S.lv[j]+=(lv[j]-S.lv[j])*kk;
+    }
+    S.lmean+=(p.lmean-S.lmean)*0.10;
+    p.lv=S.lv; p.lmean=S.lmean;
     var bs2=opts.blurScale||1;
     var S=opts.stops||STOPS;
     /* حالة السكون: حلقة مسطّحة بلون واحد بالظبط */
