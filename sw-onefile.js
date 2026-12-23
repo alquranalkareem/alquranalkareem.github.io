@@ -5,9 +5,16 @@
      playing it (archive.org sends audio/mpeg with no disposition).
    - ?parts=[urls]&name=<file>          : concatenate parts into one file.
    Both set Content-Length (HEAD first) so download managers know the expected
-   size and a truncated file is detectable. */
+   size and a truncated file is detectable.
+   Posts {onefile:'bytes',got,total} every ~16 MB and {onefile:'done'} at the end
+   so the page can show real progress and offer a fallback if nothing moves. */
 self.addEventListener('install',function(e){self.skipWaiting();});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});
+function tell(msg){
+  try{ self.clients.matchAll({includeUncontrolled:true,type:'window'}).then(function(cs){
+    cs.forEach(function(cl){ try{ cl.postMessage(msg); }catch(e){} });
+  }); }catch(e){}
+}
 self.addEventListener('fetch',function(e){
   var u=new URL(e.request.url);
   if(u.pathname.indexOf('__onefile')<0) return;
@@ -31,16 +38,26 @@ self.addEventListener('fetch',function(e){
     if(have&&total>0) hdrs['Content-Length']=String(total);
     var stream=new ReadableStream({
       async start(c){
+        var sent=0, last=0, aborted=false;
         for(var i=0;i<urls.length;i++){
+          if(aborted) break;
           try{
             var r=await fetch(urls[i]);
             if(!r.ok||!r.body) continue;
             var rd=r.body.getReader();
-            while(true){ var s=await rd.read(); if(s.done) break; c.enqueue(s.value); }
+            while(true){
+              var s=await rd.read();
+              if(s.done) break;
+              try{ c.enqueue(s.value); }catch(err){ aborted=true; break; }
+              sent+=s.value.length;
+              if(sent-last>=16*1024*1024){ last=sent; tell({onefile:'bytes',got:sent,total:total,i:i+1,n:urls.length}); }
+            }
           }catch(err){}
-          try{ (await self.clients.matchAll({includeUncontrolled:true})).forEach(function(cl){ cl.postMessage({onefile:'progress',i:i+1,n:urls.length}); }); }catch(err){}
+          tell({onefile:'progress',i:i+1,n:urls.length});
         }
-        c.close();
+        try{ c.close(); }catch(err){}
+        tell({onefile:'bytes',got:sent,total:total});
+        tell({onefile:'done',got:sent,total:total,aborted:aborted});
       }
     });
     return new Response(stream,{headers:hdrs});

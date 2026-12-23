@@ -108,6 +108,12 @@
       navigator.serviceWorker.addEventListener('message',function(e){
         var d=e.data||{};
         if(d.onefile==='progress'){ __progress=true; st.textContent='بيتحمّل في المتصفح… ('+ar(d.i)+' من '+ar(d.n)+')'; }
+        if(d.onefile==='bytes'){ __progress=true;
+          if(d.got>0){ st.textContent='بيتحمّل… '+(d.total?fmtSize(d.got)+' من '+fmtSize(d.total):fmtSize(d.got)); }
+        }
+        if(d.onefile==='done'){
+          st.textContent = d.aborted ? 'اتقطع التحميل قبل الآخر — جرّب تاني.' : 'خلص التحميل ✓ '+(d.total?fmtSize(d.total):'');
+        }
       });
     }
   }
@@ -136,7 +142,7 @@
   function ensureSW(){
     if(!('serviceWorker' in navigator)) return Promise.resolve(false);
     if(navigator.serviceWorker.controller) return Promise.resolve(true);
-    return navigator.serviceWorker.register('./sw-onefile.js',{scope:'./'})
+    return navigator.serviceWorker.register('./sw-onefile.js?v=2',{scope:'./'})
       .then(function(){ return navigator.serviceWorker.ready; })
       .then(function(){
         if(navigator.serviceWorker.controller) return true;
@@ -154,7 +160,7 @@
     var urls=q.parts.map(function(p){return p.url;});
     st.textContent='بيبدأ التحميل…';
     watchProgress(st);
-    return navigator.serviceWorker.register('./sw-onefile.js',{scope:'./'})
+    return navigator.serviceWorker.register('./sw-onefile.js?v=2',{scope:'./'})
       .then(function(){return navigator.serviceWorker.ready;})
       .then(function(){
         var u='./__onefile?name='+encodeURIComponent(nameFor(q))+'&parts='+encodeURIComponent(JSON.stringify(urls));
@@ -259,7 +265,7 @@
   function boot(){
     css();
     fixStatSize();
-    if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw-onefile.js',{scope:'./'}).catch(function(){}); }catch(e){} }
+    if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw-onefile.js?v=2',{scope:'./'}).catch(function(){}); }catch(e){} }
     /* the legacy note under the button shows a stale stored size - hide it */
     var note=document.getElementById('rMergeNote');
     if(note){ note.textContent=''; note.style.display='none'; }
