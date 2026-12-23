@@ -9,10 +9,10 @@
   function radius(w){ return GOLD_RATIO*(1.19048*w-2.381); }
   /* حجم الحلقة ×3 (طلب صاحب الموقع، ٢٣ ديسمبر ٢٠٢٦): نفس نسب الحلقة القديمة مضروبة في ٣.
      base 0.135R = أرضية الحلقة، amp بيتحرك مع الصوت، wave = تموّج حواف الموج. */
-  var SIZE=3, LOBES=13;
+  var SIZE=3, LOBES=18;
   function params(R){
     var amp=R*0.062*SIZE;
-    return {base:R*0.045*SIZE, amp:amp, rip:amp*0.22, wave:R*0.045*SIZE*0.42};
+    return {base:R*0.045*SIZE, amp:amp, rip:amp*0.22, wave:R*0.045*SIZE*0.34};
   }
   /* النبض: مستوى الصوت بيرفع سماكة الحلقة (نبضة واضحة، مش رجفة 1px)
      k من 1 لـ 1.9 → أقصى بروز 0.0876R×1.9 = 0.166R */
@@ -24,9 +24,10 @@
       /* حرف الموج: موج البحر — موجة أساسية + توافقية تانية وثالثة عشان الحرف ما يبقاش دايرة ناعمة
          ولا يبقاش مسنّن، والتموّج بيدور ببطء مع الوقت زي الميّة */
       var edge=wv*(Math.sin(LOBES*a+ph*0.85)
-                  +0.34*Math.sin(2.3*LOBES*a-ph*0.55)
-                  +0.20*Math.sin(3.7*a+ph*1.35));
-      r=R+(p.base+p.amp*(vals[i]||0)+p.rip*Math.sin(ph*1.7+i*0.62)+edge)*k;
+                  +0.30*Math.sin(2.3*LOBES*a-ph*0.55)
+                  +0.18*Math.sin(3.7*a+ph*1.35));
+      /* تموّج البحر ثابت الشكل (مش بيتضرب في نبضة الصوت) عشان الحرف يفضل موجة نضيفة */
+      r=R+(p.base+p.amp*(vals[i]||0)+p.rip*Math.sin(ph*1.7+i*0.62))*k+edge;
       if(r<R+0.5) r=R+0.5;
       pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
     }
