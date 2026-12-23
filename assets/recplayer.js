@@ -109,7 +109,7 @@
       /* المكوّن الواحد: نفس أرقام الهالة المستخدمة في صورة الشيخ وفي الكروت */
       var R=(window.QAura?window.QAura.radius(w):(0.59524*w-1.19))*DPR, cx=cv.width/2, cy=cv.height/2;
       g.clearRect(0,0,cv.width,cv.height);
-      if(window.QAura) window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{glint:!restMode, flat:restMode?'#35E0D0':null, flatAlpha:0.88, size:2, blurScale:0.8});
+      if(window.QAura) window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{glint:!restMode, flat:restMode?'#35E0D0':null, flatAlpha:0.88, size:2, blurScale:0.8, dat:dat});
     }
     /* المحلّل بيتركّب بس لو الـcontext شغّال فعلاً — لأن MediaElementSource بيحوّل صوت العنصر
        جوه الـcontext، ولو مقفول الصوت بيختفي تمامًا والعنصر بيكمل. لو مقفول: مفيش توصيل والصوت مباشر. */

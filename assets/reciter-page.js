@@ -688,7 +688,7 @@
           var nx=Math.max(br.left,Math.min(pr2.left+pr2.width/2,br.right));
           var ny=Math.max(br.top,Math.min(pr2.top+pr2.height/2,br.bottom));
           capCss=Math.hypot(nx-(pr2.left+pr2.width/2), ny-(pr2.top+pr2.height/2))-2; }
-        window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{stops:window.QAura.STOPS_LIGHT, size:4, blurScale:0.8, intensity:true, glint:!restMode, flat:restMode?'#1AA37F':null, flatAlpha:0.9, cap:capCss?capCss*DPR:null});
+        window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{stops:window.QAura.STOPS_LIGHT, size:2.5, blurScale:0.8, intensity:true, glint:!restMode, flat:restMode?'#1AA37F':null, flatAlpha:0.9, cap:capCss?capCss*DPR:null, dat:dat});
       }
     }
     /* خطوط رفيعة طالعة من الميّة لفوق — لمعة على الموجة، مش حلقة تانية */

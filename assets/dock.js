@@ -108,7 +108,7 @@
         /* نفس نظام صفحة القارئ: حلقة واحدة ناعمة من QAura بدل قوس قزح */
         if(window.QAura){
           var RQ=window.QAura.radius(w)*DPR;
-          window.QAura.paint(g,cv,cx,cy,RQ,vals,N,ph,rot,{glint:true});
+          window.QAura.paint(g,cv,cx,cy,RQ,vals,N,ph,rot,{glint:true, dat:dat});
           return;
         }
         var R=w*0.47*DPR;

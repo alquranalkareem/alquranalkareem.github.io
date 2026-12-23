@@ -1,114 +1,136 @@
 /* ===== مكوّن الهالة الواحد: نفس الألوان ونفس الأرقام في كل مكان فيه صورة قارئ =====
    حرف الإطار الذهبي الخارجي = (1.19048×عرض الصورة − 2.381)/2 = 0.59524×w − 1.19
-   الحلقة: base 0.012R + amp 0.062R + rip 0.22×amp → أقصى بروز 0.0876R، والتمويه 1.5px عند R=33.33 */
+   الحلقة: أعمدة مرتبة حوالين الصورة، طول كل عمود من تحليل الترددات نفسه اللي بيحرّك
+   الأعمدة اللي تحت في المشغّل — نفس المعادلة ونفس الأرقام (MEAN_T/SPR_T/GAIN/OWN/FLOOR). */
 (function(){
   var STOPS=[[0,'#17C97C'],[0.14,'#0B7A5C'],[0.28,'#35E0D0'],[0.42,'#BFF7F2'],[0.56,'#0B7A5C'],[0.70,'#35E0D0'],[0.84,'#7FF3E6'],[1,'#17C97C']];
-  /* مقيس من بكسلات medallion3.png نفسها: حرف الدهبي الظاهر = 0.44 × عرض صندوق الوسام
-     (صندوق الـCSS = 1.19048w − 2.381، وفيه 3.33px حشو شفاف، فالصندوق أكبر من المعدن الظاهر) */
+  var STOPS_LIGHT=[[0,'#0B7A5C'],[0.14,'#35E0D0'],[0.28,'#17C97C'],[0.42,'#BFF7F2'],[0.56,'#0B7A5C'],[0.70,'#35E0D0'],[0.84,'#7FF3E6'],[1,'#0B7A5C']];
   var GOLD_RATIO=0.44;
   function radius(w){ return GOLD_RATIO*(1.19048*w-2.381); }
-  /* حجم الحلقة ×3 (طلب صاحب الموقع، ٢٣ ديسمبر ٢٠٢٦): نفس نسب الحلقة القديمة مضروبة في ٣.
-     base 0.135R = أرضية الحلقة، amp بيتحرك مع الصوت، wave = تموّج حواف الموج. */
-  var LOBES=9;
-  /* size = مضاعف الحجم الأصلي (base الأصلي = 0.045R). الكارت ٤× والمشغّل ٢×. */
+
+  /* عدد الأعمدة حوالين الدايرة */
+  var NB=72;
+  /* size = مضاعف الحجم (base الأصلي = 0.045R). الكارت ٢٫٥× والمشغّل ٢×. */
   function params(R,size){
     var b=R*0.045*(size||1);
-    return {base:b, amp:0, rip:0, wave:b*0.45};
+    return {base:b, len:b};
   }
-  /* النبض: مستوى الصوت بيرفع سماكة الحلقة (نبضة واضحة، مش رجفة 1px)
-     k من 1 لـ 1.9 → أقصى بروز 0.0876R×1.9 = 0.166R */
-  var PULSE=0.30, KMAX=1+PULSE;   /* سماكة الحلقة بتتنبض +٣٠٪ مع النبضة (طلب صاحب الموقع) */
-  /* حالة تحليل الصوت للهالة: نفس منطق أعمدة المستوى (انحراف عن المتوسط) */
-  var Amean=0, Asp=0.01, Aslow=0, Alast=0, Ainit=false;
-  function band(g,cx,cy,R,p,vals,N,ph,k){
-    /* حرف منتظم: موجة ساين واحدة بسعة ثابتة وقمم متساوية، بتلف ببطء.
-       مفيش رشّة ولا توافقيات ولا أي عشوائية — ومفيش تضخّم مع الصوت. */
-    var M=Math.max(N,216), pts=[], i, a, r;
-    var L0=Math.min(1,Math.max(0,p.lvl||0));
-    /* سعة التموّج بتتحرك من ١٥٪ لـ ١٠٠٪ مع نبضة الصوت — الشكل نفسه بيتغيّر، مش السماكة بس */
-    var wv=(p.wave||0)*(0.15+0.85*L0);
-    var vx=(p.vmax>1e-4)?p.vmax:1;
-    for(i=0;i<M;i++){
-      a=-Math.PI/2+i*2*Math.PI/M;
-      /* كل قمة من القمم بتاخد سعتها من بِن مختلف من الطيف → الحواف بتتغيّر شكلها مع الصوت */
-      var li=Math.floor(((a+Math.PI/2)/(2*Math.PI))*LOBES)%LOBES; if(li<0) li+=LOBES;
-      var vi=0;
-      if(vals&&vals.length){ vi=(vals[Math.floor(li/LOBES*vals.length)]||0)/vx; if(vi>1) vi=1; if(vi<0) vi=0; }
-      var lv=0.75+0.5*vi;
-      r=R+p.base*k+wv*lv*Math.sin(LOBES*a+ph*0.12);
-      if(r<R+0.5) r=R+0.5;
-      pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
+
+  /* ===== نفس محرّك الأعمدة (bars-core) لكن بنسخة داخلية بمقاس NB =====
+     كل عمود بيتقاس على تغيّره هو حوالين متوسطه، وفي بوّابة على الصوت العام. */
+  var MEAN_T=0.34, SPR_T=1.60, MINBAND=0.024, OWN=0.86, GAIN=1.40, FLOOR=0.03;
+  var bhi=32, bmean=[], bspr=[], blastT=0, bgGain=0, bgSlow=0, bdat=null;
+  function smv(k){ return ((bdat[k-1]||0)+(bdat[k]||0)*2+(bdat[k+1]||0))/4; }
+  function breset(){ bhi=32; bmean=[]; bspr=[]; blastT=0; bgGain=0; bgSlow=0; }
+  function compute(dat,n){
+    if(!dat||!n) return null;
+    bdat=dat;
+    var L=dat.length,i,gmax=0;
+    for(i=0;i<L;i++){ if((dat[i]||0)>gmax) gmax=dat[i]; }
+    if(gmax<2){ breset(); return null; }
+    var top=8;
+    for(i=L-2;i>=0;i--){ if(smv(i)>gmax*0.05){ top=i; break; } }
+    bhi=Math.max(top,bhi*0.98,10); if(bhi>L-2) bhi=L-2;
+    var now=(window.performance&&performance.now)?performance.now():Date.now();
+    var dt=blastT?(now-blastT)/1000:0.016; blastT=now;
+    if(dt>0.15) dt=0.15; if(dt<0.004) dt=0.004;
+    var aMean=1-Math.exp(-dt/MEAN_T), aSpr=Math.exp(-dt/SPR_T);
+    var raw=new Array(n), mx=0;
+    for(i=0;i<n;i++){
+      var t=n>1?i/(n-1):0;
+      var kf=Math.pow(t,0.8)*bhi;
+      var k0=Math.floor(kf), fr=kf-k0;
+      if(k0>L-2) k0=L-2; if(k0<0) k0=0;
+      var s0=smv(k0), s1=smv(k0+1);
+      var v=(s0+(s1-s0)*fr)/255;
+      raw[i]=v; if(v>mx) mx=v;
     }
-    g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
-    for(i=1;i<=M;i++){
-      var p0=pts[(i-1+M)%M], p1=pts[i%M], p2=pts[(i+1)%M], p3=pts[(i+2)%M];
-      g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,
-                      p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]);
+    if(mx<=0){ breset(); return null; }
+    bgGain=Math.max(mx,bgGain*Math.exp(-dt/0.9));
+    bgSlow=Math.max(mx,bgSlow*Math.exp(-dt/1.8));
+    if(bgGain<1e-4) bgGain=1e-4;
+    var gate=bgSlow>1e-4?mx/bgSlow:0; if(gate>1) gate=1;
+    var out=new Array(n);
+    for(i=0;i<n;i++){
+      var v0=raw[i];
+      var m=bmean[i]; if(m===undefined) m=v0;
+      m+=(v0-m)*aMean; bmean[i]=m;
+      var d=v0-m; if(d<0) d=-d;
+      var sp=bspr[i]; if(sp===undefined) sp=d;
+      sp=Math.max(d,sp*aSpr); if(sp<MINBAND) sp=MINBAND;
+      bspr[i]=sp;
+      var dev=((v0-m)/sp)*GAIN; if(dev>1) dev=1; if(dev<-1) dev=-1;
+      var centered=0.5+0.5*dev;
+      var shared=v0/bgGain;
+      var mix=centered*OWN+shared*(1-OWN);
+      var norm=mix*gate;
+      if(norm<FLOOR) norm=FLOOR;
+      if(norm>1) norm=1;
+      out[i]=norm;
     }
-    var a0=-Math.PI/2;
-    g.lineTo(cx+Math.cos(a0)*R,cy+Math.sin(a0)*R);
-    g.arc(cx,cy,R,a0,a0+2*Math.PI,false);
-    g.closePath();
+    return out;
   }
+
+  /* ===== الأعمدة الدائرية: كل عمود خط من الحرف لبرّه، طوله من قيمته ===== */
+  function barsPath(g,cx,cy,R,p,arr,rot,cap){
+    var n=arr.length, step=2*Math.PI/n, i;
+    var mid=R+p.base*1.0;
+    var wdt=Math.max(1.4,(2*Math.PI*mid/n)*0.52);
+    g.lineWidth=wdt; g.lineCap='round'; g.lineJoin='round';
+    g.beginPath();
+    for(i=0;i<n;i++){
+      var v=arr[i]; if(!(v>0)) v=0; if(v>1) v=1;
+      var len=p.base*(0.45+1.55*v);
+      if(cap&&R+len>cap) len=Math.max(p.base*0.45,cap-R);
+      var a=-Math.PI/2+i*step+(rot||0);
+      var ca=Math.cos(a), sa=Math.sin(a);
+      g.moveTo(cx+ca*R,cy+sa*R);
+      g.lineTo(cx+ca*(R+len),cy+sa*(R+len));
+    }
+  }
+
   /* يرسم الهالة على كانفس موجود: cx,cy,R بالبكسل الحقيقي للكانفس */
-  /* نسخة الخلفية الفاتحة: الدهبي هو الأساس مع لمسة فضي وأبيض — نفس العيلة، مفيش لون جديد */
-  var STOPS_LIGHT=[[0,'#0B7A5C'],[0.14,'#35E0D0'],[0.28,'#17C97C'],[0.42,'#BFF7F2'],[0.56,'#0B7A5C'],[0.70,'#35E0D0'],[0.84,'#7FF3E6'],[1,'#0B7A5C']];
   function paint(g,cv,cx,cy,R,vals,N,ph,rot,opts){
     opts=opts||{};
-    var p=params(R, opts.size||1);
-    /* مستوى الصوت بنفس منطق الأعمدة: انحراف المستوى الحالي عن متوسطه (٠٫٣٤ث) مقسوم على مدى تغيّره (١٫٦ث)،
-       ومضروب في بوّابة الصوت العام عشان وقت السكون الحلقة تهدى تمامًا. */
-    var Lm=0,Lx=0,i,v0; for(i=0;i<N;i++){ v0=vals[i]||0; Lm+=v0; if(v0>Lx) Lx=v0; } Lm=N?Lm/N:0;
-    var nowT=(window.performance&&performance.now)?performance.now():Date.now();
-    var dt=Alast?(nowT-Alast)/1000:0.016; Alast=nowT;
-    if(dt>0.2) dt=0.2; if(dt<0.004) dt=0.004;
-    if(!Ainit){ Ainit=true; Amean=Lm; Asp=0.01; Aslow=Lm; }
-    Amean+=(Lm-Amean)*(1-Math.exp(-dt/0.34));
-    var d0=Math.abs(Lm-Amean); Asp=Math.max(d0, Asp*Math.exp(-dt/1.6)); if(Asp<0.01) Asp=0.01;
-    var dev=(Lm-Amean)/Asp*1.4; if(dev>1) dev=1; if(dev<-1) dev=-1;
-    Aslow=Math.max(Lm, Aslow*Math.exp(-dt/1.8));
-    var gate=Aslow>1e-4?Math.min(1,Lm/Aslow):0;
-    var L=(0.5+0.5*dev)*gate; if(L<0) L=0; if(L>1) L=1;
-    var k=1+PULSE*L; p.lvl=L; p.vmax=Lx;
-    window.QAura.dbg={L:Math.round(L*1000)/1000,mean:Math.round(Lm*10000)/10000,ref:Math.round(Amean*10000)/10000,sp:Math.round(Asp*10000)/10000,gate:Math.round(gate*1000)/1000,k:Math.round(k*1000)/1000,max:Lx};
-    var bs=opts.bandScale||1;
-    if(bs!==1) p={base:p.base*bs, amp:p.amp*bs, rip:p.rip*bs, wave:p.wave*bs};
+    var p=params(R,opts.size||1);
+    /* القيم: من طيف المحلّل لو موجود (نفس مصدر الأعمدة تحت)، وإلا من المصفوفة الجاهزة */
+    var arr=null;
+    if(opts.dat&&opts.dat.length) arr=compute(opts.dat,NB);
+    if(!arr){
+      var mx=0,i0; for(i0=0;i0<N;i0++){ if((vals[i0]||0)>mx) mx=vals[i0]||0; }
+      arr=new Array(NB);
+      for(i0=0;i0<NB;i0++){
+        var vv=(vals[Math.floor(i0/NB*N)]||0)/(mx>1e-4?mx:1);
+        arr[i0]=Math.max(FLOOR,Math.min(1,vv));
+      }
+    }
     var bs2=opts.blurScale||1;
-    var bA=Math.max(1.2,R*0.045)*bs2, bB=Math.max(0.6,R*0.018)*bs2;
-    if(opts.cap){
-      var unit=p.base+p.amp+p.rip+p.wave, lim=opts.cap-bA;
-      if(R+unit*k>lim) k=Math.max(1,(lim-R)/unit);
-    }
-    /* نبضة الشدّة: لما المساحة ضيقة (صورة الشيخ) النبضة تبان في قوة الضوء مش في العرض */
-    var aA=0.78, aB=1;
-    if(opts.intensity){ aA=0.62+0.38*L; aB=0.80+0.20*L; }
-    /* حالة السكون: حلقة مسطّحة بلون واحد بالظبط — مفيش تدرّج ولا وميض ولا أي منطقة أفتح */
-    if(opts.flat){
-      /* حالة السكون: نفس حرف الموج (مش دايرة ناعمة) بلون واحد مسطّح */
-      g.save(); g.fillStyle=opts.flat; g.globalAlpha=(opts.flatAlpha||0.9);
-      band(g,cx,cy,R,p,vals,N,ph,1); g.fill();
-      g.restore();
-      g.save(); g.globalCompositeOperation='destination-out';
-      g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
-      g.restore();
-      return;
-    }
     var S=opts.stops||STOPS;
     var cg=g.createConicGradient(-Math.PI/2,cx,cy);
     for(var s=0;s<S.length;s++) cg.addColorStop(S[s][0],S[s][1]);
-    g.save(); g.fillStyle=cg;
-    g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
-    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=aA;
-    band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
-    g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=aB;
-    band(g,cx,cy,R,p,vals,N,ph,k); g.fill();
+    /* حالة السكون: حلقة مسطّحة بلون واحد بالظبط */
+    if(opts.flat){
+      g.save(); g.fillStyle=opts.flat; g.globalAlpha=(opts.flatAlpha||0.9);
+      g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.lineWidth=Math.max(1.5,p.base*0.9);
+      g.stroke(); g.restore();
+      return;
+    }
+    var cap=opts.cap||null;
+    var bA=Math.max(1.2,R*0.03)*bs2;
+    g.save();
+    g.strokeStyle=cg;
+    /* طبقة توهّج خفيفة تحت، وطبقة حادّة فوق — نفس فكرة الأعمدة تحت */
+    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.55;
+    barsPath(g,cx,cy,R,p,arr,rot,cap); g.stroke();
+    g.filter='none'; g.globalAlpha=0.98;
+    barsPath(g,cx,cy,R,p,arr,rot,cap); g.stroke();
     g.restore();
-    /* مفيش طبقة وميض منفصلة: كانت بتعمل خط أبيض حادّ بيبان كأن الهالة مقطوعة.
-       اللمعة الفاتحة بقت جوّه التدرّج نفسه (لون #BFF7F2 في _loop) فالحلقة شريحة واحدة متصلة */
+    /* قطع الداخل: الأعمدة تبدأ من حرف الصورة بالظبط */
     g.save(); g.globalCompositeOperation='destination-out';
     g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
     g.restore();
   }
   window.QAura={STOPS:STOPS,STOPS_LIGHT:STOPS_LIGHT,radius:radius,params:params,paint:paint,
-    maxOuter:function(R,size){var p=params(R,size);return R+(p.base+p.amp+p.rip+p.wave)*KMAX;}};
+    bars:NB,
+    maxOuter:function(R,size){var p=params(R,size);return R+p.base*2.0;}};
 })();
