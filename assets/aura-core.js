@@ -15,7 +15,7 @@
   function params(R,size){
     var b=R*0.045*(size||1);
     /* minOut = أرضية ثابتة بره الصورة: الموجة ما بتنزلش تحتها أبدًا مهما كان الصوت واطي */
-    return {base:b, wave:b*1.90, minOut:b*1.35, gap:b*0.90, lv:null, lmean:0};
+    return {base:b, wave:b*1.70, minOut:b*1.45, gap:b*0.90, lv:null, lmean:0};
   }
 
   /* ===== نفس محرّك الأعمدة (bars-core) لكن بنسخة داخلية بمقاس NB =====
@@ -129,6 +129,21 @@
   function crestPath(g,cx,cy,R,p,rot,cap,tsec){
     traceOuter(g,outerPts(cx,cy,R,p,rot,cap,tsec));
   }
+  /* خط موجة جوّه المية: دايرة متموّجة عند نسبة من سماكة المية */
+  function ripplePath(g,cx,cy,R,p,frac,tsec,phOff){
+    var M=200, S=p.lv||[], w=p.wave||0, mo=p.minOut||0;
+    var r0=R+mo*0.55+(mo+w*0.85)*frac;
+    for(var i=0;i<M;i++){
+      var a=-Math.PI/2+i*2*Math.PI/M;
+      var v=lvAt(a,S); if(!(v>0)) v=0;
+      var wv=waveAt(a+phOff,tsec); if(!isFinite(wv)) wv=0;
+      var r=r0+w*0.34*(0.35+0.65*v)*wv;
+      if(!isFinite(r)) r=r0;
+      var x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+      if(i===0) g.moveTo(x,y); else g.lineTo(x,y);
+    }
+    g.closePath();
+  }
   function bandPath(g,cx,cy,R,p,rot,cap,tsec){
     var pts=outerPts(cx,cy,R,p,rot,cap,tsec);
     traceOuter(g,pts);
@@ -193,22 +208,33 @@
     g.save(); g.fillStyle=cg;
     g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
     /* تلات طبقات: هالة خارجية باهتة (الحواف تختفي بالتدريج) + جسم الموجة + قلب ناعم */
-    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.30;
+    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.34;
     bandPath(g,cx,cy,R,p,rot,cap,tsec); g.fill();
-    g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=0.55;
+    g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=0.62;
     bandPath(g,cx,cy,R,p,rot,cap,tsec); g.fill();
-    g.filter='blur('+bC.toFixed(1)+'px)'; g.globalAlpha=0.90;
+    g.filter='blur('+bC.toFixed(1)+'px)'; g.globalAlpha=0.92;
     bandPath(g,cx,cy,R,p,rot,cap,tsec); g.fill();
-    /* خط الموجة: لمعة ناعمة على القمم = إحساس سطح المية */
-    g.filter='blur('+Math.max(0.4,R*0.008).toFixed(1)+'px)'; g.globalAlpha=1;
-    g.strokeStyle='rgba(224,255,250,0.50)'; g.lineJoin='round'; g.lineCap='round';
-    g.lineWidth=Math.max(1,R*0.022)*bs2;
+    /* عمق المية: تدرّج شعاعي فاتح عند الصورة وغامق بره */
+    var rOut=R+p.minOut+p.wave*0.9;
+    var rg=g.createRadialGradient(cx,cy,R*0.98,cx,cy,rOut);
+    rg.addColorStop(0,'rgba(214,255,250,0.50)');
+    rg.addColorStop(0.45,'rgba(53,224,208,0.34)');
+    rg.addColorStop(1,'rgba(11,122,92,0.02)');
+    g.filter='blur('+Math.max(0.6,R*0.014).toFixed(1)+'px)';
+    g.fillStyle=rg; bandPath(g,cx,cy,R,p,rot,cap,tsec); g.fill();
+    /* موج جوّه المية: ٣ خطوط متموّجة بترحّلات مختلفة = سطح مية متحرك */
+    g.lineJoin='round'; g.lineCap='round';
+    g.filter='blur('+Math.max(0.5,R*0.010).toFixed(1)+'px)';
+    g.strokeStyle='rgba(236,255,252,0.42)'; g.lineWidth=Math.max(1.2,R*0.030)*bs2;
+    g.beginPath(); ripplePath(g,cx,cy,R,p,0.72,tsec,0.0); g.stroke();
+    g.strokeStyle='rgba(236,255,252,0.26)'; g.lineWidth=Math.max(0.9,R*0.020)*bs2;
+    g.beginPath(); ripplePath(g,cx,cy,R,p,0.40,tsec,1.1); g.stroke();
+    g.strokeStyle='rgba(236,255,252,0.16)'; g.lineWidth=Math.max(0.7,R*0.014)*bs2;
+    g.beginPath(); ripplePath(g,cx,cy,R,p,0.14,tsec,2.2); g.stroke();
+    /* حد المية الخارجي: خط ناعم باهت */
+    g.filter='blur('+Math.max(0.5,R*0.012).toFixed(1)+'px)';
+    g.strokeStyle='rgba(224,255,250,0.34)'; g.lineWidth=Math.max(1,R*0.018)*bs2;
     crestPath(g,cx,cy,R,p,rot,cap,tsec); g.stroke();
-    /* خط موجة تاني جوّه: قمم متراكبة = سطح مية مش دايرة */
-    var p2={base:p.base,wave:p.wave*0.55,minOut:p.minOut*0.72,gap:p.gap,lv:p.lv,lmean:p.lmean};
-    g.strokeStyle='rgba(224,255,250,0.30)';
-    g.lineWidth=Math.max(0.8,R*0.014)*bs2;
-    crestPath(g,cx,cy,R,p2,rot,cap,tsec+0.7); g.stroke();
     g.restore();
     /* قطع الداخل: الموجة تبدأ من حرف الصورة بالظبط */
     g.save(); g.globalCompositeOperation='destination-out';
