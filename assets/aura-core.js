@@ -74,7 +74,7 @@
   }
 
   /* ===== الموجة: قمم متساوية العدد، وسعة كل قمة من مستوى الترددات في ناحيتها ===== */
-  var LOBES=9;
+  var LOBES=12;
   function bandPath(g,cx,cy,R,p,rot,cap){
     var M=Math.max(216,LOBES*24), pts=[], i, a, r;
     var lv=p.lv||[], w=p.wave, mo=p.minOut||0;
@@ -88,6 +88,7 @@
       /* سعة القمة: من ٣٥٪ لـ ١٠٠٪ — والتغيير بيتحرك على (0.5+0.5·sin) فالقاع يفضل فوق الأرضية */
       var amp=w*(0.35+0.65*v)*grow;
       r=R+mo+amp*(0.5+0.5*Math.sin(LOBES*a+(p.ph||0)*0.12));
+      if(!isFinite(r)) r=R+mo;
       if(cap&&r>cap) r=cap;
       if(r<R+mo) r=R+mo;
       pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
@@ -135,15 +136,18 @@
        فأي ناحية فيها صوت بتبان، والناحية الأهدى بتفضل بتتحرك معاها بنسبة */
     var lmax=0;
     for(j=0;j<LOBES;j++){ if(lv[j]>lmax) lmax=lv[j]; }
-    if(lmax>1e-4){ for(j=0;j<LOBES;j++){ var rr=lv[j]/lmax; if(rr<0.12) rr=0.12; lv[j]=rr; } }
+    if(lmax>1e-4){ for(j=0;j<LOBES;j++){ var rr=lv[j]/lmax; if(!isFinite(rr)) rr=0.12; if(rr<0.12) rr=0.12; if(rr>1) rr=1; lv[j]=rr; } }
+    else { for(j=0;j<LOBES;j++) lv[j]=0.12; }
+    for(j=0;j<LOBES;j++){ if(!isFinite(lv[j])||lv[j]<0) lv[j]=0.12; }
     /* تنعيم الحركة (attack/release): الصعود أسرع من النزول، مفيش قفزات بين الفريمات */
     var skey=String(opts.size||1), S=smooth[skey];
     if(!S||!S.init){ S=smooth[skey]={lv:lv.slice(),lmean:p.lmean,init:true}; }
     for(j=0;j<LOBES;j++){
-      var kk=(lv[j]>S.lv[j])?0.20:0.09;
+      var kk=(lv[j]>S.lv[j])?0.10:0.05;
       S.lv[j]+=(lv[j]-S.lv[j])*kk;
+      if(!isFinite(S.lv[j])) S.lv[j]=lv[j];
     }
-    S.lmean+=(p.lmean-S.lmean)*0.10;
+    S.lmean+=(p.lmean-S.lmean)*0.06;
     p.lv=S.lv; p.lmean=S.lmean;
     var bs2=opts.blurScale||1;
     var S=opts.stops||STOPS;
