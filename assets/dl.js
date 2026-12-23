@@ -44,10 +44,13 @@
   document.addEventListener('click',function(e){
     var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
     if(!a || a.hasAttribute('data-nodl')) return;
-    if(!a.hasAttribute('download')) return;          /* only links that already mean "download" */
     var u;
     try{ u=new URL(a.href,location.href); }catch(err){ return; }
     if(u.origin===location.origin) return;           /* same origin: the browser handles it */
+    var isFile=/\.(mp3|m4a|ogg|wav|zip|pdf)(\?|#|$)/i.test(u.pathname||'');
+    var wants=a.hasAttribute('download') ||
+              /تحميل|تنزيل|download/i.test((a.textContent||'')+' '+(a.getAttribute('aria-label')||'')+' '+(a.getAttribute('title')||''));
+    if(!isFile || !wants) return;                    /* listening links stay untouched */
     e.preventDefault();
     go(u.href, nameOf(a));
   },true);
