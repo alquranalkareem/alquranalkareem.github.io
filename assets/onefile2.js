@@ -311,10 +311,21 @@
   }
   /* the stats card is filled from a bitrate estimate, not from the real file:
      replace it with the measured merged-file size of the top quality */
+  /* «٢٦ س ١٣ د» من عدد الثواني */
+  function fmtDur(sec){
+    sec=Math.round(sec||0);
+    var h=Math.floor(sec/3600), m=Math.round((sec%3600)/60);
+    if(m===60){ h++; m=0; }
+    return ar(h)+' س '+ar(m)+' د';
+  }
   function fixStatSize(){
     var el=document.getElementById('stSize');
-    if(!el||!window.QP||!window.QP.qualities||!window.QP.qualities[0]) return;
+    if(!window.QP||!window.QP.qualities||!window.QP.qualities[0]) return;
     var q=window.QP.qualities[0];
+    /* the published duration of the merged file, measured with ffprobe at publish time */
+    var dEl=document.getElementById('stDur');
+    if(dEl&&q.dur) dEl.textContent=fmtDur(q.dur);
+    if(!el) return;
     if(!mergedUrl(q)) return;
     measure(q).then(function(n){
       if(!(n>0)) return;
