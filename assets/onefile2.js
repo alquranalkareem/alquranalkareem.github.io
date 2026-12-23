@@ -51,7 +51,10 @@
   function label(btn,lbl,q){
     var exact=false;
     var lnk=document.querySelector('.ofl[data-q="'+(btn.getAttribute('data-q'))+'"]');
-    function setLink(sz){ if(lnk) lnk.textContent='رابط مباشر — '+lbl+(sz?' '+fmtSize(sz):''); }
+    function setLink(sz){
+      if(sz>0){ window.__sz=window.__sz||{}; window.__sz[q.br]=sz; }
+      if(lnk) lnk.textContent='رابط مباشر — '+titleFor(q,sz||0);
+    }
     setLink(0);
     var m=mergedUrl(q);
     if(m){
@@ -71,9 +74,13 @@
       return base+'full-'+q.br+'.mp3';
     }catch(e){ return null; }
   }
+  function sizeFor(q){ return (window.__sz||{})[q.br]||0; }
+  function titleFor(q,sz){
+    var r=(window.QP&&window.QP.reciter)?window.QP.reciter:'';
+    return 'القرآن الكريم كاملًا — '+r+' — MP3'+(sz?' — '+fmtSize(sz):'');
+  }
   function nameFor(q){
-    var r=(window.QP&&window.QP.reciter)?window.QP.reciter:'quran';
-    return 'mushaf-'+r.replace(/\s+/g,'-')+'-'+(q.br||'')+'kbps.mp3';
+    return titleFor(q,sizeFor(q)).replace(/[\\/:*?"<>|]/g,'-')+'.mp3';
   }
   function css(){
     var s=document.createElement('style');
@@ -300,9 +307,9 @@
     var m=document.createElement('div'); m.className='ofmenu';
     m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
       +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية</button>'
-      +'<a class="ofl" data-q="0" href="'+(mergedUrl(hi)||'#')+'" target="_blank" rel="noopener">رابط مباشر — جودة عالية</a>'
+      +'<a class="ofl" data-q="0" href="'+(mergedUrl(hi)||'#')+'" target="_blank" rel="noopener">رابط مباشر — '+titleFor(hi,0)+'</a>'
       +'<button class="ofopt" data-q="1" title="'+ar(lo.br)+' كيلوبت">جودة أقل</button>'
-      +'<a class="ofl" data-q="1" href="'+(mergedUrl(lo)||'#')+'" target="_blank" rel="noopener">رابط مباشر — جودة أقل</a>'
+      +'<a class="ofl" data-q="1" href="'+(mergedUrl(lo)||'#')+'" target="_blank" rel="noopener">رابط مباشر — '+titleFor(lo,0)+'</a>'
       +'<div class="ofst"></div>'
       +'<button class="ofx">إلغاء</button></div>';
     document.body.appendChild(m);
