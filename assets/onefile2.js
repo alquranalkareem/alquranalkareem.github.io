@@ -210,6 +210,39 @@
     }
     return got;
   }
+  async function saveBlob(q,url,st){
+    var total=0;
+    try{ total=await headSize(url,9000); }catch(e){}
+    var chunks=[],got=0,tries=0,last=0;
+    st.innerHTML='بنزّل…<div class="ofbar"><i style="width:0%"></i></div>';
+    while(tries<60){
+      try{
+        var hdr={}; if(got>0) hdr['Range']='bytes='+got+'-';
+        var r=await fetch(url,{headers:hdr,mode:'cors'});
+        if(r.status===416) break;
+        if(!r.ok||!r.body) throw new Error('HTTP '+r.status);
+        var rd=r.body.getReader();
+        while(true){
+          var c=await rd.read();
+          if(c.done) break;
+          chunks.push(c.value); got+=c.value.length;
+          if(got-last>4*1024*1024){ last=got;
+            st.innerHTML='بنزّل… '+fmtSize(got)+(total?' من '+fmtSize(total):'')
+              +'<div class="ofbar"><i style="width:'+(total?Math.min(100,Math.round(got/total*100)):0)+'%"></i></div>';
+          }
+        }
+        break;
+      }catch(e){ tries++; await new Promise(function(r){setTimeout(r,1500*Math.min(tries,8));}); }
+    }
+    if(total&&got!==total){ st.textContent='الملف ناقص: '+fmtSize(got)+' من '+fmtSize(total)+'. جرّب تاني.'; return got; }
+    var blob=new Blob(chunks,{type:'audio/mpeg'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=nameFor(q); a.rel='noopener';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); },60000);
+    st.textContent='خلص التحميل ✓ '+fmtSize(blob.size);
+    return blob.size;
+  }
   async function saveMerged(q,url,st){
     var total=0;
     try{ total=await headSize(url,9000); }catch(e){}
@@ -274,6 +307,7 @@
         if(mu){
           st.textContent='بيبدأ التحميل…';
           if(window.showSaveFilePicker){ saveMerged(q,mu,st); return; }
+          if(window.Blob&&window.URL&&window.URL.createObjectURL){ saveBlob(q,mu,st); return; }
           var a=document.createElement('a');
           a.href=mu; a.target='_blank'; a.rel='noopener';
           document.body.appendChild(a); a.click();
@@ -311,6 +345,7 @@
       setTimeout(function(){ if(el) el.textContent=fmtSize(n); },12000);
     });
   }
+  window.__saveBlob=saveBlob; window.__saveMerged=saveMerged;
   function boot(){
     css();
     fixStatSize();
