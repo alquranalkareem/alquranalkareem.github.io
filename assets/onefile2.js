@@ -50,15 +50,18 @@
      then replace it with the exact archive file size when the HEAD lands */
   function label(btn,lbl,q){
     var exact=false;
+    var lnk=document.querySelector('.ofl[data-q="'+(btn.getAttribute('data-q'))+'"]');
+    function setLink(sz){ if(lnk) lnk.textContent='رابط مباشر — '+lbl+(sz?' '+fmtSize(sz):''); }
+    setLink(0);
     var m=mergedUrl(q);
     if(m){
       headSize(m,12000).then(function(n){
-        if(n>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n); }
-        else headSize(m,12000).then(function(n2){ if(n2>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n2); } });
+        if(n>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n); setLink(n); }
+        else headSize(m,12000).then(function(n2){ if(n2>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n2); setLink(n2); } });
       });
     }
     sumParts(q.parts.map(function(p){return p.url;})).then(function(t){
-      if(t>0 && !exact) btn.textContent=lbl+' \u2014 '+fmtSize(t);
+      if(t>0 && !exact){ btn.textContent=lbl+' \u2014 '+fmtSize(t); setLink(t); }
     });
   }
   function mergedUrl(q){
@@ -210,11 +213,11 @@
     }
     return got;
   }
-  async function saveBlob(q,url,st){
+  async function saveBlob(q,url,st,qlabel){
     var total=0;
     try{ total=await headSize(url,9000); }catch(e){}
     var chunks=[],got=0,tries=0,last=0;
-    st.textContent='بيتحمّل في المتصفح…';
+    st.textContent=(qlabel?qlabel+' — ':'')+'بيتحمّل في المتصفح…';
     while(tries<60){
       try{
         var hdr={}; if(got>0) hdr['Range']='bytes='+got+'-';
@@ -227,7 +230,7 @@
           if(c.done) break;
           chunks.push(c.value); got+=c.value.length;
           if(got-last>8*1024*1024){ last=got;
-            st.textContent='بيتحمّل في المتصفح… '+fmtSize(got)+(total?' من '+fmtSize(total):'');
+            st.textContent=(qlabel?qlabel+' — ':'')+fmtSize(got)+(total?' من '+fmtSize(total):'');
           }
         }
         break;
@@ -247,7 +250,7 @@
     a.href=URL.createObjectURL(blob); a.download=nameFor(q); a.rel='noopener';
     document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); },60000);
-    st.textContent='تم — الملف نزل في التنزيلات ('+fmtSize(blob.size)+').';
+    st.textContent=(qlabel?qlabel+' — ':'')+'تم، الملف نزل في التنزيلات ('+fmtSize(blob.size)+').';
     return blob.size;
   }
   async function saveMerged(q,url,st){
@@ -297,9 +300,9 @@
     var m=document.createElement('div'); m.className='ofmenu';
     m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
       +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية</button>'
-      +'<a class="ofl" data-q="0" href="'+(mergedUrl(hi)||'#')+'" target="_blank" rel="noopener">أو افتح الرابط المباشر — '+(mergedUrl(hi)||'').split('/').pop()+'</a>'
+      +'<a class="ofl" data-q="0" href="'+(mergedUrl(hi)||'#')+'" target="_blank" rel="noopener">رابط مباشر — جودة عالية</a>'
       +'<button class="ofopt" data-q="1" title="'+ar(lo.br)+' كيلوبت">جودة أقل</button>'
-      +'<a class="ofl" data-q="1" href="'+(mergedUrl(lo)||'#')+'" target="_blank" rel="noopener">أو افتح الرابط المباشر — '+(mergedUrl(lo)||'').split('/').pop()+'</a>'
+      +'<a class="ofl" data-q="1" href="'+(mergedUrl(lo)||'#')+'" target="_blank" rel="noopener">رابط مباشر — جودة أقل</a>'
       +'<div class="ofst"></div>'
       +'<button class="ofx">إلغاء</button></div>';
     document.body.appendChild(m);
@@ -314,7 +317,7 @@
         var mu=mergedUrl(q);
         if(mu){
           st.textContent='بيبدأ التحميل…';
-          if(window.Blob&&window.URL&&window.URL.createObjectURL){ saveBlob(q,mu,st); return; }
+          if(window.Blob&&window.URL&&window.URL.createObjectURL){ saveBlob(q,mu,st,(q===lo?'جودة أقل':'جودة عالية')); return; }
           if(window.showSaveFilePicker){ saveMerged(q,mu,st); return; }
           var a=document.createElement('a');
           a.href=mu; a.target='_blank'; a.rel='noopener';
