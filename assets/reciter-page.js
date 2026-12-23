@@ -729,6 +729,7 @@
     window.addEventListener('resize',function(){ place(); if(!au.paused) draw(); });
     window.addEventListener('load',place);
     place();
+    setTimeout(function(){ if(au.paused) stop(); }, 400);
     function initAudio(){
       if(actx) return;
       /* جراف صوت واحد للصفحة كلها. شريط المستويات هو اللي بيعمل الـcontext والمحلّل

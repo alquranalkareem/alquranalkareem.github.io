@@ -204,6 +204,8 @@
     function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } barsFlat(); idle(); }
     au.addEventListener('play',start);
     au.addEventListener('playing',primeAudio); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
+    /* الحلقة بتبدأ بت نفّس من أول ما الصفحة تفتح، مش بعد أول تشغيل */
+    try{ if(au.paused) idle(); }catch(e){}
     window.addEventListener('resize',function(){ curW=0; if(!au.paused) draw(size()); });
   });
 })();
