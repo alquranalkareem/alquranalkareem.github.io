@@ -80,7 +80,8 @@
     'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-minshawi-32/quran-kareem-kamel-minshawi-mp3-414mb.mp3',
     'محمود خليل الحصري':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-husary-low/quran-kareem-kamel-husary-mp3-612mb.mp3',
     'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-sudais-low/quran-kareem-kamel-sudais-mp3-606mb.mp3',
-    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-low/quran-kareem-kamel-muaiqly-mp3-604mb.mp3'
+    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-low/quran-kareem-kamel-muaiqly-mp3-604mb.mp3',
+    'سعد الغامدي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-ghamidi-low/quran-kareem-kamel-ghamidi-mp3-698mb.mp3'
   };
   function relFor(){ return REL[(window.QP||{}).reciter]||null; }
   function sizeFor(q){ return (window.__sz||{})[q.br]||0; }
