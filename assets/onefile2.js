@@ -297,9 +297,10 @@
     var m=document.createElement('div'); m.className='ofmenu';
     m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
       +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية</button>'
+      +'<a class="ofl" data-q="0" href="'+(mergedUrl(hi)||'#')+'" target="_blank" rel="noopener">أو افتح الرابط المباشر — '+(mergedUrl(hi)||'').split('/').pop()+'</a>'
       +'<button class="ofopt" data-q="1" title="'+ar(lo.br)+' كيلوبت">جودة أقل</button>'
+      +'<a class="ofl" data-q="1" href="'+(mergedUrl(lo)||'#')+'" target="_blank" rel="noopener">أو افتح الرابط المباشر — '+(mergedUrl(lo)||'').split('/').pop()+'</a>'
       +'<div class="ofst"></div>'
-      +'<a class="ofl" href="#" style="display:block;text-align:center;font-size:12.5px;color:#6b7a6f;margin:6px 0">أو افتح الرابط المباشر</a>'
       +'<button class="ofx">إلغاء</button></div>';
     document.body.appendChild(m);
     var st=m.querySelector('.ofst');
@@ -325,16 +326,7 @@
         save(q, st);
       });
     });
-    m.querySelector('.ofl').addEventListener('click',function(ev){
-      ev.preventDefault();
-      var mq=(document.querySelector('.ofopt[data-q="0"]')||{});
-      var q0=hi;
-      var u=mergedUrl(q0)||q0.parts[0].url;
-      var a=document.createElement('a');
-      a.href=u; a.target='_blank'; a.rel='noopener';
-      document.body.appendChild(a); a.click();
-      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
-    });
+    m.querySelectorAll('.ofl').forEach(function(a){ a.style.display='block'; a.style.textAlign='center'; a.style.fontSize='12px'; a.style.color='#6b7a6f'; a.style.margin='0 0 8px'; a.style.textDecoration='underline'; });
     m.querySelector('.ofx').addEventListener('click',function(){m.remove();});
   }
   /* the stats card is filled from a bitrate estimate, not from the real file:
