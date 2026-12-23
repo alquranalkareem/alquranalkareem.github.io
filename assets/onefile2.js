@@ -48,6 +48,12 @@
   }
   /* show the parts total at once (it equals the merged size for our byte-joined files),
      then replace it with the exact archive file size when the HEAD lands */
+  /* real merged size of each reciter's top quality, measured from the verified files */
+  var KNOWN={'عبد الباسط عبد الصمد':2678869882,'محمد صديق المنشاوي':1655911362,'محمود خليل الحصري':2446637764,'عبدالرحمن السديس':1806129927,'ماهر المعيقلي':1207547983,'سعد الغامدي':2851784960};
+  function linkText(q,sz){
+    var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
+    return 'رابط مباشر — '+(q.br===top?'جودة عالية':'جودة أقل')+(sz?' '+fmtSize(sz):'');
+  }
   function label(btn,lbl,q){
     var exact=false;
     var lnk=document.querySelector('.ofl[data-q="'+(btn.getAttribute('data-q'))+'"]');
@@ -58,9 +64,9 @@
     }
     function setLink(sz){
       if(sz>0){ window.__sz=window.__sz||{}; window.__sz[q.br]=sz; }
-      if(lnk) lnk.textContent='رابط مباشر — '+titleFor(q,sz||0);
+      if(lnk) lnk.textContent=linkText(q,sz||0);
     }
-    setLink(0);
+    setLink(q.br===top?(KNOWN[(window.QP||{}).reciter]||0):0);
     var m=mergedUrl(q);
     if(m){
       headSize(m,12000).then(function(n){
@@ -122,6 +128,8 @@
       +'.ofbox h4{margin:0 0 10px;font-size:15px;color:#1d4d3b}'
       +'.ofopt{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1px solid #e6dcc3;background:#fff;font:inherit;font-weight:700;color:#173a2d;cursor:pointer;text-align:center}'
       +'.ofopt:hover{border-color:#c9a94f;background:#fffdf3}'
+      +'.ofl{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1px solid #e6dcc3;background:#fff;font:inherit;font-weight:700;color:#173a2d;cursor:pointer;text-align:center}'
+      +'.ofl:hover{border-color:#c9a94f;background:#fffdf3}'
       +'.ofx{display:block;width:100%;margin-top:4px;padding:8px;border:0;background:transparent;color:#6b7a6f;font:inherit;cursor:pointer}'
       +'.ofst{font-size:12.5px;color:#4d5f54;margin-top:6px;line-height:1.7;text-align:center}'
       +'.ofbar{height:6px;background:#eee6d0;border-radius:99px;overflow:hidden;margin-top:6px}.ofbar i{display:block;height:100%;background:#c9a94f;width:0}';
@@ -340,9 +348,9 @@
     var m=document.createElement('div'); m.className='ofmenu';
     m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
       +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية</button>'
-      +'<a class="ofl" data-q="0" href="'+(mergedUrl(hi)||'#')+'" target="_blank" rel="noopener">رابط مباشر — '+titleFor(hi,0)+'</a>'
+      +'<button class="ofl" data-q="0" type="button">رابط مباشر — جودة عالية</button>'
       +'<button class="ofopt" data-q="1" title="'+ar(lo.br)+' كيلوبت">جودة أقل</button>'
-      +'<a class="ofl" data-q="1" href="'+(relFor()||mergedUrl(lo)||'#')+'" target="_blank" rel="noopener">رابط مباشر — '+titleFor(lo,0)+'</a>'
+      +'<button class="ofl" data-q="1" type="button">رابط مباشر — جودة أقل</button>'
       +'<div class="ofst"></div>'
       +'<button class="ofx">إلغاء</button></div>';
     document.body.appendChild(m);
@@ -391,7 +399,17 @@
         save(q, st);
       });
     });
-    m.querySelectorAll('.ofl').forEach(function(a){ a.style.display='block'; a.style.textAlign='center'; a.style.fontSize='12px'; a.style.color='#6b7a6f'; a.style.margin='0 0 8px'; a.style.textDecoration='underline'; });
+    m.querySelectorAll('.ofl').forEach(function(b){
+      b.addEventListener('click',function(){
+        var q=b.getAttribute('data-q')==='1'?lo:hi;
+        var u=(q===lo)?(relFor()||mergedUrl(lo)):mergedUrl(hi);
+        if(!u){ st.textContent='الرابط المباشر لسه مش جاهز.'; return; }
+        var a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
+        st.textContent='فتحنا الرابط المباشر في تاب جديد.';
+      });
+    });
     m.querySelector('.ofx').addEventListener('click',function(){m.remove();});
   }
   /* the stats card is filled from a bitrate estimate, not from the real file:
