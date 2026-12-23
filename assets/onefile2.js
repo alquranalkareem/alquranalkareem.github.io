@@ -232,9 +232,8 @@
     if(single){
       var sz=(hi.total?ar(hi.total)+' '+(hi.unit||''):'');
       m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
-        +'<div style="font-size:12.5px;color:#4d5f54;text-align:center;margin:0 0 6px">'+sz+'</div>'
-        +'<button class="ofopt" data-q="0" type="button">تحميل المصحف كاملًا — جودة المصدر</button>'
-        +'<button class="ofl" data-q="0" type="button">رابط مباشر — جودة المصدر</button>'
+        +'<button class="ofopt" data-q="0" type="button">تحميل المصحف كاملًا — '+sz+'</button>'
+        +'<button class="ofl" data-q="0" type="button">رابط مباشر — '+sz+'</button>'
         +'<div class="ofst"></div>'
         +'<button class="ofx">إلغاء</button></div>';
       document.body.appendChild(m);
