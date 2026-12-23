@@ -1,7 +1,10 @@
 /* Single download button + two-choice menu that streams the whole mushaf into one file. */
 (function(){
   function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
-  function mb(b){return ar((b/1048576).toFixed(0))+' م.ب';}
+  function fmtSize(b){
+    if(b>=1e9){ var g=(b/1e9).toFixed(2).replace('.','\u066b'); return ar(g)+' جيجا'; }
+    return ar((b/1048576).toFixed(0))+' م.ب';
+  }
   function totalBytes(q){
     var t=parseFloat(String(q.total).replace(/[^\d.]/g,''))||0;
     return (q.unit&&q.unit.indexOf('م.ب')>=0)? t*1048576 : t*1e9;
@@ -46,7 +49,7 @@
         var rd=r.body.getReader();
         while(true){var c=await rd.read();if(c.done)break;await write(c.value);written+=c.value.length;
           var pct=total?Math.min(100,Math.round(written/total*100)):0;
-          if(st) st.innerHTML='بيتحفظ… '+mb(written)+'<div class="ofbar"><i style="width:'+pct+'%"></i></div>';}
+          if(st) st.innerHTML='بيتحفظ… '+fmtSize(written)+'<div class="ofbar"><i style="width:'+pct+'%"></i></div>';}
         done++;
       }catch(e){failed.push(i+1);}
     }
@@ -80,8 +83,8 @@
     var hi=window.QP.qualities[0], lo=window.QP.qualities[1]||window.QP.qualities[0];
     var m=document.createElement('div'); m.className='ofmenu';
     m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
-      +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية — '+sizeLabel(hi)+'</button>'
-      +'<button class="ofopt" data-q="1" title="'+ar(lo.br)+' كيلوبت">جودة أقل — '+sizeLabel(lo)+'</button>'
+      +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية</button>'
+      +'<button class="ofopt" data-q="1" title="'+ar(lo.br)+' كيلوبت">جودة أقل</button>'
       +'<div class="ofst"></div><button class="ofx">إلغاء</button></div>';
     document.body.appendChild(m);
     var st=m.querySelector('.ofst');
@@ -89,8 +92,8 @@
     var hiLbl=hiBtn.textContent, loLbl=loBtn.textContent;
     hiBtn.disabled=true; loBtn.disabled=true;
     Promise.all([measure(hi),measure(lo)]).then(function(sz){
-      hiBtn.textContent=hiLbl+' — '+(sz[0]?mb(sz[0]):'');
-      loBtn.textContent=loLbl+' — '+(sz[1]?mb(sz[1]):'');
+      hiBtn.textContent=hiLbl+(sz[0]?' — '+fmtSize(sz[0]):'');
+      loBtn.textContent=loLbl+(sz[1]?' — '+fmtSize(sz[1]):'');
       hiBtn.disabled=false; loBtn.disabled=false;
     });
     m.querySelectorAll('.ofopt').forEach(function(b){
@@ -104,7 +107,17 @@
   function boot(){
     css();
     var btn=document.getElementById('rMerge');
-    if(btn){ btn.style.display=''; btn.addEventListener('click',function(e){e.preventDefault();open();}); }
+    if(btn){
+      btn.style.display='';
+      ['click','pointerdown','mousedown'].forEach(function(t){
+        document.addEventListener(t,function(e){
+          var el=e.target&&e.target.closest?e.target.closest('#rMerge'):null;
+          if(!el) return;
+          e.preventDefault(); e.stopPropagation();
+          if(t==='click') open();
+        },true);
+      });
+    }
   }
   if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded',boot);
 })();
