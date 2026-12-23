@@ -51,6 +51,11 @@
   function label(btn,lbl,q){
     var exact=false;
     var lnk=document.querySelector('.ofl[data-q="'+(btn.getAttribute('data-q'))+'"]');
+    var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
+    if(q.br!==top){
+      var rs=relSize();
+      if(rs>0){ setLink(rs); btn.textContent=lbl+' \u2014 '+fmtSize(rs); return; }
+    }
     function setLink(sz){
       if(sz>0){ window.__sz=window.__sz||{}; window.__sz[q.br]=sz; }
       if(lnk) lnk.textContent='رابط مباشر — '+titleFor(q,sz||0);
@@ -93,6 +98,12 @@
     'سعد الغامدي':'ghamidi'
   };
   function relFor(){ return REL[(window.QP||{}).reciter]||null; }
+  /* the release file name carries its size: <sheikh>-mp3-<size>mb.mp3 */
+  function relSize(){
+    var r=relFor(); if(!r) return 0;
+    var m=/-(\d+)mb\.mp3$/i.exec(r);
+    return m?parseInt(m[1],10)*1e6:0;
+  }
   function sizeFor(q){ return (window.__sz||{})[q.br]||0; }
   function titleFor(q,sz){
     var r=(window.QP&&window.QP.reciter)?window.QP.reciter:'';
