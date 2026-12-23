@@ -14,7 +14,7 @@
   function params(R,size){
     var b=R*0.045*(size||1);
     /* minOut = أرضية ثابتة بره الصورة: الموجة ما بتنزلش تحتها أبدًا مهما كان الصوت واطي */
-    return {base:b, wave:b*1.45, minOut:b*1.6, gap:b*0.90, lv:null, lmean:0};
+    return {base:b, wave:b*0.55, minOut:b*1.6, gap:b*0.90, lv:null, lmean:0};
   }
 
   /* ===== نفس محرّك الأعمدة (bars-core) لكن بنسخة داخلية بمقاس NB =====
@@ -157,7 +157,7 @@
     var cg=g.createConicGradient(-Math.PI/2,cx,cy);
     for(var s=0;s<S.length;s++) cg.addColorStop(S[s][0],S[s][1]);
     var cap=opts.cap||null;
-    var bA=Math.max(1.2,R*0.035)*bs2, bB=Math.max(0.6,R*0.014)*bs2;
+    var bA=Math.max(1.6,R*0.060)*bs2, bB=Math.max(0.6,R*0.020)*bs2;
     g.save(); g.fillStyle=cg;
     g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
     g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.72;
