@@ -3,7 +3,7 @@
   var CSS = [
 '.qdd-wrap{position:relative}',
 '.qdd-btn:focus{outline:none}',
-'.qdd-btn:focus-visible{outline:2px solid #C8A24A;outline-offset:3px;border-radius:8px}',
+'',
 '.qdd-box>.qdd-btn:focus-visible{outline-offset:2px;border-radius:12px}',
 '.qdd-btn{display:flex;align-items:center;gap:8px;width:100%;font-family:inherit;font-size:13.5px;font-weight:700;color:#17382C;background:transparent;border:0;padding:0;cursor:pointer;text-align:start;line-height:1.6;min-height:22px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
 '.qdd-btn .qdd-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',

@@ -39,7 +39,7 @@
       + '.herofav svg{display:block;width:22px;height:22px}'
       + '.herofav svg path{fill:#FFFFFF;stroke:#C8A24A;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}'
       + STAR_LOOK
-      + '.herofav:focus-visible{outline:2px solid #C8A24A;outline-offset:2px}';
+      + '';
     document.head.appendChild(st);
     var STAR_W = function () { return b.offsetWidth || 26; };
     /* صندوق حبر العنوان جوه صورة الشريط: أول وآخر عمود فيه حبر، وآخر صف */

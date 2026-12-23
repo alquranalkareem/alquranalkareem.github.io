@@ -66,7 +66,7 @@
 
     var au=document.getElementById('au');
     if(!au||!cv) return;
-    (function tallStrip(){ if(document.getElementById('barTallCSS')) return; var st=document.createElement('style'); st.id='barTallCSS'; st.textContent='#dpWave{flex:0 0 auto!important;height:70px!important;min-height:70px!important;max-height:70px!important;overflow:hidden!important;align-items:flex-end!important;contain:layout style paint}.dock .wavewrap{contain:layout style paint}'; document.head.appendChild(st); })();
+    (function tallStrip(){ if(document.getElementById('barTallCSS')) return; var st=document.createElement('style'); st.id='barTallCSS'; st.textContent='#dpWave{flex:0 0 auto!important;height:105px!important;min-height:105px!important;max-height:105px!important;overflow:hidden!important;align-items:flex-end!important;contain:layout style paint}.dock .wavewrap{contain:layout style paint}'; document.head.appendChild(st); })();
     /* المحلّل لازم crossOrigin قبل تحميل المصدر عشان يقرا الصوت الحقيقي (السيرفرات بتبعت ACAO:*) */
     (function corsFix(){
       try{
