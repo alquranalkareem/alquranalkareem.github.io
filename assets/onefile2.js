@@ -211,8 +211,18 @@
     });
     m.querySelector('.ofx').addEventListener('click',function(){m.remove();});
   }
+  /* the stats card is filled from a bitrate estimate, not from the real file:
+     replace it with the measured merged-file size of the top quality */
+  function fixStatSize(){
+    var el=document.getElementById('stSize');
+    if(!el||!window.QP||!window.QP.qualities||!window.QP.qualities[0]) return;
+    var m=mergedUrl(window.QP.qualities[0]);
+    if(!m) return;
+    headSize(m,12000).then(function(n){ if(n>0) el.textContent=fmtSize(n); });
+  }
   function boot(){
     css();
+    fixStatSize();
     /* the legacy note under the button shows a stale stored size - hide it */
     var note=document.getElementById('rMergeNote');
     if(note){ note.textContent=''; note.style.display='none'; }
