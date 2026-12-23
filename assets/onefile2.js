@@ -218,7 +218,13 @@
     if(!el||!window.QP||!window.QP.qualities||!window.QP.qualities[0]) return;
     var m=mergedUrl(window.QP.qualities[0]);
     if(!m) return;
-    headSize(m,12000).then(function(n){ if(n>0) el.textContent=fmtSize(n); });
+    headSize(m,12000).then(function(n){
+      if(!(n>0)) return;
+      /* the page paints its own estimate asynchronously; write ours again after it */
+      el.textContent=fmtSize(n);
+      setTimeout(function(){ if(el) el.textContent=fmtSize(n); },4000);
+      setTimeout(function(){ if(el) el.textContent=fmtSize(n); },12000);
+    });
   }
   function boot(){
     css();
