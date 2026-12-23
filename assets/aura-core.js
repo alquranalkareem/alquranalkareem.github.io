@@ -13,20 +13,29 @@
   /* size = مضاعف الحجم الأصلي (base الأصلي = 0.045R). الكارت ٤× والمشغّل ٢×. */
   function params(R,size){
     var b=R*0.045*(size||1);
-    return {base:b, amp:0, rip:0, wave:b*0.74};
+    return {base:b, amp:0, rip:0, wave:b*0.45};
   }
   /* النبض: مستوى الصوت بيرفع سماكة الحلقة (نبضة واضحة، مش رجفة 1px)
      k من 1 لـ 1.9 → أقصى بروز 0.0876R×1.9 = 0.166R */
-  var PULSE=0.10, KMAX=1+PULSE;   /* تنفّس خفيف مع الصوت: +١٠٪ بالكتير */
+  var PULSE=0.30, KMAX=1+PULSE;   /* سماكة الحلقة بتتنبض +٣٠٪ مع النبضة (طلب صاحب الموقع) */
+  /* حالة تحليل الصوت للهالة: نفس منطق أعمدة المستوى (انحراف عن المتوسط) */
+  var Amean=0, Asp=0.01, Aslow=0, Alast=0, Ainit=false;
   function band(g,cx,cy,R,p,vals,N,ph,k){
     /* حرف منتظم: موجة ساين واحدة بسعة ثابتة وقمم متساوية، بتلف ببطء.
        مفيش رشّة ولا توافقيات ولا أي عشوائية — ومفيش تضخّم مع الصوت. */
     var M=Math.max(N,216), pts=[], i, a, r;
-    var wv=(p.wave||0)*(0.45+0.55*Math.min(1,Math.max(0,p.lvl||0)));
+    var L0=Math.min(1,Math.max(0,p.lvl||0));
+    /* سعة التموّج بتتحرك من ١٥٪ لـ ١٠٠٪ مع نبضة الصوت — الشكل نفسه بيتغيّر، مش السماكة بس */
+    var wv=(p.wave||0)*(0.15+0.85*L0);
+    var vx=(p.vmax>1e-4)?p.vmax:1;
     for(i=0;i<M;i++){
       a=-Math.PI/2+i*2*Math.PI/M;
-      /* نبضة واضحة في سعة الموج مع مستوى الصوت (٤٥٪ → ١٠٠٪ من السعة) */
-      r=R+p.base*k+wv*Math.sin(LOBES*a+ph*0.12);
+      /* كل قمة من القمم بتاخد سعتها من بِن مختلف من الطيف → الحواف بتتغيّر شكلها مع الصوت */
+      var li=Math.floor(((a+Math.PI/2)/(2*Math.PI))*LOBES)%LOBES; if(li<0) li+=LOBES;
+      var vi=0;
+      if(vals&&vals.length){ vi=(vals[Math.floor(li/LOBES*vals.length)]||0)/vx; if(vi>1) vi=1; if(vi<0) vi=0; }
+      var lv=0.75+0.5*vi;
+      r=R+p.base*k+wv*lv*Math.sin(LOBES*a+ph*0.12);
       if(r<R+0.5) r=R+0.5;
       pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
     }
@@ -47,8 +56,21 @@
   function paint(g,cv,cx,cy,R,vals,N,ph,rot,opts){
     opts=opts||{};
     var p=params(R, opts.size||1);
-    var L=0,i; for(i=0;i<N;i++) L+=(vals[i]||0); L=L/N; if(L<0) L=0; if(L>1) L=1;
-    var k=1+PULSE*L; p.lvl=L;
+    /* مستوى الصوت بنفس منطق الأعمدة: انحراف المستوى الحالي عن متوسطه (٠٫٣٤ث) مقسوم على مدى تغيّره (١٫٦ث)،
+       ومضروب في بوّابة الصوت العام عشان وقت السكون الحلقة تهدى تمامًا. */
+    var Lm=0,Lx=0,i,v0; for(i=0;i<N;i++){ v0=vals[i]||0; Lm+=v0; if(v0>Lx) Lx=v0; } Lm=N?Lm/N:0;
+    var nowT=(window.performance&&performance.now)?performance.now():Date.now();
+    var dt=Alast?(nowT-Alast)/1000:0.016; Alast=nowT;
+    if(dt>0.2) dt=0.2; if(dt<0.004) dt=0.004;
+    if(!Ainit){ Ainit=true; Amean=Lm; Asp=0.01; Aslow=Lm; }
+    Amean+=(Lm-Amean)*(1-Math.exp(-dt/0.34));
+    var d0=Math.abs(Lm-Amean); Asp=Math.max(d0, Asp*Math.exp(-dt/1.6)); if(Asp<0.01) Asp=0.01;
+    var dev=(Lm-Amean)/Asp*1.4; if(dev>1) dev=1; if(dev<-1) dev=-1;
+    Aslow=Math.max(Lm, Aslow*Math.exp(-dt/1.8));
+    var gate=Aslow>1e-4?Math.min(1,Lm/Aslow):0;
+    var L=(0.5+0.5*dev)*gate; if(L<0) L=0; if(L>1) L=1;
+    var k=1+PULSE*L; p.lvl=L; p.vmax=Lx;
+    window.QAura.dbg={L:Math.round(L*1000)/1000,mean:Math.round(Lm*10000)/10000,ref:Math.round(Amean*10000)/10000,sp:Math.round(Asp*10000)/10000,gate:Math.round(gate*1000)/1000,k:Math.round(k*1000)/1000,max:Lx};
     var bs=opts.bandScale||1;
     if(bs!==1) p={base:p.base*bs, amp:p.amp*bs, rip:p.rip*bs, wave:p.wave*bs};
     var bs2=opts.blurScale||1;
