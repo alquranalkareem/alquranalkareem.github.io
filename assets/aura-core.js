@@ -7,16 +7,27 @@
      (صندوق الـCSS = 1.19048w − 2.381، وفيه 3.33px حشو شفاف، فالصندوق أكبر من المعدن الظاهر) */
   var GOLD_RATIO=0.44;
   function radius(w){ return GOLD_RATIO*(1.19048*w-2.381); }
-  /* base 0.045R = أرضية الحلقة (مش أقل من ~1.3px)، وamp بيتحرك مع الصوت، والنبض بيضاعف الاتنين */
-  function params(R){ var amp=R*0.062; return {base:R*0.045, amp:amp, rip:amp*0.22}; }
+  /* حجم الحلقة ×3 (طلب صاحب الموقع، ٢٣ ديسمبر ٢٠٢٦): نفس نسب الحلقة القديمة مضروبة في ٣.
+     base 0.135R = أرضية الحلقة، amp بيتحرك مع الصوت، wave = تموّج حواف الموج. */
+  var SIZE=3, LOBES=9;
+  function params(R){
+    var amp=R*0.062*SIZE;
+    return {base:R*0.045*SIZE, amp:amp, rip:amp*0.22, wave:R*0.045*SIZE*0.72};
+  }
   /* النبض: مستوى الصوت بيرفع سماكة الحلقة (نبضة واضحة، مش رجفة 1px)
      k من 1 لـ 1.9 → أقصى بروز 0.0876R×1.9 = 0.166R */
   var PULSE=0.9, KMAX=1+PULSE;
   function band(g,cx,cy,R,p,vals,N,ph,k){
-    var pts=[],i,a,r;
+    var pts=[],i,a,r,wv=p.wave||0;
     for(i=0;i<N;i++){
       a=-Math.PI/2+i*2*Math.PI/N;
-      r=R+(p.base+p.amp*(vals[i]||0)+p.rip*Math.sin(ph*1.7+i*0.62))*k;
+      /* حرف الموج: موج البحر — موجة أساسية + توافقية تانية وثالثة عشان الحرف ما يبقاش دايرة ناعمة
+         ولا يبقاش مسنّن، والتموّج بيدور ببطء مع الوقت زي الميّة */
+      var edge=wv*(Math.sin(LOBES*a+ph*0.85)
+                  +0.45*Math.sin(2.3*LOBES*a-ph*0.55)
+                  +0.28*Math.sin(3.7*a+ph*1.35));
+      r=R+(p.base+p.amp*(vals[i]||0)+p.rip*Math.sin(ph*1.7+i*0.62)+edge)*k;
+      if(r<R+0.5) r=R+0.5;
       pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
     }
     g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
@@ -39,11 +50,11 @@
     var L=0,i; for(i=0;i<N;i++) L+=(vals[i]||0); L=L/N; if(L<0) L=0; if(L>1) L=1;
     var k=1+PULSE*L;
     var bs=opts.bandScale||1;
-    if(bs!==1) p={base:p.base*bs, amp:p.amp*bs, rip:p.rip*bs};
+    if(bs!==1) p={base:p.base*bs, amp:p.amp*bs, rip:p.rip*bs, wave:p.wave*bs};
     var bs2=opts.blurScale||1;
     var bA=Math.max(1.2,R*0.045)*bs2, bB=Math.max(0.6,R*0.018)*bs2;
     if(opts.cap){
-      var unit=p.base+p.amp+p.rip, lim=opts.cap-bA;
+      var unit=p.base+p.amp+p.rip+p.wave, lim=opts.cap-bA;
       if(R+unit*k>lim) k=Math.max(1,(lim-R)/unit);
     }
     /* نبضة الشدّة: لما المساحة ضيقة (صورة الشيخ) النبضة تبان في قوة الضوء مش في العرض */
@@ -51,9 +62,9 @@
     if(opts.intensity){ aA=0.62+0.38*L; aB=0.80+0.20*L; }
     /* حالة السكون: حلقة مسطّحة بلون واحد بالظبط — مفيش تدرّج ولا وميض ولا أي منطقة أفتح */
     if(opts.flat){
-      var Rf=R+(p.base+p.amp*0.35+p.rip);
+      /* حالة السكون: نفس حرف الموج (مش دايرة ناعمة) بلون واحد مسطّح */
       g.save(); g.fillStyle=opts.flat; g.globalAlpha=(opts.flatAlpha||0.9);
-      g.beginPath(); g.arc(cx,cy,Rf,0,2*Math.PI,false); g.fill();
+      band(g,cx,cy,R,p,vals,N,ph,1); g.fill();
       g.restore();
       g.save(); g.globalCompositeOperation='destination-out';
       g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
@@ -76,5 +87,6 @@
     g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
     g.restore();
   }
-  window.QAura={STOPS:STOPS,STOPS_LIGHT:STOPS_LIGHT,radius:radius,params:params,paint:paint,maxOuter:function(R){return R*(1+0.1206*KMAX);}};
+  window.QAura={STOPS:STOPS,STOPS_LIGHT:STOPS_LIGHT,radius:radius,params:params,paint:paint,
+    maxOuter:function(R){var p=params(R);return R+(p.base+p.amp+p.rip+p.wave)*KMAX;}};
 })();
