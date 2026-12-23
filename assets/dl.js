@@ -1,0 +1,54 @@
+/* The one download path for the whole site.
+   A cross-origin file link cannot be saved with the plain download attribute (browsers ignore
+   it across origins) and fetching it into a Blob keeps the whole file in the page's memory.
+   Instead the service worker re-serves the file with Content-Disposition: attachment and the
+   request is made from a hidden frame: the browser's download manager owns the transfer, the
+   page is never navigated, and a visitor can change page or close it without stopping the file.
+   Keep every download decision here; no other script should open a file by navigation. */
+(function(){
+  var SW='./sw-onefile.js?v=3';
+  function enc(x){ return encodeURIComponent(x); }
+  function nameOf(a){
+    var n=a.getAttribute('download');
+    if(n && n!=='' && n!=='true') return n;
+    try{
+      var base=decodeURIComponent((a.pathname||'').split('/').pop()||'');
+      if(base) return base;
+    }catch(e){}
+    return 'file.mp3';
+  }
+  function ready(){
+    if(!('serviceWorker' in navigator)) return Promise.resolve(false);
+    if(navigator.serviceWorker.controller) return Promise.resolve(true);
+    return navigator.serviceWorker.register(SW,{scope:'./'})
+      .then(function(){ return navigator.serviceWorker.ready; })
+      .then(function(){ return true; })
+      .catch(function(){ return false; });
+  }
+  function pull(url,name){
+    var f=document.createElement('iframe');
+    f.style.display='none'; f.setAttribute('aria-hidden','true');
+    f.src='./__onefile?direct='+enc(url)+'&name='+enc(name||'file.mp3');
+    document.body.appendChild(f);
+  }
+  function go(url,name){
+    ready().then(function(ok){
+      if(ok){ pull(url,name); return; }
+      var a=document.createElement('a');
+      a.href=url; a.target='_blank'; a.rel='noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
+    });
+  }
+  window.DL={go:go,pull:pull};
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
+    if(!a || a.hasAttribute('data-nodl')) return;
+    if(!a.hasAttribute('download')) return;          /* only links that already mean "download" */
+    var u;
+    try{ u=new URL(a.href,location.href); }catch(err){ return; }
+    if(u.origin===location.origin) return;           /* same origin: the browser handles it */
+    e.preventDefault();
+    go(u.href, nameOf(a));
+  },true);
+})();
