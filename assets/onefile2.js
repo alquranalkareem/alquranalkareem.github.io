@@ -74,6 +74,15 @@
       return base+'full-'+q.br+'.mp3';
     }catch(e){ return null; }
   }
+  /* low quality lives on GitHub Releases: one click, the browser's own download manager */
+  var REL={
+    'عبد الباسط عبد الصمد':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-abdulbasit-low/quran-kareem-kamel-abdulbasit-mp3-893mb.mp3',
+    'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-minshawi-32/quran-kareem-kamel-minshawi-mp3-414mb.mp3',
+    'محمود خليل الحصري':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-husary-low/quran-kareem-kamel-husary-mp3-612mb.mp3',
+    'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-sudais-low/quran-kareem-kamel-sudais-mp3-606mb.mp3',
+    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-low/quran-kareem-kamel-muaiqly-mp3-604mb.mp3'
+  };
+  function relFor(){ return REL[(window.QP||{}).reciter]||null; }
   function sizeFor(q){ return (window.__sz||{})[q.br]||0; }
   function titleFor(q,sz){
     var r=(window.QP&&window.QP.reciter)?window.QP.reciter:'';
@@ -309,7 +318,7 @@
       +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية</button>'
       +'<a class="ofl" data-q="0" href="'+(mergedUrl(hi)||'#')+'" target="_blank" rel="noopener">رابط مباشر — '+titleFor(hi,0)+'</a>'
       +'<button class="ofopt" data-q="1" title="'+ar(lo.br)+' كيلوبت">جودة أقل</button>'
-      +'<a class="ofl" data-q="1" href="'+(mergedUrl(lo)||'#')+'" target="_blank" rel="noopener">رابط مباشر — '+titleFor(lo,0)+'</a>'
+      +'<a class="ofl" data-q="1" href="'+(relFor()||mergedUrl(lo)||'#')+'" target="_blank" rel="noopener">رابط مباشر — '+titleFor(lo,0)+'</a>'
       +'<div class="ofst"></div>'
       +'<button class="ofx">إلغاء</button></div>';
     document.body.appendChild(m);
@@ -322,6 +331,15 @@
         m.querySelectorAll('.ofopt').forEach(function(x){x.disabled=true;});
         var q=b.getAttribute('data-q')==='1'?lo:hi;
         var mu=mergedUrl(q);
+        var rel=(q===lo)?relFor():null;
+        if(rel){
+          var ra=document.createElement('a');
+          ra.href=rel; ra.rel='noopener';
+          document.body.appendChild(ra); ra.click();
+          setTimeout(function(){ if(ra.parentNode) ra.parentNode.removeChild(ra); },5000);
+          st.textContent='التحميل بدأ في المتصفح…';
+          return;
+        }
         if(mu){
           st.textContent='بيبدأ التحميل…';
           if(window.Blob&&window.URL&&window.URL.createObjectURL){ saveBlob(q,mu,st,(q===lo?'جودة أقل':'جودة عالية')); return; }
