@@ -13,30 +13,48 @@
     var u=(q.unit||'').indexOf('م.ب')>=0?'ميجا':'جيجا';
     return ar(q.total)+' '+u;
   }
-  async function measure(q){
-    var m=mergedUrl(q);
-    if(m){
-      try{
-        var r0=await fetch(m,{method:'HEAD',mode:'cors'});
-        if(r0.ok){
-          var n=parseInt(r0.headers.get('Content-Length')||'0',10);
-          if(n>0) return n;
-        }
-      }catch(e){}
-    }
-    var t=0, urls=q.parts.map(function(p){return p.url;}), i=0, CONC=6;
-    async function worker(){
-      while(i<urls.length){
-        var u=urls[i++];
-        try{
-          var r=await fetch(u,{method:'HEAD',mode:'cors'});
-          if(r.ok) t+=parseInt(r.headers.get('Content-Length')||'0',10)||0;
-        }catch(e){}
-      }
+  function headSize(u,ms){
+    return new Promise(function(res){
+      var done=false, ac=(typeof AbortController!=='undefined')?new AbortController():null;
+      var to=setTimeout(function(){ if(done) return; done=true; try{ if(ac) ac.abort(); }catch(e){} res(0); },ms||9000);
+      var opt={method:'HEAD',mode:'cors'}; if(ac) opt.signal=ac.signal;
+      fetch(u,opt).then(function(r){
+        if(done) return; done=true; clearTimeout(to);
+        var n=r.ok?(parseInt(r.headers.get('Content-Length')||'0',10)||0):0;
+        res(n>0?n:0);
+      }).catch(function(){ if(done) return; done=true; clearTimeout(to); res(0); });
+    });
+  }
+  function sumParts(urls){
+    var t=0, i=0, CONC=6;
+    function worker(){
+      if(i>=urls.length) return Promise.resolve();
+      var u=urls[i++];
+      return fetch(u,{method:'HEAD',mode:'cors'}).then(function(r){
+        if(r.ok) t+=parseInt(r.headers.get('Content-Length')||'0',10)||0;
+      }).catch(function(){}).then(worker);
     }
     var ws=[]; for(var k=0;k<CONC;k++) ws.push(worker());
-    await Promise.all(ws);
-    return t;
+    return Promise.all(ws).then(function(){ return t; });
+  }
+  async function measure(q){
+    var t=await sumParts(q.parts.map(function(p){return p.url;}));
+    if(t>0) return t;
+    var m=mergedUrl(q);
+    if(m) return await headSize(m,9000);
+    return 0;
+  }
+  /* show the parts total at once (it equals the merged size for our byte-joined files),
+     then replace it with the exact archive file size when the HEAD lands */
+  function label(btn,lbl,q){
+    var exact=false;
+    sumParts(q.parts.map(function(p){return p.url;})).then(function(t){
+      if(t>0 && !exact) btn.textContent=lbl+' \u2014 '+fmtSize(t);
+    });
+    var m=mergedUrl(q);
+    if(m) headSize(m,9000).then(function(n){
+      if(n>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n); }
+    });
   }
   function mergedUrl(q){
     try{
@@ -155,14 +173,7 @@
     var st=m.querySelector('.ofst');
     var hiBtn=m.querySelector('.ofopt[data-q="0"]'), loBtn=m.querySelector('.ofopt[data-q="1"]');
     var hiLbl=hiBtn.textContent, loLbl=loBtn.textContent;
-    Promise.all([
-      Promise.race([measure(hi), new Promise(function(r){setTimeout(function(){r(0);},15000);})]),
-      Promise.race([measure(lo), new Promise(function(r){setTimeout(function(){r(0);},15000);})])
-    ]).then(function(sz){
-      if(!m.parentNode) return;
-      if(sz[0]) hiBtn.textContent=hiLbl+' — '+fmtSize(sz[0]);
-      if(sz[1]) loBtn.textContent=loLbl+' — '+fmtSize(sz[1]);
-    });
+    label(hiBtn,hiLbl,hi); label(loBtn,loLbl,lo);
     m.querySelectorAll('.ofopt').forEach(function(b){
       b.addEventListener('click',function(){
         m.querySelectorAll('.ofopt').forEach(function(x){x.disabled=true;});
