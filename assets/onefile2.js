@@ -366,13 +366,26 @@
         }
         if(mu){
           st.textContent='بيبدأ التحميل…';
-          if(window.Blob&&window.URL&&window.URL.createObjectURL){ saveBlob(q,mu,st,(q===lo?'جودة أقل':'جودة عالية')); return; }
-          if(window.showSaveFilePicker){ saveMerged(q,mu,st); return; }
-          var a=document.createElement('a');
-          a.href=mu; a.target='_blank'; a.rel='noopener';
-          document.body.appendChild(a); a.click();
-          setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
-          st.innerHTML='المتصفح ده مش بيدعم الحفظ المباشر، فاتفتح الرابط في تاب جديد — احفظه من هناك.';
+          watchProgress(st);
+          __progress=false;
+          /* hand the stream to the browser's download manager at once: a plain navigation to the
+             worker URL becomes a download, so it keeps going after the page changes or closes */
+          function go(){
+            st.textContent='التحميل بدأ في التنزيلات.';
+            location.href='./__onefile?direct='+encodeURIComponent(mu)+'&name='+encodeURIComponent(nameFor(q));
+          }
+          if(navigator.serviceWorker&&navigator.serviceWorker.controller){ go(); return; }
+          ensureSW().then(function(ok){
+            if(ok){ go(); return; }
+            throw new Error('sw-not-controlling');
+          }).catch(function(){
+            if(window.showSaveFilePicker){ saveMerged(q,mu,st); return; }
+            var a=document.createElement('a');
+            a.href=mu; a.target='_blank'; a.rel='noopener';
+            document.body.appendChild(a); a.click();
+            setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
+            st.textContent='فتحنا الرابط المباشر في تاب جديد.';
+          });
           return;
         }
         save(q, st);
