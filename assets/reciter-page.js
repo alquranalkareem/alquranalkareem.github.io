@@ -392,6 +392,14 @@
       dlPick=have[0].id; paintPick();
     }).catch(function(){ if(tok===DLTOK) dlNoteEl.textContent='تعذر قراءة أحجام الملفات — جرّب تاني.'; });
   }
+  /* file name the visitor sees: <السورة> — <الشيخ> */
+  function dlName(n,tier){
+    var s=sInfo(n)||[];
+    var who=(rec&&rec.n)?rec.n:'';
+    var base=(s[0]||pad(n,3))+(who?' — '+who:'');
+    if(tier&&tier.id!=='orig') base+=' — '+tier.id+'k';
+    return base+'.mp3';
+  }
   function runDownload(){
     if(!dlPick) return;
     var d=dlData[dlPick]; if(!d) return;
@@ -399,29 +407,22 @@
     if(!tier) return;
     var ns=(dlNowEl.getAttribute('data-ns')||'').split(',').filter(Boolean).map(Number);
     if(ns.length===1){
-      var n=ns[0], s=sInfo(n);
-      var big=d.size>80*1024*1024;
-      dlNoteEl.textContent = big ? ('الملف كبير ('+fmtSize(d.size)+') — هيفتح في تاب جديد عشان ميهنّجش المتصفح.') : 'جارٍ تحميل الملف…';
-      saveUrl(tierUrl(n,tier), pad(n,3)+' - '+s[0]+tier.ext,
+      var n=ns[0];
+      dlNoteEl.textContent='جارٍ تحميل الملف…';
+      saveUrl(tierUrl(n,tier), dlName(n,tier),
         function(){ DLTOK++; dlm.classList.remove('on'); },
         function(){ dlNoteEl.textContent='تعذر تحميل الملف — جرّب تاني.'; });
     }else{
-      if(!window.JSZip){ dlNoteEl.textContent='مكتبة الضغط مش محمّلة — جرّب تحميل سورة واحدة.'; return; }
-      dlNoteEl.textContent='جارٍ تجهيز ZIP لـ'+ar(ns.length)+' سورة…';
+      /* one file per surah through the download manager — no archive built in the page */
+      dlNoteEl.textContent='بنبدأ تنزيل '+ar(ns.length)+' سورة — كل سورة ملف لوحدها في التنزيلات.';
       dlNowEl.disabled=true;
-      var zip=new JSZip(), ok=0;
-      Promise.all(ns.map(function(n){
-        return fetch(tierUrl(n,tier)).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){
-          zip.file(pad(n,3)+' - '+sInfo(n)[0]+tier.ext, b); ok++;
-        }).catch(function(){});
-      })).then(function(){ return zip.generateAsync({type:'blob'}); })
-      .then(function(blob){
-        saveBlob(blob,'quran-'+pad(ns.length,2)+'-surahs-'+tier.id+'.zip');
-        dlNowEl.disabled=false;
-        DLTOK++; dlm.classList.remove('on');
-      }).catch(function(){ dlNoteEl.textContent='تعذر تجهيز ZIP — جرّب تاني.'; dlNowEl.disabled=false; });
+      ns.forEach(function(n,i){
+        setTimeout(function(){ dlNav(tierUrl(n,tier), dlName(n,tier)); }, i*1200);
+      });
+      setTimeout(function(){ dlNowEl.disabled=false; DLTOK++; dlm.classList.remove('on'); }, Math.max(2000, ns.length*1200+600));
     }
   }
+
   document.getElementById('dlNow').addEventListener('click',runDownload);
   document.getElementById('dlCancel').addEventListener('click',function(){ DLTOK++; dlm.classList.remove('on'); });
   dlm.addEventListener('click',function(e){ if(e.target===dlm){ DLTOK++; dlm.classList.remove('on'); } });
