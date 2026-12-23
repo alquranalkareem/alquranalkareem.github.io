@@ -79,7 +79,7 @@
     if(!window.QP||!window.QP.qualities||!window.QP.qualities.length) return;
     var hi=window.QP.qualities[0], lo=window.QP.qualities[1]||window.QP.qualities[0];
     var m=document.createElement('div'); m.className='ofmenu';
-    m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف واحد</h4>'
+    m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
       +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية — '+sizeLabel(hi)+'</button>'
       +'<button class="ofopt" data-q="1" title="'+ar(lo.br)+' كيلوبت">جودة أقل — '+sizeLabel(lo)+'</button>'
       +'<div class="ofst"></div><button class="ofx">إلغاء</button></div>';
