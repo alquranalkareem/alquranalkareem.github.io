@@ -14,7 +14,7 @@
   function params(R,size){
     var b=R*0.045*(size||1);
     /* minOut = أرضية ثابتة بره الصورة: الموجة ما بتنزلش تحتها أبدًا مهما كان الصوت واطي */
-    return {base:b, wave:b*1.45, minOut:b*1.15, lv:null, lmean:0};
+    return {base:b, wave:b*1.45, minOut:b*1.6, lv:null, lmean:0};
   }
 
   /* ===== نفس محرّك الأعمدة (bars-core) لكن بنسخة داخلية بمقاس NB =====
