@@ -112,3 +112,10 @@ body.rcp .dtxt{margin-top:34px!important}
 /* زرار التشغيل بقى في النص بس — اتشال من الصف السفلي، والصف بقى ٥ أزرار متساوية ومتمركزة */
 body.rcp .dctl #dpPlay{display:none!important}
 body.rcp .dock .dctl{grid-template-columns:repeat(5,1fr)!important}
+
+/* tap-focus fix: kill the UA (blue) focus ring on player controls for touch
+   pointers only; keyboard focus rings stay on desktop (hover:hover) */
+@media (hover:none) and (pointer:coarse){
+  body.rcp .dpbig:focus, body.rcp .pl:focus, body.rcp .bigplay:focus,
+  body.rcp .sbtn:focus, body.rcp input[type=range]:focus{outline:none!important}
+}
