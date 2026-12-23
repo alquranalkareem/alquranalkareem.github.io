@@ -169,11 +169,25 @@
         var q=b.getAttribute('data-q')==='1'?lo:hi;
         var mu=mergedUrl(q);
         if(mu){
-          var a=document.createElement('a');
-          a.href=mu; a.download=nameFor(q); a.rel='noopener'; a.target='_blank';
-          document.body.appendChild(a); a.click();
-          setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
-          st.textContent='بيتحمّل من الرابط المباشر…';
+          st.textContent='بيبدأ التحميل…';
+          watchProgress(st);
+          navigator.serviceWorker.register('./sw-onefile.js',{scope:'./'})
+            .then(function(){return navigator.serviceWorker.ready;})
+            .then(function(){
+              var u='./__onefile?direct='+encodeURIComponent(mu)+'&name='+encodeURIComponent(nameFor(q));
+              var a=document.createElement('a');
+              a.href=u; a.download=nameFor(q); a.rel='noopener';
+              document.body.appendChild(a); a.click();
+              setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
+              st.textContent='التحميل بدأ في المتصفح…';
+            })
+            .catch(function(){
+              var a=document.createElement('a');
+              a.href=mu; a.download=nameFor(q); a.rel='noopener'; a.target='_blank';
+              document.body.appendChild(a); a.click();
+              setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
+              st.textContent='بيتحمّل من الرابط المباشر…';
+            });
           return;
         }
         save(q, st);
@@ -183,6 +197,9 @@
   }
   function boot(){
     css();
+    /* the legacy note under the button shows a stale stored size - hide it */
+    var note=document.getElementById('rMergeNote');
+    if(note){ note.textContent=''; note.style.display='none'; }
     var btn=document.getElementById('rMerge');
     if(btn){
       btn.style.display='';
