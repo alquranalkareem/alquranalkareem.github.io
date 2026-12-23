@@ -14,7 +14,7 @@
   function params(R,size){
     var b=R*0.045*(size||1);
     /* minOut = أرضية ثابتة بره الصورة: الموجة ما بتنزلش تحتها أبدًا مهما كان الصوت واطي */
-    return {base:b, wave:b*1.45, minOut:b*0.95, lv:null, lmean:0};
+    return {base:b, wave:b*1.45, minOut:b*1.15, lv:null, lmean:0};
   }
 
   /* ===== نفس محرّك الأعمدة (bars-core) لكن بنسخة داخلية بمقاس NB =====
@@ -98,9 +98,6 @@
       g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,
                       p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]);
     }
-    var a0=-Math.PI/2;
-    g.lineTo(cx+Math.cos(a0)*R,cy+Math.sin(a0)*R);
-    g.arc(cx,cy,R,a0,a0+2*Math.PI,false);
     g.closePath();
   }
 
@@ -156,12 +153,13 @@
     for(var s=0;s<S.length;s++) cg.addColorStop(S[s][0],S[s][1]);
     var cap=opts.cap||null;
     var bA=Math.max(1.2,R*0.035)*bs2, bB=Math.max(0.6,R*0.014)*bs2;
-    g.save(); g.fillStyle=cg;
+    g.save(); g.strokeStyle=cg;
+    g.lineWidth=Math.max(1.2,p.base*0.85); g.lineJoin='round'; g.lineCap='round';
     g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
     g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.72;
-    bandPath(g,cx,cy,R,p,rot,cap); g.fill();
+    bandPath(g,cx,cy,R,p,rot,cap); g.stroke();
     g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=0.98;
-    bandPath(g,cx,cy,R,p,rot,cap); g.fill();
+    bandPath(g,cx,cy,R,p,rot,cap); g.stroke();
     g.restore();
     /* قطع الداخل: الموجة تبدأ من حرف الصورة بالظبط */
     g.save(); g.globalCompositeOperation='destination-out';
