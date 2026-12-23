@@ -21,9 +21,11 @@
   function band(g,cx,cy,R,p,vals,N,ph,k){
     /* حرف منتظم: موجة ساين واحدة بسعة ثابتة وقمم متساوية، بتلف ببطء.
        مفيش رشّة ولا توافقيات ولا أي عشوائية — ومفيش تضخّم مع الصوت. */
-    var M=Math.max(N,216), pts=[], i, a, r, wv=p.wave||0;
+    var M=Math.max(N,216), pts=[], i, a, r;
+    var wv=(p.wave||0)*(0.45+0.55*Math.min(1,Math.max(0,p.lvl||0)));
     for(i=0;i<M;i++){
       a=-Math.PI/2+i*2*Math.PI/M;
+      /* نبضة واضحة في سعة الموج مع مستوى الصوت (٤٥٪ → ١٠٠٪ من السعة) */
       r=R+p.base*k+wv*Math.sin(LOBES*a+ph*0.12);
       if(r<R+0.5) r=R+0.5;
       pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
@@ -46,7 +48,7 @@
     opts=opts||{};
     var p=params(R, opts.size||1);
     var L=0,i; for(i=0;i<N;i++) L+=(vals[i]||0); L=L/N; if(L<0) L=0; if(L>1) L=1;
-    var k=1+PULSE*L;
+    var k=1+PULSE*L; p.lvl=L;
     var bs=opts.bandScale||1;
     if(bs!==1) p={base:p.base*bs, amp:p.amp*bs, rip:p.rip*bs, wave:p.wave*bs};
     var bs2=opts.blurScale||1;
