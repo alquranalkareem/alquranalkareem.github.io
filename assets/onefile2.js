@@ -376,11 +376,10 @@
         var mu=mergedUrl(q);
         var rel=(q===lo)?relFor():relHiFor(q);
         if(rel){
-          var ra=document.createElement('a');
-          ra.href=rel; ra.rel='noopener';
-          document.body.appendChild(ra); ra.click();
-          setTimeout(function(){ if(ra.parentNode) ra.parentNode.removeChild(ra); },5000);
-          st.textContent='التحميل بدأ في المتصفح…';
+          /* same tab: the browser turns this navigation into a download and the page stays put,
+             so no empty tab is left behind and the transfer is owned by the download manager */
+          st.textContent='التحميل بدأ في التنزيلات.';
+          location.href=rel;
           return;
         }
         if(mu){
@@ -415,10 +414,8 @@
         var q=b.getAttribute('data-q')==='1'?lo:hi;
         var u=(q===lo)?(relFor()||mergedUrl(lo)):(relHiFor(q)||mergedUrl(hi));
         if(!u){ st.textContent='الرابط المباشر لسه مش جاهز.'; return; }
-        var a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener';
-        document.body.appendChild(a); a.click();
-        setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
-        st.textContent='فتحنا الرابط المباشر في تاب جديد.';
+        st.textContent='التحميل بدأ في التنزيلات.';
+        location.href=u;
       });
     });
     m.querySelector('.ofx').addEventListener('click',function(){m.remove();});
