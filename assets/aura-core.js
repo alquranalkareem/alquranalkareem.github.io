@@ -9,14 +9,11 @@
   function radius(w){ return GOLD_RATIO*(1.19048*w-2.381); }
   /* حجم الحلقة ×3 (طلب صاحب الموقع، ٢٣ ديسمبر ٢٠٢٦): نفس نسب الحلقة القديمة مضروبة في ٣.
      base 0.135R = أرضية الحلقة، amp بيتحرك مع الصوت، wave = تموّج حواف الموج. */
-  var SIZE=3, LOBES=9;
-  function params(R){
-    return {
-      base:R*0.045*SIZE,   /* سماكة ثابتة = ٣ أضعاف القديمة */
-      amp:0,               /* مفيش تضخّم لكل بِن صوتي — ده اللي كان بيعمل شكل عشوائي */
-      rip:0,
-      wave:R*0.10          /* موجة واحدة منتظمة: قمم متساوية وسعة ثابتة */
-    };
+  var LOBES=9;
+  /* size = مضاعف الحجم الأصلي (base الأصلي = 0.045R). الكارت ٤× والمشغّل ٢×. */
+  function params(R,size){
+    var b=R*0.045*(size||1);
+    return {base:b, amp:0, rip:0, wave:b*0.74};
   }
   /* النبض: مستوى الصوت بيرفع سماكة الحلقة (نبضة واضحة، مش رجفة 1px)
      k من 1 لـ 1.9 → أقصى بروز 0.0876R×1.9 = 0.166R */
@@ -47,7 +44,7 @@
   var STOPS_LIGHT=[[0,'#0B7A5C'],[0.14,'#35E0D0'],[0.28,'#17C97C'],[0.42,'#BFF7F2'],[0.56,'#0B7A5C'],[0.70,'#35E0D0'],[0.84,'#7FF3E6'],[1,'#0B7A5C']];
   function paint(g,cv,cx,cy,R,vals,N,ph,rot,opts){
     opts=opts||{};
-    var p=params(R);
+    var p=params(R, opts.size||1);
     var L=0,i; for(i=0;i<N;i++) L+=(vals[i]||0); L=L/N; if(L<0) L=0; if(L>1) L=1;
     var k=1+PULSE*L;
     var bs=opts.bandScale||1;
@@ -89,5 +86,5 @@
     g.restore();
   }
   window.QAura={STOPS:STOPS,STOPS_LIGHT:STOPS_LIGHT,radius:radius,params:params,paint:paint,
-    maxOuter:function(R){var p=params(R);return R+(p.base+p.amp+p.rip+p.wave)*KMAX;}};
+    maxOuter:function(R,size){var p=params(R,size);return R+(p.base+p.amp+p.rip+p.wave)*KMAX;}};
 })();
