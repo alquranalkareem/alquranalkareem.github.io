@@ -193,19 +193,11 @@
     }
     function start(){ if(raf){ cancelAnimationFrame(raf); raf=0; } primeAudio(); try{ if(actx&&actx.state==='suspended') actx.resume().then(attachAnalyser,function(){}); }catch(e){} cv.classList.add('on'); size(); if(!raf) raf=requestAnimationFrame(frame); }
     /* الهالة ظاهرة دايمًا كحلقة ساكنة، وبتلف وتتنبض بس وقت التشغيل */
-    /* وقت الوقفة: موجة تنفّس هادية بدل الحلقة المسطحة */
-    function idleFrame(){
-      raf=0; if(!au.paused) return;
-      for(var i=0;i<N;i++){ vals[i]=0.20+0.32*Math.pow(0.5+0.5*Math.sin(ph*0.9+i*0.26),2); }
-      restMode=false; draw(size()); ph+=0.020; rot+=0.004;
-      raf=requestAnimationFrame(idleFrame);
-    }
-    function idle(){ restMode=false; cv.classList.add('on'); if(!raf) raf=requestAnimationFrame(idleFrame); }
-    function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } barsFlat(); idle(); }
+    /* وقت الوقفة: الحلقة تختفي خالص */
+    function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } cv.classList.remove('on'); barsFlat();
+      setTimeout(function(){ if(au.paused){ var gg=cv.getContext('2d'); if(gg) gg.clearRect(0,0,cv.width,cv.height); } },420); }
     au.addEventListener('play',start);
     au.addEventListener('playing',primeAudio); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
-    /* الحلقة بتبدأ بت نفّس من أول ما الصفحة تفتح، مش بعد أول تشغيل */
-    try{ if(au.paused) idle(); }catch(e){}
     window.addEventListener('resize',function(){ curW=0; if(!au.paused) draw(size()); });
   });
 })();

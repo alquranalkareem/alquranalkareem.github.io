@@ -729,7 +729,6 @@
     window.addEventListener('resize',function(){ place(); if(!au.paused) draw(); });
     window.addEventListener('load',place);
     place();
-    setTimeout(function(){ if(au.paused) stop(); }, 400);
     function initAudio(){
       if(actx) return;
       /* جراف صوت واحد للصفحة كلها. شريط المستويات هو اللي بيعمل الـcontext والمحلّل
@@ -775,17 +774,11 @@
       cv.classList.add('on');
       if(!raf) raf=requestAnimationFrame(frame);
     }
-    /* وقت الوقفة: موجة تنفّس هادية — الحلقة ما بتختفيش وما بتبقاش دايرة مسطحة */
-    function idleFrame(){
-      raf=0; if(!au.paused) return;
-      var i; for(i=0;i<N;i++){ vals[i]=0.20+0.32*Math.pow(0.5+0.5*Math.sin(ph*0.9+i*0.26),2); }
-      restMode=false; draw(); ph+=0.020; rot+=0.004;
-      raf=requestAnimationFrame(idleFrame);
-    }
+    /* وقت الوقفة: الحلقة تختفي خالص — مفيش دايرة مسطحة ولا حركة */
     function stop(){
       if(raf){ cancelAnimationFrame(raf); raf=0; }
-      cv.classList.add('on'); restMode=false;
-      if(!raf) raf=requestAnimationFrame(idleFrame);
+      cv.classList.remove('on');
+      setTimeout(function(){ if(g&&au.paused){ g.clearRect(0,0,cv.width,cv.height); } },420);
     }
     au.addEventListener('play',start); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
     window.__wring={real:function(){return real}, playing:function(){return !au.paused}, levels:function(){return vals.slice(0)}, peak:function(){return Math.round(lvl*1000)/1000}, level:function(){return Math.round(lvl*1000)/1000}, cost:function(){return cn?Math.round(ct/cn*100)/100:0}};
