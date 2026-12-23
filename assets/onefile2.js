@@ -111,6 +111,7 @@
   };
   function relFor(){ return REL[(window.QP||{}).reciter]||null; }
   function relHiFor(q){
+    if(q&&q.rel) return q.rel;
     var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
     if(q.br!==top) return null;
     return RELHI[(window.QP||{}).reciter]||null;
@@ -226,7 +227,29 @@
   function open(){
     if(!window.QP||!window.QP.qualities||!window.QP.qualities.length) return;
     var hi=window.QP.qualities[0], lo=window.QP.qualities[1]||window.QP.qualities[0];
+    var single=!!(window.QP.single||window.QP.qualities.length===1);
     var m=document.createElement('div'); m.className='ofmenu';
+    if(single){
+      var sz=(hi.total?ar(hi.total)+' '+(hi.unit||''):'');
+      m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
+        +'<div style="font-size:12.5px;color:#4d5f54;text-align:center;margin:0 0 6px">'+sz+'</div>'
+        +'<button class="ofopt" data-q="0" type="button">تحميل المصحف كاملًا — جودة المصدر</button>'
+        +'<button class="ofl" data-q="0" type="button">رابط مباشر — جودة المصدر</button>'
+        +'<div class="ofst"></div>'
+        +'<button class="ofx">إلغاء</button></div>';
+      document.body.appendChild(m);
+      var st1=m.querySelector('.ofst');
+      m.querySelectorAll('.ofopt,.ofl').forEach(function(b){
+        b.addEventListener('click',function(){
+          var u=relHiFor(hi)||mergedUrl(hi);
+          if(!u){ st1.textContent='الرابط لسه مش جاهز.'; return; }
+          st1.textContent='التحميل بدأ في التنزيلات.';
+          location.href=u;
+        });
+      });
+      m.querySelector('.ofx').addEventListener('click',function(){m.remove();});
+      return;
+    }
     m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
       +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية</button>'
       +'<button class="ofl" data-q="0" type="button">رابط مباشر — جودة عالية</button>'
@@ -278,7 +301,7 @@
     m.querySelectorAll('.ofl').forEach(function(b){
       b.addEventListener('click',function(){
         var q=b.getAttribute('data-q')==='1'?lo:hi;
-        var u=(q===lo)?(relFor()||mergedUrl(lo)):(relHiFor(q)||mergedUrl(hi));
+        var u=relHiFor(q)||((q===lo)?(relFor()||mergedUrl(lo)):mergedUrl(hi));
         if(!u){ st.textContent='الرابط المباشر لسه مش جاهز.'; return; }
         st.textContent='التحميل بدأ في التنزيلات.';
         location.href=u;
