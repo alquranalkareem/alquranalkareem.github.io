@@ -302,21 +302,23 @@
      Content-Disposition: attachment and the page navigates to that URL, so the browser's
      download manager owns the transfer (no blob, no save dialog, survives leaving the page) */
   function dlNav(u,name){
-    /* a hidden frame: the worker's response carries Content-Disposition: attachment, so the
-       browser's download manager takes the file and this page is never navigated */
-    function go(){
-      var a=document.createElement('a');
-      a.href='./__onefile?direct='+encodeURIComponent(u)+'&name='+encodeURIComponent(name||'surah.mp3');
-      a.download=name||'surah.mp3'; a.rel='noopener';
+    /* a surah is a few MB: fetch it and save from a blob url, which is the path that works on
+       Android Chrome. Big files never come through here. */
+    var nm=name||'surah.mp3';
+    function openTab(){ var a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener';
+      document.body.appendChild(a); a.click(); setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000); }
+    if(!window.fetch||!window.URL||!URL.createObjectURL){ openTab(); return; }
+    fetch(u,{mode:'cors'}).then(function(r){
+      if(!r.ok) throw new Error('http '+r.status);
+      var cl=+r.headers.get('content-length')||0;
+      if(cl>80*1024*1024) throw new Error('big');
+      return r.blob();
+    }).then(function(b){
+      var o=URL.createObjectURL(b), a=document.createElement('a');
+      a.href=o; a.download=nm; a.rel='noopener';
       document.body.appendChild(a); a.click();
-      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },10000);
-    }
-    if(navigator.serviceWorker&&navigator.serviceWorker.controller){ go(); return; }
-    if(!('serviceWorker' in navigator)){ window.open(u,'_blank','noopener'); return; }
-    navigator.serviceWorker.register('./sw-onefile.js?v=3',{scope:'./'})
-      .then(function(){ return navigator.serviceWorker.ready; })
-      .then(go)
-      .catch(function(){ window.open(u,'_blank','noopener'); });
+      setTimeout(function(){ URL.revokeObjectURL(o); if(a.parentNode) a.parentNode.removeChild(a); },60000);
+    }).catch(function(){ openTab(); });
   }
   function saveUrl(u,name,onDone,onFail){
     dlNav(u,name);

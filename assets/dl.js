@@ -35,16 +35,30 @@
     document.body.appendChild(a); a.click();
     setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },10000);
   }
-  function go(url,name){
-    if(navigator.serviceWorker&&navigator.serviceWorker.controller){ pull(url,name); return; }
-    ready().then(function(ok){
-      if(ok){ pull(url,name); return; }
-      var a=document.createElement('a');
-      a.href=url; a.target='_blank'; a.rel='noopener';
-      document.body.appendChild(a); a.click();
-      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
-    });
+  function openTab(url){
+    var a=document.createElement('a');
+    a.href=url; a.target='_blank'; a.rel='noopener';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
   }
+  /* small files: fetch, then save from a blob url. This is the path that already works on
+     Android Chrome, and a surah is only a few MB, so the file never sits in memory long.
+     Anything big goes straight to the browser so memory stays flat. */
+  function blobSave(url,name){
+    if(!window.fetch||!window.URL||!URL.createObjectURL){ openTab(url); return; }
+    fetch(url,{mode:'cors'}).then(function(r){
+      if(!r.ok) throw new Error('http '+r.status);
+      var cl=+r.headers.get('content-length')||0;
+      if(cl>80*1024*1024) throw new Error('big');
+      return r.blob();
+    }).then(function(b){
+      var o=URL.createObjectURL(b), a=document.createElement('a');
+      a.href=o; a.download=name||'file.mp3'; a.rel='noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(o); if(a.parentNode) a.parentNode.removeChild(a); },60000);
+    }).catch(function(){ openTab(url); });
+  }
+  function go(url,name){ blobSave(url,name); }
   window.DL={go:go,pull:pull};
   try{ ready(); }catch(e){}
   document.addEventListener('click',function(e){
