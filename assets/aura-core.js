@@ -129,6 +129,11 @@
       lv[j]=c?m/c:0; sum+=lv[j];
     }
     p.lmean=LOBES?sum/LOBES:0;
+    /* كل محيط الدايرة يتفاعل: كل قمة بتتقاس على أقوى قمة (مش على الصفر)،
+       فأي ناحية فيها صوت بتبان، والناحية الأهدى بتفضل بتتحرك معاها بنسبة */
+    var lmax=0;
+    for(j=0;j<LOBES;j++){ if(lv[j]>lmax) lmax=lv[j]; }
+    if(lmax>1e-4){ for(j=0;j<LOBES;j++){ var rr=lv[j]/lmax; if(rr<0.12) rr=0.12; lv[j]=rr; } }
     /* تنعيم الحركة (attack/release): الصعود أسرع من النزول، مفيش قفزات بين الفريمات */
     var skey=String(opts.size||1), S=smooth[skey];
     if(!S||!S.init){ S=smooth[skey]={lv:lv.slice(),lmean:p.lmean,init:true}; }
