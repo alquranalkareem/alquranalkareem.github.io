@@ -298,10 +298,20 @@
     a.href=o; a.download=name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(o); },6000);
   }
-  /* official download path: a plain navigation to the file, so the browser's download
-     manager owns the transfer and the page stays put — no blob, no save dialog */
+  /* official download path: the service worker re-serves the file with
+     Content-Disposition: attachment and the page navigates to that URL, so the browser's
+     download manager owns the transfer (no blob, no save dialog, survives leaving the page) */
+  function dlNav(u,name){
+    function go(){ location.href='./__onefile?direct='+encodeURIComponent(u)+'&name='+encodeURIComponent(name||'surah.mp3'); }
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller){ go(); return; }
+    if(!('serviceWorker' in navigator)){ window.open(u,'_blank','noopener'); return; }
+    navigator.serviceWorker.register('./sw-onefile.js?v=3',{scope:'./'})
+      .then(function(){ return navigator.serviceWorker.ready; })
+      .then(go)
+      .catch(function(){ window.open(u,'_blank','noopener'); });
+  }
   function saveUrl(u,name,onDone,onFail){
-    location.href=u;
+    dlNav(u,name);
     if(onDone) onDone();
   }
   function head(url){
