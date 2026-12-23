@@ -15,7 +15,7 @@
   function params(R,size){
     var b=R*0.045*(size||1);
     /* minOut = أرضية ثابتة بره الصورة: الموجة ما بتنزلش تحتها أبدًا مهما كان الصوت واطي */
-    return {base:b, wave:b*1.25, minOut:b*1.40, gap:b*0.90, lv:null, lmean:0};
+    return {base:b, wave:b*1.90, minOut:b*1.35, gap:b*0.90, lv:null, lmean:0};
   }
 
   /* ===== نفس محرّك الأعمدة (bars-core) لكن بنسخة داخلية بمقاس NB =====
@@ -78,7 +78,7 @@
      خمس موجات بترددات غير متناسبة (٢، ٣، ٥، ٨، ١٣ قمة حوالين الدايرة) بتتراكم مع بعض،
      كل واحدة بسرعة دوران مختلفة — فالنتيجة قمم غير متساوية وحركة بتلف زي موج البحر،
      مش قمم هندسية ثابتة. سعة الموجة في كل اتجاه بتتغذّى من الترددات اللي في نفس الاتجاه. */
-  var HARM=[[2,1.00],[3,0.62],[5,0.36],[8,0.22],[13,0.12]];
+  var HARM=[[2,1.00],[3,0.75],[5,0.50],[8,0.18],[13,0.08]];
   var HSUM=0; for(var hi=0;hi<HARM.length;hi++) HSUM+=HARM[hi][1];
   function waveAt(a,t){
     var s=0;
@@ -96,7 +96,7 @@
     if(!isFinite(v0)) v0=0.12; if(!isFinite(v1)) v1=0.12;
     return v0*(1-fr)+v1*fr;
   }
-  function bandPath(g,cx,cy,R,p,rot,cap,tsec){
+  function outerPts(cx,cy,R,p,rot,cap,tsec){
     var M=300, pts=[], i, a, r;
     var S=p.lv||[], w=p.wave, mo=p.minOut||0;
     var lm=p.lmean||0; if(lm<0) lm=0; if(lm>1) lm=1;
@@ -108,19 +108,30 @@
       var amp=w*(0.28+0.72*v)*grow;
       var wv=waveAt(a,tsec); if(!isFinite(wv)) wv=0;
       var shape=0.5+0.5*wv;
-      shape=Math.pow(shape,1.30);          /* القمم أحدّ شوية من القيعان = إحساس المية */
+      shape=Math.pow(shape,1.45);          /* القمم أحدّ شوية من القيعان = إحساس المية */
       r=R+mo+amp*shape;
       if(!isFinite(r)) r=R+mo;
       if(cap&&r>cap) r=cap;
       if(r<R+mo) r=R+mo;
       pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
     }
+    return pts;
+  }
+  function traceOuter(g,pts){
+    var i,M=pts.length;
     g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
     for(i=1;i<=M;i++){
       var p0=pts[(i-1+M)%M], p1=pts[i%M], p2=pts[(i+1)%M], p3=pts[(i+2)%M];
       g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,
                       p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]);
     }
+  }
+  function crestPath(g,cx,cy,R,p,rot,cap,tsec){
+    traceOuter(g,outerPts(cx,cy,R,p,rot,cap,tsec));
+  }
+  function bandPath(g,cx,cy,R,p,rot,cap,tsec){
+    var pts=outerPts(cx,cy,R,p,rot,cap,tsec);
+    traceOuter(g,pts);
     /* القفل على دايرة داخلية عند R+gap: تعبئة مية حقيقية مع فجوة عن الصورة */
     var gap=(p.gap||0);
     var a0=-Math.PI/2;
@@ -188,6 +199,16 @@
     bandPath(g,cx,cy,R,p,rot,cap,tsec); g.fill();
     g.filter='blur('+bC.toFixed(1)+'px)'; g.globalAlpha=0.90;
     bandPath(g,cx,cy,R,p,rot,cap,tsec); g.fill();
+    /* خط الموجة: لمعة ناعمة على القمم = إحساس سطح المية */
+    g.filter='blur('+Math.max(0.4,R*0.008).toFixed(1)+'px)'; g.globalAlpha=1;
+    g.strokeStyle='rgba(224,255,250,0.50)'; g.lineJoin='round'; g.lineCap='round';
+    g.lineWidth=Math.max(1,R*0.022)*bs2;
+    crestPath(g,cx,cy,R,p,rot,cap,tsec); g.stroke();
+    /* خط موجة تاني جوّه: قمم متراكبة = سطح مية مش دايرة */
+    var p2={base:p.base,wave:p.wave*0.55,minOut:p.minOut*0.72,gap:p.gap,lv:p.lv,lmean:p.lmean};
+    g.strokeStyle='rgba(224,255,250,0.30)';
+    g.lineWidth=Math.max(0.8,R*0.014)*bs2;
+    crestPath(g,cx,cy,R,p2,rot,cap,tsec+0.7); g.stroke();
     g.restore();
     /* قطع الداخل: الموجة تبدأ من حرف الصورة بالظبط */
     g.save(); g.globalCompositeOperation='destination-out';
