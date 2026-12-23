@@ -688,7 +688,7 @@
           var nx=Math.max(br.left,Math.min(pr2.left+pr2.width/2,br.right));
           var ny=Math.max(br.top,Math.min(pr2.top+pr2.height/2,br.bottom));
           capCss=Math.hypot(nx-(pr2.left+pr2.width/2), ny-(pr2.top+pr2.height/2))-2; }
-        window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{stops:window.QAura.STOPS_LIGHT, size:2.5, blurScale:0.8, intensity:true, glint:!restMode, flat:restMode?'#1AA37F':null, flatAlpha:0.9, cap:capCss?capCss*DPR:null, dat:dat});
+        window.QAura.paint(g,cv,cx,cy,R,vals,N,ph,rot,{stops:window.QAura.STOPS_LIGHT, size:2.5, blurScale:0.8, intensity:true, glint:!restMode, flat:null, flatAlpha:0.9, cap:capCss?capCss*DPR:null, dat:dat});
       }
     }
     /* خطوط رفيعة طالعة من الميّة لفوق — لمعة على الموجة، مش حلقة تانية */
@@ -765,6 +765,7 @@
       raf=requestAnimationFrame(frame);
     }
     function start(){
+      if(raf){ cancelAnimationFrame(raf); raf=0; }
       initAudio();
       [200,600,1400,2600].forEach(function(ms){ setTimeout(initAudio,ms); });
       place();   /* إعادة قياس الكانفس لحظة التشغيل — لو الصفحة اتحركت بعد التحميل */
@@ -773,10 +774,17 @@
       cv.classList.add('on');
       if(!raf) raf=requestAnimationFrame(frame);
     }
+    /* وقت الوقفة: موجة تنفّس هادية — الحلقة ما بتختفيش وما بتبقاش دايرة مسطحة */
+    function idleFrame(){
+      raf=0; if(!au.paused) return;
+      var i; for(i=0;i<N;i++){ vals[i]=0.20+0.32*Math.pow(0.5+0.5*Math.sin(ph*0.9+i*0.26),2); }
+      restMode=false; draw(); ph+=0.020; rot+=0.004;
+      raf=requestAnimationFrame(idleFrame);
+    }
     function stop(){
       if(raf){ cancelAnimationFrame(raf); raf=0; }
-      cv.classList.remove('on');
-      setTimeout(function(){ if(g&&au.paused){ g.clearRect(0,0,cv.width,cv.height); } },420);
+      cv.classList.add('on'); restMode=false;
+      if(!raf) raf=requestAnimationFrame(idleFrame);
     }
     au.addEventListener('play',start); au.addEventListener('pause',stop); au.addEventListener('ended',stop);
     window.__wring={real:function(){return real}, playing:function(){return !au.paused}, levels:function(){return vals.slice(0)}, peak:function(){return Math.round(lvl*1000)/1000}, level:function(){return Math.round(lvl*1000)/1000}, cost:function(){return cn?Math.round(ct/cn*100)/100:0}};
