@@ -15,7 +15,7 @@
   function params(R,size){
     var b=R*0.045*(size||1);
     /* minOut = أرضية ثابتة بره الصورة: الموجة ما بتنزلش تحتها أبدًا مهما كان الصوت واطي */
-    return {base:b, wave:b*0.90, minOut:b*1.6, gap:b*0.90, lv:null, lmean:0};
+    return {base:b, wave:b*1.25, minOut:b*1.40, gap:b*0.90, lv:null, lmean:0};
   }
 
   /* ===== نفس محرّك الأعمدة (bars-core) لكن بنسخة داخلية بمقاس NB =====
@@ -108,7 +108,7 @@
       var amp=w*(0.28+0.72*v)*grow;
       var wv=waveAt(a,tsec); if(!isFinite(wv)) wv=0;
       var shape=0.5+0.5*wv;
-      shape=Math.pow(shape,1.15);          /* القمم أحدّ شوية من القيعان = إحساس المية */
+      shape=Math.pow(shape,1.30);          /* القمم أحدّ شوية من القيعان = إحساس المية */
       r=R+mo+amp*shape;
       if(!isFinite(r)) r=R+mo;
       if(cap&&r>cap) r=cap;
@@ -178,15 +178,15 @@
     for(var s=0;s<S.length;s++) cg.addColorStop(S[s][0],S[s][1]);
     var cap=opts.cap||null;
     var tsec=((window.performance&&performance.now)?performance.now():Date.now())/1000;
-    var bA=Math.max(2.6,R*0.115)*bs2, bB=Math.max(1.1,R*0.045)*bs2, bC=Math.max(0.5,R*0.013)*bs2;
+    var bA=Math.max(2.2,R*0.090)*bs2, bB=Math.max(0.9,R*0.030)*bs2, bC=Math.max(0.3,R*0.005)*bs2;
     g.save(); g.fillStyle=cg;
     g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
     /* تلات طبقات: هالة خارجية باهتة (الحواف تختفي بالتدريج) + جسم الموجة + قلب ناعم */
-    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.34;
+    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.30;
     bandPath(g,cx,cy,R,p,rot,cap,tsec); g.fill();
-    g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=0.60;
+    g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=0.55;
     bandPath(g,cx,cy,R,p,rot,cap,tsec); g.fill();
-    g.filter='blur('+bC.toFixed(1)+'px)'; g.globalAlpha=0.86;
+    g.filter='blur('+bC.toFixed(1)+'px)'; g.globalAlpha=0.90;
     bandPath(g,cx,cy,R,p,rot,cap,tsec); g.fill();
     g.restore();
     /* قطع الداخل: الموجة تبدأ من حرف الصورة بالظبط */
