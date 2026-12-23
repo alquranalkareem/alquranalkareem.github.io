@@ -179,6 +179,55 @@
       })
       .catch(function(){ return false; });
   }
+  /* write one archive.org file straight to disk, resuming with Range after any
+     drop, so a long download never ends up short */
+  async function streamToFile(url,write,st,total){
+    var got=0,tries=0,last=0;
+    while(tries<60){
+      try{
+        var hdr={}; if(got>0) hdr['Range']='bytes='+got+'-';
+        var r=await fetch(url,{headers:hdr,mode:'cors'});
+        if(r.status===416) break;
+        if(!r.ok||!r.body) throw new Error('HTTP '+r.status);
+        var rd=r.body.getReader();
+        while(true){
+          var c=await rd.read();
+          if(c.done) break;
+          await write(c.value);
+          got+=c.value.length;
+          if(got-last>4*1024*1024){
+            last=got;
+            st.innerHTML='بيتحفظ… '+fmtSize(got)+(total?' من '+fmtSize(total):'')
+              +'<div class="ofbar"><i style="width:'+(total?Math.min(100,Math.round(got/total*100)):0)+'%"></i></div>';
+          }
+        }
+        break;
+      }catch(e){
+        tries++;
+        st.textContent='انقطع الاتصال، بنكمل من '+fmtSize(got)+'… ('+ar(tries)+')';
+        await new Promise(function(r){setTimeout(r,1500*Math.min(tries,8));});
+      }
+    }
+    return got;
+  }
+  async function saveMerged(q,url,st){
+    var total=0;
+    try{ total=await headSize(url,9000); }catch(e){}
+    if(!window.showSaveFilePicker){
+      st.innerHTML='المتصفح ده مش بيدعم الحفظ المباشر. استعمل «فتح الرابط المباشر» تحت.';
+      return;
+    }
+    var h;
+    try{ h=await window.showSaveFilePicker({suggestedName:nameFor(q),types:[{description:'MP3',accept:{'audio/mpeg':['.mp3']}}]}); }
+    catch(e){ st.textContent='اتلغى الحفظ.'; return; }
+    var w=await h.createWritable();
+    try{
+      var got=await streamToFile(url,async function(c){await w.write(c);},st,total);
+      await w.close();
+      if(total&&got<total){ st.textContent='الملف ناقص: '+fmtSize(got)+' من '+fmtSize(total)+'. جرّب تاني.'; return; }
+      st.innerHTML='تم حفظ الملف ('+fmtSize(got)+').';
+    }catch(e){ try{ await w.abort(); }catch(x){} st.textContent='فشل الحفظ: '+(e&&e.name||''); }
+  }
   async function saveFSA(q,st){
     if(!window.showSaveFilePicker){
       st.textContent='المتصفح ده مش بيدعم حفظ ملف واحد. تقدر تنزّل السور سورة سورة من صفحة العنصر على archive.org.';
@@ -209,7 +258,9 @@
     m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
       +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية</button>'
       +'<button class="ofopt" data-q="1" title="'+ar(lo.br)+' كيلوبت">جودة أقل</button>'
-      +'<div class="ofst"></div><button class="ofx">إلغاء</button></div>';
+      +'<div class="ofst"></div>'
+      +'<a class="ofl" href="#" style="display:block;text-align:center;font-size:12.5px;color:#6b7a6f;margin:6px 0">أو افتح الرابط المباشر</a>'
+      +'<button class="ofx">إلغاء</button></div>';
     document.body.appendChild(m);
     var st=m.querySelector('.ofst');
     var hiBtn=m.querySelector('.ofopt[data-q="0"]'), loBtn=m.querySelector('.ofopt[data-q="1"]');
@@ -222,30 +273,26 @@
         var mu=mergedUrl(q);
         if(mu){
           st.textContent='بيبدأ التحميل…';
-          watchProgress(st);
-          __progress=false;
-          ensureSW()
-            .then(function(ok){
-              if(!ok) throw new Error('sw-not-controlling');
-              var u='./__onefile?direct='+encodeURIComponent(mu)+'&name='+encodeURIComponent(nameFor(q));
-              var a=document.createElement('a');
-              a.href=u; a.download=nameFor(q); a.rel='noopener';
-              document.body.appendChild(a); a.click();
-              setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
-              st.textContent='التحميل بدأ في المتصفح…';
-              setTimeout(function(){ if(!__progress) fallbackUI(q,st); },20000);
-            })
-            .catch(function(){
-              var a=document.createElement('a');
-              a.href=mu; a.download=nameFor(q); a.rel='noopener'; a.target='_blank';
-              document.body.appendChild(a); a.click();
-              setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
-              st.textContent='بيتحمّل من الرابط المباشر…';
-            });
+          if(window.showSaveFilePicker){ saveMerged(q,mu,st); return; }
+          var a=document.createElement('a');
+          a.href=mu; a.target='_blank'; a.rel='noopener';
+          document.body.appendChild(a); a.click();
+          setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
+          st.innerHTML='المتصفح ده مش بيدعم الحفظ المباشر، فاتفتح الرابط في تاب جديد — احفظه من هناك.';
           return;
         }
         save(q, st);
       });
+    });
+    m.querySelector('.ofl').addEventListener('click',function(ev){
+      ev.preventDefault();
+      var mq=(document.querySelector('.ofopt[data-q="0"]')||{});
+      var q0=hi;
+      var u=mergedUrl(q0)||q0.parts[0].url;
+      var a=document.createElement('a');
+      a.href=u; a.target='_blank'; a.rel='noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
     });
     m.querySelector('.ofx').addEventListener('click',function(){m.remove();});
   }
