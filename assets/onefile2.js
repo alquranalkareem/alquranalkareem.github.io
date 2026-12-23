@@ -216,9 +216,9 @@
   function fixStatSize(){
     var el=document.getElementById('stSize');
     if(!el||!window.QP||!window.QP.qualities||!window.QP.qualities[0]) return;
-    var m=mergedUrl(window.QP.qualities[0]);
-    if(!m) return;
-    headSize(m,12000).then(function(n){
+    var q=window.QP.qualities[0];
+    if(!mergedUrl(q)) return;
+    measure(q).then(function(n){
       if(!(n>0)) return;
       /* the page paints its own estimate asynchronously; write ours again after it */
       el.textContent=fmtSize(n);
