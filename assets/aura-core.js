@@ -1,7 +1,7 @@
 /* ===== مكوّن الهالة الواحد: نفس الألوان ونفس الأرقام في كل مكان فيه صورة قارئ =====
    حرف الإطار الذهبي الخارجي = (1.19048×عرض الصورة − 2.381)/2 = 0.59524×w − 1.19
-   الحلقة: أعمدة مرتبة حوالين الصورة، طول كل عمود من تحليل الترددات نفسه اللي بيحرّك
-   الأعمدة اللي تحت في المشغّل — نفس المعادلة ونفس الأرقام (MEAN_T/SPR_T/GAIN/OWN/FLOOR). */
+   الحلقة: موجة ناعمة حوالين الصورة، وسعتها بتتغذّى من نفس محرّك الأعمدة اللي تحت
+   (نفس المحلّل، نفس التطبيع MEAN_T/SPR_T/GAIN/OWN/FLOOR) — فبتتحرك بنفس حساسية الأعمدة. */
 (function(){
   var STOPS=[[0,'#17C97C'],[0.14,'#0B7A5C'],[0.28,'#35E0D0'],[0.42,'#BFF7F2'],[0.56,'#0B7A5C'],[0.70,'#35E0D0'],[0.84,'#7FF3E6'],[1,'#17C97C']];
   var STOPS_LIGHT=[[0,'#0B7A5C'],[0.14,'#35E0D0'],[0.28,'#17C97C'],[0.42,'#BFF7F2'],[0.56,'#0B7A5C'],[0.70,'#35E0D0'],[0.84,'#7FF3E6'],[1,'#0B7A5C']];
@@ -9,11 +9,11 @@
   function radius(w){ return GOLD_RATIO*(1.19048*w-2.381); }
 
   /* عدد الأعمدة حوالين الدايرة */
-  var NB=72;
+  var NB=96;
   /* size = مضاعف الحجم (base الأصلي = 0.045R). الكارت ٢٫٥× والمشغّل ٢×. */
   function params(R,size){
     var b=R*0.045*(size||1);
-    return {base:b, len:b};
+    return {base:b, wave:b*0.90, lv:null, lmean:0};
   }
 
   /* ===== نفس محرّك الأعمدة (bars-core) لكن بنسخة داخلية بمقاس NB =====
@@ -71,64 +71,85 @@
     return out;
   }
 
-  /* ===== الأعمدة الدائرية: كل عمود خط من الحرف لبرّه، طوله من قيمته ===== */
-  function barsPath(g,cx,cy,R,p,arr,rot,cap){
-    var n=arr.length, step=2*Math.PI/n, i;
-    var mid=R+p.base*1.0;
-    var wdt=Math.max(1.4,(2*Math.PI*mid/n)*0.52);
-    g.lineWidth=wdt; g.lineCap='round'; g.lineJoin='round';
-    g.beginPath();
-    for(i=0;i<n;i++){
-      var v=arr[i]; if(!(v>0)) v=0; if(v>1) v=1;
-      var len=p.base*(0.45+1.55*v);
-      if(cap&&R+len>cap) len=Math.max(p.base*0.45,cap-R);
-      var a=-Math.PI/2+i*step+(rot||0);
-      var ca=Math.cos(a), sa=Math.sin(a);
-      g.moveTo(cx+ca*R,cy+sa*R);
-      g.lineTo(cx+ca*(R+len),cy+sa*(R+len));
+  /* ===== الموجة: قمم متساوية العدد، وسعة كل قمة من مستوى الترددات في ناحيتها ===== */
+  var LOBES=9;
+  function bandPath(g,cx,cy,R,p,rot,cap){
+    var M=Math.max(216,LOBES*24), pts=[], i, a, r;
+    var lv=p.lv||[], b=p.base, w=p.wave;
+    var thick=b*(1+0.18*(p.lmean||0));
+    for(i=0;i<M;i++){
+      a=-Math.PI/2+i*2*Math.PI/M;
+      var li=Math.floor(((a+Math.PI/2)/(2*Math.PI))*LOBES)%LOBES; if(li<0) li+=LOBES;
+      var v=lv[li]; if(!(v>0)) v=0; if(v>1) v=1;
+      /* سعة القمة: من ١٠٪ لـ ١٠٠٪ حسب مستوى الصوت في الناحية دي — الفرق بيبان للعين */
+      var amp=w*(0.10+0.90*v);
+      r=R+thick+amp*Math.sin(LOBES*a+(rot||0)*0.0+ (p.ph||0)*0.12);
+      if(cap&&r>cap) r=cap;
+      if(r<R+0.5) r=R+0.5;
+      pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
     }
+    g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
+    for(i=1;i<=M;i++){
+      var p0=pts[(i-1+M)%M], p1=pts[i%M], p2=pts[(i+1)%M], p3=pts[(i+2)%M];
+      g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,
+                      p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]);
+    }
+    var a0=-Math.PI/2;
+    g.lineTo(cx+Math.cos(a0)*R,cy+Math.sin(a0)*R);
+    g.arc(cx,cy,R,a0,a0+2*Math.PI,false);
+    g.closePath();
   }
 
   /* يرسم الهالة على كانفس موجود: cx,cy,R بالبكسل الحقيقي للكانفس */
   function paint(g,cv,cx,cy,R,vals,N,ph,rot,opts){
     opts=opts||{};
     var p=params(R,opts.size||1);
-    /* القيم: من طيف المحلّل لو موجود (نفس مصدر الأعمدة تحت)، وإلا من المصفوفة الجاهزة */
-    var arr=null;
+    p.ph=ph||0;
+    /* القيم من نفس محرّك الأعمدة اللي تحت (نفس المحلّل ونفس التطبيع) */
+    var arr=null, i;
     if(opts.dat&&opts.dat.length) arr=compute(opts.dat,NB);
     if(!arr){
-      var mx=0,i0; for(i0=0;i0<N;i0++){ if((vals[i0]||0)>mx) mx=vals[i0]||0; }
+      var mx=0;
+      for(i=0;i<N;i++){ if((vals[i]||0)>mx) mx=vals[i]||0; }
       arr=new Array(NB);
-      for(i0=0;i0<NB;i0++){
-        var vv=(vals[Math.floor(i0/NB*N)]||0)/(mx>1e-4?mx:1);
-        arr[i0]=Math.max(FLOOR,Math.min(1,vv));
+      for(i=0;i<NB;i++){
+        var vv=(vals[Math.floor(i/NB*N)]||0)/(mx>1e-4?mx:1);
+        arr[i]=Math.max(FLOOR,Math.min(1,vv));
       }
     }
+    /* سعة كل قمة = متوسط قيم الأعمدة في ناحيتها، والمتوسط العام يحدّد السماكة */
+    var lv=new Array(LOBES), j, sum=0;
+    for(j=0;j<LOBES;j++){
+      var s0=Math.floor(j*NB/LOBES), s1=Math.floor((j+1)*NB/LOBES), m=0, c=0;
+      for(i=s0;i<s1;i++){ m+=arr[i]; c++; }
+      lv[j]=c?m/c:0; sum+=lv[j];
+    }
+    p.lv=lv; p.lmean=LOBES?sum/LOBES:0;
     var bs2=opts.blurScale||1;
     var S=opts.stops||STOPS;
-    var cg=g.createConicGradient(-Math.PI/2,cx,cy);
-    for(var s=0;s<S.length;s++) cg.addColorStop(S[s][0],S[s][1]);
     /* حالة السكون: حلقة مسطّحة بلون واحد بالظبط */
     if(opts.flat){
       g.save(); g.fillStyle=opts.flat; g.globalAlpha=(opts.flatAlpha||0.9);
-      g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.lineWidth=Math.max(1.5,p.base*0.9);
-      g.stroke(); g.restore();
+      g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false);
+      g.lineWidth=Math.max(1.5,p.base*0.9); g.stroke(); g.restore();
       return;
     }
+    var cg=g.createConicGradient(-Math.PI/2,cx,cy);
+    for(var s=0;s<S.length;s++) cg.addColorStop(S[s][0],S[s][1]);
     var cap=opts.cap||null;
-    var bA=Math.max(1.2,R*0.03)*bs2;
-    g.save();
-    g.strokeStyle=cg;
-    /* طبقة توهّج خفيفة تحت، وطبقة حادّة فوق — نفس فكرة الأعمدة تحت */
-    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.55;
-    barsPath(g,cx,cy,R,p,arr,rot,cap); g.stroke();
-    g.filter='none'; g.globalAlpha=0.98;
-    barsPath(g,cx,cy,R,p,arr,rot,cap); g.stroke();
+    var bA=Math.max(1.2,R*0.035)*bs2, bB=Math.max(0.6,R*0.014)*bs2;
+    g.save(); g.fillStyle=cg;
+    g.translate(cx,cy); if(rot) g.rotate(rot); g.translate(-cx,-cy);
+    g.filter='blur('+bA.toFixed(1)+'px)'; g.globalAlpha=0.72;
+    bandPath(g,cx,cy,R,p,rot,cap); g.fill();
+    g.filter='blur('+bB.toFixed(1)+'px)'; g.globalAlpha=0.98;
+    bandPath(g,cx,cy,R,p,rot,cap); g.fill();
     g.restore();
-    /* قطع الداخل: الأعمدة تبدأ من حرف الصورة بالظبط */
+    /* قطع الداخل: الموجة تبدأ من حرف الصورة بالظبط */
     g.save(); g.globalCompositeOperation='destination-out';
     g.beginPath(); g.arc(cx,cy,R,0,2*Math.PI,false); g.fill();
     g.restore();
+    window.QAura.dbg={lv:lv.map(function(x){return Math.round(x*100)/100;}),lmean:Math.round(p.lmean*100)/100,thick:Math.round(p.base*(1+0.18*p.lmean)*100)/100,wave:Math.round(p.wave*100)/100};
   }
   window.QAura={STOPS:STOPS,STOPS_LIGHT:STOPS_LIGHT,radius:radius,params:params,paint:paint,
     bars:NB,
