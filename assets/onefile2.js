@@ -266,7 +266,7 @@
         m.querySelectorAll('.ofopt').forEach(function(x){x.disabled=true;});
         var q=b.getAttribute('data-q')==='1'?lo:hi;
         var mu=mergedUrl(q);
-        var rel=(q===lo)?relFor():relHiFor(q);
+        var rel=(q&&q.rel)?q.rel:((q===lo)?relFor():relHiFor(q));
         if(rel){
           /* same tab: the browser turns this navigation into a download and the page stays put,
              so no empty tab is left behind and the transfer is owned by the download manager */
