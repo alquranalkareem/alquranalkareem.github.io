@@ -94,6 +94,12 @@
     'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-low/muaiqly-mp3-604mb.mp3',
     'سعد الغامدي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-ghamidi-low/ghamidi-mp3-698mb.mp3'
   };
+  /* high quality under 2 GB also lives on Releases: same one-click download as the low */
+  var RELHI={
+    'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-minshawi-high/minshawi-mp3-1656mb.mp3',
+    'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-sudais-high/sudais-mp3-1806mb.mp3',
+    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-high/muaiqly-mp3-1208mb.mp3'
+  };
   /* file names are ascii: <sheikh>-mp3-<size>mb.mp3 */
   var SLUG={
     'عبد الباسط عبد الصمد':'abdulbasit',
@@ -104,6 +110,11 @@
     'سعد الغامدي':'ghamidi'
   };
   function relFor(){ return REL[(window.QP||{}).reciter]||null; }
+  function relHiFor(q){
+    var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
+    if(q.br!==top) return null;
+    return RELHI[(window.QP||{}).reciter]||null;
+  }
   /* the release file name carries its size: <sheikh>-mp3-<size>mb.mp3 */
   function relSize(){
     var r=relFor(); if(!r) return 0;
@@ -363,7 +374,7 @@
         m.querySelectorAll('.ofopt').forEach(function(x){x.disabled=true;});
         var q=b.getAttribute('data-q')==='1'?lo:hi;
         var mu=mergedUrl(q);
-        var rel=(q===lo)?relFor():null;
+        var rel=(q===lo)?relFor():relHiFor(q);
         if(rel){
           var ra=document.createElement('a');
           ra.href=rel; ra.rel='noopener';
@@ -402,7 +413,7 @@
     m.querySelectorAll('.ofl').forEach(function(b){
       b.addEventListener('click',function(){
         var q=b.getAttribute('data-q')==='1'?lo:hi;
-        var u=(q===lo)?(relFor()||mergedUrl(lo)):mergedUrl(hi);
+        var u=(q===lo)?(relFor()||mergedUrl(lo)):(relHiFor(q)||mergedUrl(hi));
         if(!u){ st.textContent='الرابط المباشر لسه مش جاهز.'; return; }
         var a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener';
         document.body.appendChild(a); a.click();
