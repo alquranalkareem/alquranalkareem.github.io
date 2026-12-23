@@ -32,6 +32,11 @@
   st.textContent = css;
   document.head.appendChild(st);
 
+
+  function ar(x) {
+    return String(x).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -43,17 +48,17 @@
     + '<span>تحميل المصحف كاملًا — اختر الجودة</span></div><div class="qpq">';
   QP.qualities.forEach(function (q, qi) {
     html += '<button type="button" class="qpc" data-q="' + qi + '" aria-expanded="false">'
-      + '<span class="qpt">' + esc(q.label) + ' — ' + esc(q.br) + ' كيلوبت</span>'
-      + '<span class="qps">' + esc(q.total) + ' ' + esc(q.unit || 'ج.ب') + ' — ' + q.parts.length + ' جزءًا — اضغط لعرض الأجزاء</span>'
+      + '<span class="qpt">' + esc(q.label) + ' — ' + ar(q.br) + ' كيلوبت</span>'
+      + '<span class="qps">' + ar(q.total) + ' ' + esc(q.unit || 'ج.ب') + ' — ' + ar(q.parts.length) + ' جزءًا — اضغط لعرض الأجزاء</span>'
       + '</button>';
   });
   html += '</div>';
   QP.qualities.forEach(function (q, qi) {
     html += '<div class="qpp" id="qpp' + qi + '"><div class="qpplist">';
     q.parts.forEach(function (p) {
-      var range = (p.from === p.to) ? ('سورة ' + p.from) : ('سور ' + p.from + '–' + p.to);
-      html += '<div class="qpr"><a href="' + esc(p.url) + '" download>الجزء ' + p.n + ' من ' + p.of + ' — ' + esc(range) + '</a>'
-        + '<span class="sz">' + esc(p.size) + '</span></div>';
+      var range = (p.from === p.to) ? ('سورة ' + ar(p.from)) : ('سور ' + ar(p.from) + '–' + ar(p.to));
+      html += '<div class="qpr"><a href="' + esc(p.url) + '" download>الجزء ' + ar(p.n) + ' من ' + ar(p.of) + ' — ' + esc(range) + '</a>'
+        + '<span class="sz">' + ar(p.size) + '</span></div>';
     });
     html += '</div></div>';
   });
