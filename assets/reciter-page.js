@@ -298,15 +298,11 @@
     a.href=o; a.download=name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(o); },6000);
   }
+  /* official download path: a plain navigation to the file, so the browser's download
+     manager owns the transfer and the page stays put — no blob, no save dialog */
   function saveUrl(u,name,onDone,onFail){
-    if(!window.fetch||!window.URL||!URL.createObjectURL){ window.open(u,'_blank','noopener'); onDone(); return; }
-    fetch(u).then(function(r){
-      if(!r.ok) throw 0;
-      var cl=+r.headers.get('content-length')||0;
-      if(cl>80*1024*1024){ window.open(u,'_blank','noopener'); throw 'big'; }
-      return r.blob();
-    }).then(function(b){ saveBlob(b,name); onDone(); })
-    .catch(function(e){ if(e==='big'){ onDone(); } else { onFail(); } });
+    location.href=u;
+    if(onDone) onDone();
   }
   function head(url){
     return fetch(url,{method:'HEAD'}).then(function(r){

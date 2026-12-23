@@ -146,22 +146,6 @@
       +'.ofbar{height:6px;background:#eee6d0;border-radius:99px;overflow:hidden;margin-top:6px}.ofbar i{display:block;height:100%;background:#c9a94f;width:0}';
     document.head.appendChild(s);
   }
-  async function writeAll(q,write,st){
-    var total=totalBytes(q),written=0,done=0,failed=[];
-    for(var i=0;i<q.parts.length;i++){
-      var p=q.parts[i];
-      try{
-        var r=await fetch(p.url,{mode:'cors'});
-        if(!r.ok||!r.body) throw new Error('HTTP '+r.status);
-        var rd=r.body.getReader();
-        while(true){var c=await rd.read();if(c.done)break;await write(c.value);written+=c.value.length;
-          var pct=total?Math.min(100,Math.round(written/total*100)):0;
-          if(st) st.innerHTML='بيتحفظ… '+fmtSize(written)+'<div class="ofbar"><i style="width:'+pct+'%"></i></div>';}
-        done++;
-      }catch(e){failed.push(i+1);}
-    }
-    return {done:done,written:written,failed:failed};
-  }
   var __onefileMsg=false, __progress=false;
   function watchProgress(st){
     if(__onefileMsg) return;
@@ -184,13 +168,9 @@
   function fallbackUI(q,st){
     st.innerHTML='<div style="margin:6px 0 8px;font-size:13px;color:#8a3b2e">التحميل ما بدأش. يتيمه برنامج تحميل خطف الطلب.</div>'
       +'<button class="ofopt" data-act="retry" style="margin:4px 0">جرّب تاني</button>'
-      +'<button class="ofopt" data-act="fsa" style="margin:4px 0">حفظ مباشر (نافذة حفظ)</button>'
       +'<button class="ofopt" data-act="direct" style="margin:4px 0">فتح الرابط المباشر</button>';
     st.querySelector('[data-act="retry"]').addEventListener('click',function(){
       st.textContent=''; swStart(q,st);
-    });
-    st.querySelector('[data-act="fsa"]').addEventListener('click',function(){
-      st.textContent=''; saveFSA(q,st);
     });
     st.querySelector('[data-act="direct"]').addEventListener('click',function(){
       var m=mergedUrl(q)||q.parts[0].url;
@@ -243,116 +223,6 @@
   }
   /* write one archive.org file straight to disk, resuming with Range after any
      drop, so a long download never ends up short */
-  async function streamToFile(url,write,st,total){
-    var got=0,tries=0,last=0;
-    while(tries<60){
-      try{
-        var hdr={}; if(got>0) hdr['Range']='bytes='+got+'-';
-        var r=await fetch(url,{headers:hdr,mode:'cors'});
-        if(r.status===416) break;
-        if(!r.ok||!r.body) throw new Error('HTTP '+r.status);
-        var rd=r.body.getReader();
-        while(true){
-          var c=await rd.read();
-          if(c.done) break;
-          await write(c.value);
-          got+=c.value.length;
-          if(got-last>4*1024*1024){
-            last=got;
-            st.innerHTML='بيتحفظ… '+fmtSize(got)+(total?' من '+fmtSize(total):'')
-              +'<div class="ofbar"><i style="width:'+(total?Math.min(100,Math.round(got/total*100)):0)+'%"></i></div>';
-          }
-        }
-        break;
-      }catch(e){
-        tries++;
-        st.textContent='انقطع الاتصال، بنكمل من '+fmtSize(got)+'… ('+ar(tries)+')';
-        await new Promise(function(r){setTimeout(r,1500*Math.min(tries,8));});
-      }
-    }
-    return got;
-  }
-  async function saveBlob(q,url,st,qlabel){
-    var total=0;
-    try{ total=await headSize(url,9000); }catch(e){}
-    var chunks=[],got=0,tries=0,last=0;
-    st.textContent=(qlabel?qlabel+' — ':'')+'بيتحمّل في المتصفح…';
-    while(tries<60){
-      try{
-        var hdr={}; if(got>0) hdr['Range']='bytes='+got+'-';
-        var r=await fetch(url,{headers:hdr,mode:'cors'});
-        if(r.status===416) break;
-        if(!r.ok||!r.body) throw new Error('HTTP '+r.status);
-        var rd=r.body.getReader();
-        while(true){
-          var c=await rd.read();
-          if(c.done) break;
-          chunks.push(c.value); got+=c.value.length;
-          if(got-last>8*1024*1024){ last=got;
-            st.textContent=(qlabel?qlabel+' — ':'')+fmtSize(got)+(total?' من '+fmtSize(total):'');
-          }
-        }
-        break;
-      }catch(e){ tries++; await new Promise(function(r){setTimeout(r,1500*Math.min(tries,8));}); }
-    }
-    if(total&&got!==total){ st.textContent='الملف ناقص: '+fmtSize(got)+' من '+fmtSize(total)+'. جرّب تاني.'; return got; }
-    var blob;
-    try{ blob=new Blob(chunks,{type:'audio/mpeg'}); }
-    catch(err){
-      chunks=null;
-      st.textContent='الملف كبير على الذاكرة، بنحوّلك للحفظ المباشر…';
-      if(window.showSaveFilePicker) return await saveMerged(q,url,st);
-      st.textContent='الملف كبير على المتصفح ده. استعمل «فتح الرابط المباشر».';
-      return 0;
-    }
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(blob); a.download=nameFor(q); a.rel='noopener';
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); },60000);
-    st.textContent=(qlabel?qlabel+' — ':'')+'تم، الملف نزل في التنزيلات ('+fmtSize(blob.size)+').';
-    return blob.size;
-  }
-  async function saveMerged(q,url,st){
-    var total=0;
-    try{ total=await headSize(url,9000); }catch(e){}
-    if(!window.showSaveFilePicker){
-      st.innerHTML='المتصفح ده مش بيدعم الحفظ المباشر. استعمل «فتح الرابط المباشر» تحت.';
-      return;
-    }
-    var h;
-    try{ h=await window.showSaveFilePicker({suggestedName:nameFor(q),types:[{description:'MP3',accept:{'audio/mpeg':['.mp3']}}]}); }
-    catch(e){ st.textContent='اتلغى الحفظ.'; return; }
-    var w=await h.createWritable();
-    try{
-      var got=await streamToFile(url,async function(c){await w.write(c);},st,total);
-      await w.close();
-      if(total&&got<total){ st.textContent='الملف ناقص: '+fmtSize(got)+' من '+fmtSize(total)+'. جرّب تاني.'; return; }
-      st.innerHTML='تم حفظ الملف ('+fmtSize(got)+').';
-    }catch(e){ try{ await w.abort(); }catch(x){} st.textContent='فشل الحفظ: '+(e&&e.name||''); }
-  }
-  async function saveFSA(q,st){
-    if(!window.showSaveFilePicker){
-      st.textContent='المتصفح ده مش بيدعم حفظ ملف واحد. تقدر تنزّل السور سورة سورة من صفحة العنصر على archive.org.';
-      return;
-    }
-    var h;
-    try{ h=await window.showSaveFilePicker({suggestedName:nameFor(q),types:[{description:'MP3',accept:{'audio/mpeg':['.mp3']}}]}); }
-    catch(e){ if(e&&e.name==='AbortError'){ st.textContent='اتلغى الحفظ.'; return; }
-      st.textContent='المتصفح ده مش بيدعم حفظ ملف واحد. تقدر تنزّل السور سورة سورة من صفحة العنصر على archive.org.'; return; }
-    var w=await h.createWritable();
-    var r=await writeAll(q,async function(c){await w.write(c);},st);
-    await w.close();
-    st.innerHTML='تم حفظ الملف'+(r.failed.length?('<br>ملفات مانزلتش: '+r.failed.map(ar).join('، ')):'')+'.';
-  }
-  async function save(q,st){
-    /* default: hand the stream to the browser download manager (no save dialog) */
-    var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-    if(!ios && navigator.serviceWorker && window.ReadableStream){
-      var started=await swStart(q,st);
-      if(started) return;
-    }
-    await saveFSA(q,st);
-  }
   function open(){
     if(!window.QP||!window.QP.qualities||!window.QP.qualities.length) return;
     var hi=window.QP.qualities[0], lo=window.QP.qualities[1]||window.QP.qualities[0];
@@ -397,16 +267,12 @@
             if(ok){ go(); return; }
             throw new Error('sw-not-controlling');
           }).catch(function(){
-            if(window.showSaveFilePicker){ saveMerged(q,mu,st); return; }
-            var a=document.createElement('a');
-            a.href=mu; a.target='_blank'; a.rel='noopener';
-            document.body.appendChild(a); a.click();
-            setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
-            st.textContent='فتحنا الرابط المباشر في تاب جديد.';
+            st.textContent='التحميل بدأ في التنزيلات.';
+            location.href=mu;
           });
           return;
         }
-        save(q, st);
+        st.textContent='مفيش ملف مدمج للقارئ ده — نزّل السور سورة سورة من صفحة القارئ.';
       });
     });
     m.querySelectorAll('.ofl').forEach(function(b){
@@ -435,7 +301,6 @@
       setTimeout(function(){ if(el) el.textContent=fmtSize(n); },12000);
     });
   }
-  window.__saveBlob=saveBlob; window.__saveMerged=saveMerged;
   function boot(){
     css();
     fixStatSize();
