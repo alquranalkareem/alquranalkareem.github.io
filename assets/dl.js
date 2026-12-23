@@ -25,13 +25,18 @@
       .then(function(){ return true; })
       .catch(function(){ return false; });
   }
+  /* same-origin url the worker answers with Content-Disposition; a plain anchor with the
+     download attribute saves it without leaving the page and without an async hop, which is
+     what mobile browsers need */
+  function swUrl(url,name){ return './__onefile?direct='+enc(url)+'&name='+enc(name||'file.mp3'); }
   function pull(url,name){
-    var f=document.createElement('iframe');
-    f.style.display='none'; f.setAttribute('aria-hidden','true');
-    f.src='./__onefile?direct='+enc(url)+'&name='+enc(name||'file.mp3');
-    document.body.appendChild(f);
+    var a=document.createElement('a');
+    a.href=swUrl(url,name); a.download=name||'file.mp3'; a.rel='noopener';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },10000);
   }
   function go(url,name){
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller){ pull(url,name); return; }
     ready().then(function(ok){
       if(ok){ pull(url,name); return; }
       var a=document.createElement('a');
@@ -41,6 +46,7 @@
     });
   }
   window.DL={go:go,pull:pull};
+  try{ ready(); }catch(e){}
   document.addEventListener('click',function(e){
     var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;
     if(!a || a.hasAttribute('data-nodl')) return;

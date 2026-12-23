@@ -305,10 +305,11 @@
     /* a hidden frame: the worker's response carries Content-Disposition: attachment, so the
        browser's download manager takes the file and this page is never navigated */
     function go(){
-      var f=document.createElement('iframe');
-      f.style.display='none'; f.setAttribute('aria-hidden','true');
-      f.src='./__onefile?direct='+encodeURIComponent(u)+'&name='+encodeURIComponent(name||'surah.mp3');
-      document.body.appendChild(f);
+      var a=document.createElement('a');
+      a.href='./__onefile?direct='+encodeURIComponent(u)+'&name='+encodeURIComponent(name||'surah.mp3');
+      a.download=name||'surah.mp3'; a.rel='noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },10000);
     }
     if(navigator.serviceWorker&&navigator.serviceWorker.controller){ go(); return; }
     if(!('serviceWorker' in navigator)){ window.open(u,'_blank','noopener'); return; }
