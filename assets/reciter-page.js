@@ -1040,49 +1040,378 @@
     }
     return [s,e];
   }
-  var MBUSY=false;
+  var MBUSY=false, MZIPWAIT=0;
   function paintMergeNote(){
     var n=document.getElementById('rMergeNote');
     if(!n) return;
     n.textContent = m.sz ? (fmtSize(m.sz)+' · '+ar(list.length)+' سورة') : (ar(list.length)+' سورة');
   }
+  /* ===== تحميل المصحف كاملًا في ملف MP3 واحد =====
+     مجموع السور ~١٫٧ ج.ب — أكبر من إن تاب المتصفح يشيله في الذاكرة. الطريقة القديمة
+     كانت بتحمّل كل السور في مصفوفة أجزاء وبعدين تعمل Blob واحد، فالتاب بيهنج أو بيموت.
+     دلوقتي بنكتب الملف على القرص سورة سورة، فالذاكرة القصوى = سورة واحدة:
+       ١) File System Access API — المستخدم يختار مكان الملف والكتابة بتحصل أول بأول
+       ٢) service worker stream saver (assets/merge-stream-sw.js) لما الأول مش متاح
+       ٣) ولا واحد متاح — ZIP للسور مع تقدم واضح، أو تنبيه بالحجم قبل ما نبدأ
+     نفس قصّ وسوم ID3 (stripTags) ونفس اسم الملف زي الأول. */
+  function mergeName(){ return rec.n.replace(/\s+/g,'_')+'_المصحف_كامل.mp3'; }
+  function mergeUI(){
+    var b=document.getElementById('rMergeBar');
+    return {btn:document.getElementById('rMerge'), note:document.getElementById('rMergeNote'),
+            ttl:document.getElementById('rMergeTitle'), bar:b?b.firstChild:null};
+  }
+  function mSet(ui,title,note,pct){
+    if(!ui) return;
+    if(title!=null && ui.ttl) ui.ttl.textContent=title;
+    if(note!=null && ui.note) ui.note.textContent=note;
+    if(pct!=null && ui.bar) ui.bar.style.width=Math.max(0,Math.min(100,pct))+'%';
+  }
+  function mLock(ui,on){
+    MBUSY=!!on;
+    if(!ui||!ui.btn) return;
+    if(on){ ui.btn.classList.add('busy'); ui.btn.style.pointerEvents='none'; }
+    else { ui.btn.classList.remove('busy'); ui.btn.style.pointerEvents=''; }
+  }
+  /* الحفظ المباشر: كل سورة بتتكتب على القرص قبل ما نطلب اللي بعدها */
+  function fsaSink(name){
+    return window.showSaveFilePicker({
+      suggestedName:name,
+      types:[{description:'MP3 audio', accept:{'audio/mpeg':['.mp3']}}]
+    }).then(function(h){ return h.createWritable(); })
+     .then(function(w){
+        return {write:function(u8){ return w.write(u8); },
+                close:function(){ return w.close(); },
+                abort:function(){ try{ return w.abort(); }catch(e){} }};
+     });
+  }
+  function isiOS(){
+    var ua=navigator.userAgent||'';
+    return /iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  }
+  function swPrime(){
+    if(window.showSaveFilePicker||isiOS()) return;
+    if(!window.isSecureContext||!('serviceWorker' in navigator)) return;
+    try{ navigator.serviceWorker.register('assets/merge-stream-sw.js',{scope:'assets/'}).catch(function(){}); }catch(e){}
+  }
+  function swSink(name){
+    return new Promise(function(resolve,reject){
+      if(!window.isSecureContext||!('serviceWorker' in navigator)||typeof ReadableStream==='undefined'||isiOS())
+        return reject(new Error('no-stream-saver'));
+      var settled=false, timer=setTimeout(function(){ fail(new Error('sw-timeout')); },8000);
+      function fail(e){ if(settled) return; settled=true; clearTimeout(timer); reject(e||new Error('sw')); }
+      function ok(sink){ if(settled) return; settled=true; clearTimeout(timer); resolve(sink); }
+      function attach(sw){
+        var id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+        var ctrl=null, shut=false, waiters=[];
+        /* pull بيتنادى لما التنزيل يبقى جاهز يستقبل جزء جديد — ده الضغط الحقيقي */
+        var stream=new ReadableStream({
+          start:function(c){ ctrl=c; },
+          pull:function(){ var w=waiters.shift(); if(w) w(); },
+          cancel:function(){ shut=true; var w; while((w=waiters.shift())) w(); }
+        });
+        function ready(){
+          if(!ctrl||shut) return Promise.resolve();
+          if(ctrl.desiredSize===null||ctrl.desiredSize>0) return Promise.resolve();
+          return new Promise(function(res){
+            var t=setTimeout(function(){ res(); },90000);
+            waiters.push(function(){ clearTimeout(t); res(); });
+          });
+        }
+        var ch=new MessageChannel();
+        ch.port1.onmessage=function(e){
+          if(!(e.data&&e.data.ok)) return fail(new Error('sw-ack'));
+          var fr=document.createElement('iframe');
+          fr.style.display='none'; fr.setAttribute('aria-hidden','true');
+          fr.src='assets/__merge_dl/'+id+'/'+encodeURIComponent(name);
+          document.body.appendChild(fr);
+          setTimeout(function(){ try{ fr.remove(); }catch(e){} },180000);
+          ok({
+            write:function(u8){
+              return ready().then(function(){
+                if(shut) return;
+                try{ ctrl.enqueue(u8); }catch(e){ shut=true; }
+              });
+            },
+            close:function(){ if(!shut){ shut=true; try{ ctrl.close(); }catch(e){} } return Promise.resolve(); },
+            abort:function(){ if(!shut){ shut=true; try{ ctrl.error(new Error('abort')); }catch(e){} } }
+          });
+        };
+        try{ sw.postMessage({type:'merge-stream',id:id,filename:name,stream:stream},[stream,ch.port2]); }
+        catch(e){ fail(e); }
+      }
+      navigator.serviceWorker.register('assets/merge-stream-sw.js',{scope:'assets/'})
+        .then(function(reg){
+          if(reg.active&&reg.active.state==='activated') return attach(reg.active);
+          var w=reg.installing||reg.waiting;
+          if(!w) return fail(new Error('sw-none'));
+          w.addEventListener('statechange',function(){
+            if(w.state==='activated') attach(reg.active||w);
+            else if(w.state==='redundant') fail(new Error('sw-redundant'));
+          });
+        }).catch(fail);
+    });
+  }
+  /* الدمج نفسه: نفس الترتيب ونفس قصّ الوسوم، بس الكتابة على القرص بدل الذاكرة.
+     السورة اللي بتفشل بتتخطّى والدمج بيكمّل، وفي الآخر بنقول اللي اتخطّى وليه. */
+  var MTELL=null;
+  function mergeTell(text,ms){
+    var el=document.getElementById('rNote'); if(!el) return;
+    el.textContent=text; el.hidden=false;
+    clearTimeout(MTELL); MTELL=setTimeout(function(){ el.hidden=true; }, ms||25000);
+  }
+  function skipText(skipped){
+    var names=skipped.slice(0,12).map(function(s){ return sInfo(s.n)[0]+' ('+s.why+')'; }).join('، ');
+    if(skipped.length>12) names+='، وغيرها';
+    return 'سور اتخطّت: '+names;
+  }
+  function whyOf(e){
+    if(e&&e.why) return e.why;
+    if(e&&e.status) return 'خطأ '+ar(e.status);
+    return 'مشكلة شبكة';
+  }
+  /* السورة بتتكتب على أجزاء ٨ م.ب — طابور الذاكرة بيفضل صغير */
+  function writeAll(sink,cut){
+    var CH=8*1024*1024, i=0, p=Promise.resolve();
+    while(i<cut.length){
+      /* slice مش subarray: الجزء بيبقى مستقل، فالسورة الكبيرة بتتحرّر من الذاكرة بدل ما تتعلّق بالجزء */
+      p=p.then((function(part){ return function(){ return sink.write(part); }; })(cut.slice(i,Math.min(i+CH,cut.length))));
+      i+=CH;
+    }
+    return p;
+  }
+  function mergeRun(sink,ui){
+    var total=list.length, seen=0, written=0, bytes=0, skipped=[], fatal=null;
+    function paint(){
+      var pct=Math.round(seen/total*100);
+      mSet(ui,'جاري الدمج… '+ar(seen)+' / '+ar(total),ar(pct)+'%'+(bytes?' · '+fmtSize(bytes):''),pct);
+    }
+    mSet(ui,'جاري الدمج… '+ar(0)+' / '+ar(total),'0%',0);
+    var chain=Promise.resolve();
+    list.forEach(function(n){
+      chain=chain.then(function(){
+        if(fatal) return;
+        return fetch(url(n)).then(function(r){
+          if(!r.ok){ var err=new Error('HTTP '+r.status); err.status=r.status; throw err; }
+          return r.arrayBuffer();
+        }).then(function(buf){
+          var u8=new Uint8Array(buf), se=stripTags(u8);
+          var cut=u8.subarray(se[0],se[1]);
+          return writeAll(sink,cut).then(function(){
+            written++; bytes+=cut.length; seen++; paint();
+          },function(e){ fatal=e||new Error('write'); });
+        }).catch(function(e){
+          if(fatal) return;                 /* الحفظ نفسه وقع — مفيش فايدة نكمّل */
+          skipped.push({n:n, why:whyOf(e)});
+          seen++; paint();
+        });
+      });
+    });
+    return chain.then(function(){
+      if(fatal) throw fatal;
+      return sink.close();
+    }).then(function(){
+      mSet(ui,'تم تجهيز الملف — '+fmtSize(bytes),
+              skipped.length ? (ar(written)+' سورة · اتخطّينا '+ar(skipped.length)) : 'الحفظ بدأ في جهازك',100);
+      if(skipped.length) mergeTell(skipText(skipped));
+      mLock(ui,false);
+      setTimeout(paintMergeNote,skipped.length?12000:4000);
+      return true;
+    }).catch(function(){
+      try{ if(sink.abort) sink.abort(); }catch(e){}
+      mLock(ui,false);
+      mSet(ui,'وقف الحفظ', skipped.length ? (ar(skipped.length)+' سورة اتخطّت قبل كده') : 'جرّب تاني');
+      return false;
+    });
+  }
+  /* ولا واحد من طرق الحفظ المباشر متاح: ZIP للسور، مع تنبيه لو الحجم كبير */
+  function mergeZip(ui){
+    if(!window.JSZip){ mLock(ui,false); mSet(ui,'مش قادر أجهّز ZIP','مكتبة الضغط مش محمّلة — جرّب تحميل سورة واحدة'); return; }
+    mLock(ui,true);
+    var total=list.length, seen=0, written=0, bytes=0, skipped=[], zip=new JSZip();
+    mSet(ui,'جاري تجهيز ZIP… '+ar(0)+' / '+ar(total),'0%',0);
+    var chain=Promise.resolve();
+    list.forEach(function(n){
+      chain=chain.then(function(){
+        return fetch(url(n)).then(function(r){
+          if(!r.ok){ var e=new Error('HTTP '+r.status); e.status=r.status; throw e; }
+          return r.arrayBuffer();
+        }).then(function(buf){
+          var u8=new Uint8Array(buf), se=stripTags(u8);
+          var cut=u8.subarray(se[0],se[1]);
+          zip.file(pad(n,3)+' - '+sInfo(n)[0]+'.mp3',cut);
+          written++; bytes+=cut.length; seen++;
+          var pct=Math.round(seen/total*100);
+          mSet(ui,'جاري تجهيز ZIP… '+ar(seen)+' / '+ar(total),ar(pct)+'% · '+fmtSize(bytes),pct);
+        }).catch(function(e){
+          skipped.push({n:n, why:whyOf(e)});
+          seen++;
+          var pct=Math.round(seen/total*100);
+          mSet(ui,'جاري تجهيز ZIP… '+ar(seen)+' / '+ar(total),ar(pct)+'% · '+fmtSize(bytes),pct);
+        });
+      });
+    });
+    return chain.then(function(){
+      if(!written) throw new Error('none');
+      mSet(ui,'بنجهّز ملف ZIP…',fmtSize(bytes),100);
+      return zip.generateAsync({type:'blob',streamFiles:true},function(md){
+        var p=Math.round(md.percent);
+        mSet(ui,'بنجهّز ملف ZIP…',ar(p)+'%',p);
+      });
+    }).then(function(blob){
+      saveBlob(blob,'quran-'+pad(written,2)+'-surahs-orig.zip');
+      mSet(ui,'تم تجهيز ZIP — '+fmtSize(blob.size),
+              skipped.length ? (ar(written)+' سورة · اتخطّينا '+ar(skipped.length)) : 'الحفظ بدأ في جهازك',100);
+      if(skipped.length) mergeTell(skipText(skipped));
+      mLock(ui,false); setTimeout(paintMergeNote,skipped.length?12000:4000);
+    }).catch(function(){
+      mLock(ui,false);
+      mSet(ui,'وقف تجهيز ZIP', written ? 'جرّب تاني' : 'مفيش سورة اتوفّرت — جرّب تحميل السور من زر التحميل');
+    });
+  }
+  function mergeOfferZip(ui,est){
+    mLock(ui,false);
+    var big=est>600*1024*1024;
+    if(big&&MZIPWAIT!==list.length){
+      MZIPWAIT=list.length;
+      mSet(ui,'الحفظ المباشر مش متاح',
+              'الحجم '+fmtSize(est)+' · اضغط تاني لـ ZIP');
+      return;
+    }
+    MZIPWAIT=0;
+    mergeZip(ui);
+  }
+  function mergeFallback(ui,est){
+    mLock(ui,true);
+    mSet(ui,'بنجهّز الحفظ المباشر…','');
+    swSink(mergeName()).then(function(sink){ return mergeRun(sink,ui); })
+      .catch(function(){ mergeOfferZip(ui,est); });
+  }
+  /* ===== جودات المصحف الكامل المرفوعة على السيرفر =====
+     لو المصحف الكامل بقى مرفوع كملفات جاهزة، بيتحط في واحد من المكانين دول:
+       window.REC_FULL = { '123': [ {q:'جودة عالية', size:1718021595, url:'...mp3'}, {q:'جودة متوسطة', size:..., url:'...'} ] }
+       أو في بيانات القارئ نفسها: QDATA.r['123'].m[0].full = [ ... ]   (نفس الشكل)
+     ساعتها الزر بيعرض الجودات وأحجامها وينزّل المختار من السيرفر على طول،
+     والدمج في المتصفح بيفضل شغّال للقرّاء اللي ملهاش ملف مرفوع. */
+  function hostedFull(){
+    var v=null;
+    if(window.REC_FULL&&window.REC_FULL[id]) v=window.REC_FULL[id];
+    else if(m&&m.full&&m.full.length) v=m.full;
+    else if(rec&&rec.full&&rec.full.length) v=rec.full;
+    return (v&&v.length)?v:null;
+  }
+  function fullPanel(ui,variants){
+    var old=document.getElementById('rFullOpts');
+    if(old){ old.parentNode.removeChild(old); return; }
+    var box=document.createElement('div');
+    box.id='rFullOpts'; box.setAttribute('role','menu');
+    box.style.cssText='position:fixed;z-index:9999;min-width:220px;background:#12362a;color:#fff;border-radius:14px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.35);direction:rtl;text-align:right';
+    var t=document.createElement('div');
+    t.textContent='اختار جودة المصحف الكامل';
+    t.style.cssText='font-size:12px;opacity:.75;padding:4px 8px 8px';
+    box.appendChild(t);
+    variants.forEach(function(v){
+      var b=document.createElement('button');
+      b.type='button'; b.className='rfopt';
+      b.style.cssText='display:flex;width:100%;justify-content:space-between;gap:12px;align-items:center;background:#1b4d38;color:#fff;border:0;border-radius:10px;padding:9px 11px;margin:0 0 6px;font:inherit;font-size:13px;cursor:pointer';
+      var nm=document.createElement('b'); nm.textContent=v.q||'جودة';
+      var sz=document.createElement('span'); sz.textContent=v.size?fmtSize(v.size):'';
+      sz.style.cssText='opacity:.8;font-size:12px;white-space:nowrap';
+      b.appendChild(nm); b.appendChild(sz);
+      b.onclick=function(){ box.remove(); fullDownload(ui,v); };
+      box.appendChild(b);
+    });
+    document.body.appendChild(box);
+    var r=ui.btn.getBoundingClientRect(), h=box.offsetHeight, w=box.offsetWidth;
+    var top=r.top-h-8; if(top<8) top=Math.min(r.bottom+8,Math.max(8,window.innerHeight-h-8));
+    box.style.top=Math.round(top)+'px';
+    box.style.left=Math.round(Math.max(8,Math.min(window.innerWidth-w-8,r.left+(r.width-w)/2)))+'px';
+    setTimeout(function(){
+      function off(e){ if(box.contains(e.target)) return; box.remove(); document.removeEventListener('pointerdown',off,true); }
+      document.addEventListener('pointerdown',off,true);
+    },0);
+  }
+  /* تنزيل ملف جاهز من السيرفر بنفس طريقة الحفظ (على القرص أول بأول) */
+  function copyUrl(sink,src,ui,est){
+    var bytes=0, last=0;
+    function paint(force){
+      var now=Date.now();
+      if(!force&&now-last<300) return;
+      last=now;
+      var pct=est?Math.min(99,Math.round(bytes/est*100)):0;
+      mSet(ui,'بنزّل الملف… '+(est?ar(pct)+'%':fmtSize(bytes)),est?(fmtSize(bytes)+' / '+fmtSize(est)):fmtSize(bytes),pct);
+    }
+    mSet(ui,'بنزّل الملف…','0%',0);
+    return fetch(src).then(function(r){
+      if(!r.ok){ var e=new Error('HTTP '+r.status); e.status=r.status; throw e; }
+      if(!est) est=+r.headers.get('content-length')||0;
+      var reader=(r.body&&r.body.getReader)?r.body.getReader():null;
+      if(!reader){
+        return r.arrayBuffer().then(function(b){ var u8=new Uint8Array(b); bytes=u8.length; paint(true); return sink.write(u8); });
+      }
+      return (function pump(){
+        return reader.read().then(function(res){
+          if(res.done) return;
+          bytes+=res.value.length; paint(false);
+          return sink.write(res.value).then(pump);
+        });
+      })();
+    }).then(function(){ return sink.close(); }).then(function(){
+      mSet(ui,'تم تنزيل الملف — '+fmtSize(bytes),'الحفظ بدأ في جهازك',100);
+      mLock(ui,false); setTimeout(paintMergeNote,4000);
+    }).catch(function(){
+      try{ if(sink.abort) sink.abort(); }catch(e){}
+      mLock(ui,false);
+      mSet(ui,'وقف التنزيل','جرّب تاني');
+    });
+  }
+  function fullDownload(ui,v){
+    if(window.showSaveFilePicker){
+      mLock(ui,true); mSet(ui,'اختر مكان حفظ الملف…','');
+      fsaSink(mergeName()).then(function(sink){ return copyUrl(sink,v.url,ui,v.size||0); })
+        .catch(function(e){
+          if(e&&e.name==='AbortError'){ mLock(ui,false); paintMergeNote(); return; }
+          fullFallback(ui,v);
+        });
+      return;
+    }
+    fullFallback(ui,v);
+  }
+  function fullFallback(ui,v){
+    mLock(ui,true); mSet(ui,'بنجهّز التنزيل…','');
+    swSink(mergeName()).then(function(sink){ return copyUrl(sink,v.url,ui,v.size||0); })
+      .catch(function(){
+        mLock(ui,false);
+        var a=document.createElement('a');
+        a.href=v.url; a.download=mergeName(); a.target='_blank'; a.rel='noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        mSet(ui,'الملف بيتنزّل من السيرفر',(v.size?fmtSize(v.size)+' — ':'')+'لو مفتحش، جرّب تاني',100);
+        setTimeout(paintMergeNote,6000);
+      });
+  }
   function mergeMushaf(){
     if(MBUSY) return;
-    var btn=document.getElementById('rMerge'), note=document.getElementById('rMergeNote'),
-        ttl=document.getElementById('rMergeTitle'), bar=document.getElementById('rMergeBar').firstChild;
+    var ui=mergeUI();
     if(!list.length) return;
-    MBUSY=true; btn.classList.add('busy'); btn.style.pointerEvents='none';
-    var parts=[], done=0, total=list.length;
-    function step(){
-      if(done>=total){
-        var blob=new Blob(parts,{type:'audio/mpeg'});
-        var name=rec.n.replace(/\s+/g,'_')+'_المصحف_كامل.mp3';
-        saveBlob(blob,name);
-        ttl.textContent='تم تجهيز الملف — '+fmtSize(blob.size);
-        note.textContent='الحفظ بدأ في جهازك';
-        btn.classList.remove('busy'); btn.style.pointerEvents=''; MBUSY=false;
-        setTimeout(paintMergeNote,4000);
-        return;
-      }
-      var n=list[done];
-      fetch(url(n)).then(function(r){ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-        .then(function(buf){
-          var u8=new Uint8Array(buf), se=stripTags(u8);
-          parts.push(u8.slice(se[0],se[1]));
-          done++;
-          var pct=Math.round(done/total*100);
-          bar.style.width=pct+'%';
-          ttl.textContent='جاري الدمج… '+ar(done)+' / '+ar(total);
-          note.textContent=pct+'%';
-          setTimeout(step,0);
-        })
+    var est=(m&&m.sz)||0;
+    /* فيه ملف مصحف كامل مرفوع؟ نعرض الجودات وننزّل المختار على طول */
+    var hf=hostedFull();
+    if(hf&&!MZIPWAIT){ fullPanel(ui,hf); return; }
+    /* المستخدم اتقاله إن الحفظ المباشر مش متاح وضغط تاني — نكمّل ZIP على طول */
+    if(MZIPWAIT&&MZIPWAIT===list.length){ MZIPWAIT=0; mergeZip(ui); return; }
+    /* ١) الحفظ المباشر على القرص — لازم يتنادى من جوه ضغطة المستخدم نفسها */
+    if(window.showSaveFilePicker){
+      mLock(ui,true);
+      mSet(ui,'اختر مكان حفظ الملف…','');
+      fsaSink(mergeName()).then(function(sink){ return mergeRun(sink,ui); })
         .catch(function(e){
-          ttl.textContent='وقف التحميل'; note.textContent='سورة '+ar(n)+' مش متاحة';
-          btn.classList.remove('busy'); btn.style.pointerEvents=''; MBUSY=false;
+          if(e&&e.name==='AbortError'){ mLock(ui,false); paintMergeNote(); return; }
+          mergeFallback(ui,est);
         });
+      return;
     }
-    bar.style.width='0%'; step();
+    mergeFallback(ui,est);
   }
+  document.getElementById('rMerge').addEventListener('pointerdown', swPrime, {passive:true});
   document.getElementById('rMerge').addEventListener('click', mergeMushaf);
   paintMergeNote();
   document.getElementById('dpRepeat').addEventListener('click',function(){ rep=(rep+1)%3; paintRep(); });
