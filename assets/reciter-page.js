@@ -302,7 +302,14 @@
      Content-Disposition: attachment and the page navigates to that URL, so the browser's
      download manager owns the transfer (no blob, no save dialog, survives leaving the page) */
   function dlNav(u,name){
-    function go(){ location.href='./__onefile?direct='+encodeURIComponent(u)+'&name='+encodeURIComponent(name||'surah.mp3'); }
+    /* a hidden frame: the worker's response carries Content-Disposition: attachment, so the
+       browser's download manager takes the file and this page is never navigated */
+    function go(){
+      var f=document.createElement('iframe');
+      f.style.display='none'; f.setAttribute('aria-hidden','true');
+      f.src='./__onefile?direct='+encodeURIComponent(u)+'&name='+encodeURIComponent(name||'surah.mp3');
+      document.body.appendChild(f);
+    }
     if(navigator.serviceWorker&&navigator.serviceWorker.controller){ go(); return; }
     if(!('serviceWorker' in navigator)){ window.open(u,'_blank','noopener'); return; }
     navigator.serviceWorker.register('./sw-onefile.js?v=3',{scope:'./'})
