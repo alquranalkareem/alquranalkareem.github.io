@@ -9,7 +9,7 @@
   function radius(w){ return GOLD_RATIO*(1.19048*w-2.381); }
   /* حجم الحلقة ×3 (طلب صاحب الموقع، ٢٣ ديسمبر ٢٠٢٦): نفس نسب الحلقة القديمة مضروبة في ٣.
      base 0.135R = أرضية الحلقة، amp بيتحرك مع الصوت، wave = تموّج حواف الموج. */
-  var SIZE=3, LOBES=18;
+  var SIZE=3, LOBES=16;
   function params(R){
     var amp=R*0.062*SIZE;
     return {base:R*0.045*SIZE, amp:amp, rip:amp*0.22, wave:R*0.045*SIZE*0.34};
@@ -18,22 +18,21 @@
      k من 1 لـ 1.9 → أقصى بروز 0.0876R×1.9 = 0.166R */
   var PULSE=0.9, KMAX=1+PULSE;
   function band(g,cx,cy,R,p,vals,N,ph,k){
-    var pts=[],i,a,r,wv=p.wave||0;
-    for(i=0;i<N;i++){
-      a=-Math.PI/2+i*2*Math.PI/N;
-      /* حرف الموج: موج البحر — موجة أساسية + توافقية تانية وثالثة عشان الحرف ما يبقاش دايرة ناعمة
-         ولا يبقاش مسنّن، والتموّج بيدور ببطء مع الوقت زي الميّة */
-      var edge=wv*(Math.sin(LOBES*a+ph*0.85)
-                  +0.30*Math.sin(2.3*LOBES*a-ph*0.55)
-                  +0.18*Math.sin(3.7*a+ph*1.35));
-      /* تموّج البحر ثابت الشكل (مش بيتضرب في نبضة الصوت) عشان الحرف يفضل موجة نضيفة */
-      r=R+(p.base+p.amp*(vals[i]||0)+p.rip*Math.sin(ph*1.7+i*0.62))*k+edge;
+    /* نرسم الحرف بعدد نقاط أكتر من عدد قيم الصوت عشان تموّج الموج يطلع ناعم
+       (N = ٩٦ قيمة صوت، والحرف بيتحسب على ٢١٦ نقطة) */
+    var M=Math.max(N,216), pts=[], i, a, r, vi, wv=p.wave||0;
+    for(i=0;i<M;i++){
+      a=-Math.PI/2+i*2*Math.PI/M;
+      vi=vals[Math.round(i*N/M)%N]||0;
+      /* موج البحر: موجة أساسية + توافقية تانية مختلفة الطول، والاتنين بيدوروا ببطء */
+      var edge=wv*(Math.sin(LOBES*a+ph*0.85)+0.28*Math.sin(2.3*LOBES*a-ph*0.55));
+      r=R+(p.base+p.amp*vi+p.rip*Math.sin(ph*1.7+i*0.62))*k+edge;
       if(r<R+0.5) r=R+0.5;
       pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]);
     }
     g.beginPath(); g.moveTo(pts[0][0],pts[0][1]);
-    for(i=1;i<=N;i++){
-      var p0=pts[(i-1+N)%N], p1=pts[i%N], p2=pts[(i+1)%N], p3=pts[(i+2)%N];
+    for(i=1;i<=M;i++){
+      var p0=pts[(i-1+M)%M], p1=pts[i%M], p2=pts[(i+1)%M], p3=pts[(i+2)%M];
       g.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,
                       p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]);
     }
