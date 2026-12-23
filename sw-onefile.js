@@ -39,20 +39,21 @@ self.addEventListener('fetch',function(e){
     var stream=new ReadableStream({
       async start(c){
         var sent=0, last=0, aborted=false;
+        tell({onefile:'start',n:urls.length,total:total});
         for(var i=0;i<urls.length;i++){
           if(aborted) break;
           try{
             var r=await fetch(urls[i]);
-            if(!r.ok||!r.body) continue;
+            if(!r.ok||!r.body){ tell({onefile:'err',i:i+1,status:r.status,ok:r.ok,body:!!r.body,type:r.type}); continue; }
             var rd=r.body.getReader();
             while(true){
               var s=await rd.read();
               if(s.done) break;
-              try{ c.enqueue(s.value); }catch(err){ aborted=true; break; }
+              try{ c.enqueue(s.value); }catch(err){ aborted=true; tell({onefile:'err',msg:'enqueue:'+String(err&&err.name)}); break; }
               sent+=s.value.length;
               if(sent-last>=16*1024*1024){ last=sent; tell({onefile:'bytes',got:sent,total:total,i:i+1,n:urls.length}); }
             }
-          }catch(err){}
+          }catch(err){ tell({onefile:'err',i:i+1,msg:String(err&&err.name)+':'+String(err&&err.message)}); }
           tell({onefile:'progress',i:i+1,n:urls.length});
         }
         try{ c.close(); }catch(err){}
