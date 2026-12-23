@@ -26,16 +26,18 @@
     });
   }
   function sumParts(urls){
-    var t=0, i=0, CONC=6;
-    function worker(){
-      if(i>=urls.length) return Promise.resolve();
-      var u=urls[i++];
+    var t=0, got=0, i=0, CONC=6;
+    function one(u,tries){
       return fetch(u,{method:'HEAD',mode:'cors'}).then(function(r){
-        if(r.ok) t+=parseInt(r.headers.get('Content-Length')||'0',10)||0;
-      }).catch(function(){}).then(worker);
+        var n=r.ok?(parseInt(r.headers.get('Content-Length')||'0',10)||0):0;
+        if(n>0){ t+=n; got++; return; }
+        if(tries>1) return one(u,tries-1);
+      }).catch(function(){ if(tries>1) return one(u,tries-1); });
     }
+    function worker(){ if(i>=urls.length) return Promise.resolve(); var u=urls[i++]; return one(u,3).then(worker); }
     var ws=[]; for(var k=0;k<CONC;k++) ws.push(worker());
-    return Promise.all(ws).then(function(){ return t; });
+    /* only a COMPLETE total is trustworthy: a partial sum is a wrong size */
+    return Promise.all(ws).then(function(){ return got===urls.length ? t : 0; });
   }
   async function measure(q){
     var t=await sumParts(q.parts.map(function(p){return p.url;}));
@@ -48,12 +50,15 @@
      then replace it with the exact archive file size when the HEAD lands */
   function label(btn,lbl,q){
     var exact=false;
+    var m=mergedUrl(q);
+    if(m){
+      headSize(m,12000).then(function(n){
+        if(n>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n); }
+        else headSize(m,12000).then(function(n2){ if(n2>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n2); } });
+      });
+    }
     sumParts(q.parts.map(function(p){return p.url;})).then(function(t){
       if(t>0 && !exact) btn.textContent=lbl+' \u2014 '+fmtSize(t);
-    });
-    var m=mergedUrl(q);
-    if(m) headSize(m,9000).then(function(n){
-      if(n>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n); }
     });
   }
   function mergedUrl(q){
