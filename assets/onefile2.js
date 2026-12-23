@@ -60,9 +60,32 @@
     }
     return {done:done,written:written,failed:failed};
   }
+  var __onefileMsg=false;
+  function watchProgress(st){
+    if(__onefileMsg) return;
+    __onefileMsg=true;
+    if(navigator.serviceWorker){
+      navigator.serviceWorker.addEventListener('message',function(e){
+        var d=e.data||{};
+        if(d.onefile==='progress'){ st.textContent='بيتحمّل في المتصفح… ('+ar(d.i)+' من '+ar(d.n)+')'; }
+      });
+    }
+  }
+  function fallbackUI(q,st){
+    st.innerHTML='<div style="margin:6px 0 8px;font-size:13px;color:#8a3b2e">التحميل ما بدأش. يتيمه برنامج تحميل خطف الطلب.</div>'
+      +'<button class="ofopt" data-act="retry" style="margin:4px 0">جرّب تاني</button>'
+      +'<button class="ofopt" data-act="fsa" style="margin:4px 0">حفظ مباشر (نافذة حفظ)</button>';
+    st.querySelector('[data-act="retry"]').addEventListener('click',function(){
+      st.textContent=''; swStart(q,st);
+    });
+    st.querySelector('[data-act="fsa"]').addEventListener('click',function(){
+      st.textContent=''; saveFSA(q,st);
+    });
+  }
   function swStart(q,st){
     var urls=q.parts.map(function(p){return p.url;});
     st.textContent='بيبدأ التحميل…';
+    watchProgress(st);
     return navigator.serviceWorker.register('./sw-onefile.js',{scope:'./'})
       .then(function(){return navigator.serviceWorker.ready;})
       .then(function(){
@@ -72,9 +95,27 @@
         document.body.appendChild(a); a.click();
         setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
         st.textContent='التحميل بدأ في المتصفح…';
+        setTimeout(function(){
+          var t=(st.textContent||'');
+          if(t.indexOf('بيتحمّل في المتصفح')<0 && t.indexOf('تم')<0) fallbackUI(q,st);
+        },15000);
         return true;
       })
       .catch(function(){ return false; });
+  }
+  async function saveFSA(q,st){
+    if(!window.showSaveFilePicker){
+      st.textContent='المتصفح ده مش بيدعم حفظ ملف واحد. تقدر تنزّل السور سورة سورة من صفحة العنصر على archive.org.';
+      return;
+    }
+    var h;
+    try{ h=await window.showSaveFilePicker({suggestedName:nameFor(q),types:[{description:'MP3',accept:{'audio/mpeg':['.mp3']}}]}); }
+    catch(e){ if(e&&e.name==='AbortError'){ st.textContent='اتلغى الحفظ.'; return; }
+      st.textContent='المتصفح ده مش بيدعم حفظ ملف واحد. تقدر تنزّل السور سورة سورة من صفحة العنصر على archive.org.'; return; }
+    var w=await h.createWritable();
+    var r=await writeAll(q,async function(c){await w.write(c);},st);
+    await w.close();
+    st.innerHTML='تم حفظ الملف'+(r.failed.length?('<br>ملفات مانزلتش: '+r.failed.map(ar).join('، ')):'')+'.';
   }
   async function save(q,st){
     /* default: hand the stream to the browser download manager (no save dialog) */
@@ -83,18 +124,7 @@
       var started=await swStart(q,st);
       if(started) return;
     }
-    if(window.showSaveFilePicker){
-      var h;
-      try{ h=await window.showSaveFilePicker({suggestedName:nameFor(q),types:[{description:'MP3',accept:{'audio/mpeg':['.mp3']}}]}); }
-      catch(e){ if(e&&e.name==='AbortError'){ st.textContent='اتلغى الحفظ.'; return; }
-        st.textContent='المتصفح ده مش بيدعم حفظ ملف واحد. تقدر تنزّل السور سورة سورة من صفحة العنصر على archive.org.'; return; }
-      var w=await h.createWritable();
-      var r=await writeAll(q,async function(c){await w.write(c);},st);
-      await w.close();
-      st.innerHTML='تم حفظ الملف'+(r.failed.length?('<br>ملفات مانزلتش: '+r.failed.map(ar).join('، ')):'')+'.';
-      return;
-    }
-    st.textContent='المتصفح ده مش بيدعم حفظ ملف واحد. تقدر تنزّل السور سورة سورة من صفحة العنصر على archive.org.';
+    await saveFSA(q,st);
   }
   function open(){
     if(!window.QP||!window.QP.qualities||!window.QP.qualities.length) return;
