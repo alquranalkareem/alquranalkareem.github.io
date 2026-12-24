@@ -247,7 +247,7 @@
             ? '<span class="bars"><i></i><i></i></span>'
             : '<span class="tri"></span>')+'</button></td>'
         +'<td><a class="ib mp3b" href="'+url(n)+'" download="'+pad(n,3)+' - '+esc(s[0])+'.mp3" target="_blank" rel="noopener"'
-            +' data-name="'+esc(s[0])+'" data-n="'+n+'"><span class="dlic">\u2913</span><span class="dltx">MP3</span></a>'+szSpan(n)+'</td></tr>';
+            +' data-name="'+esc(s[0])+'" data-n="'+n+'"><span class="dlic">\u2913</span><span class="dltx">MP3</span></a></td></tr>';
     });
     document.getElementById('rows').innerHTML=h||'<tr><td colspan="7" style="text-align:center;color:#8A7A55;padding:18px">لا توجد سورة بهذا الاسم أو الرقم</td></tr>';
     [].forEach.call(document.querySelectorAll('.rcb'),function(c){ c.checked=!!sel[c.getAttribute('data-n')]; });
@@ -373,6 +373,8 @@
       dur=d;
       return Promise.all(TIERS.map(function(t){
         return Promise.all(ns.map(function(n){
+          var known=(window.SZ||{})[tierUrl(n,t)];
+          if(known) return Promise.resolve(known);
           return head(tierUrl(n,t)).then(function(sz){ return sz; }).catch(function(){ return 0; });
         })).then(function(sizes){
           var got=sizes.filter(function(x){return x>0});
@@ -396,6 +398,13 @@
         dlRowsMap[t.id]=b;
         dlData[t.id]={size:t.total,missing:t.missing};
       });
+      if(single){
+        var dl=document.createElement('a');
+        dl.className='dlopt'; dl.href=tierUrl(ns[0],TIERS[0]); dl.target='_blank'; dl.rel='noopener';
+        dl.innerHTML='<span class="rb"></span><span class="nm"><b>رابط مباشر</b><span>يفتح الملف في تاب جديد</span></span>'
+                   +'<span class="sz">'+fmtSize(have[0].total)+'</span>';
+        dlRowsEl.appendChild(dl);
+      }
       var miss=have.map(function(x){return x.missing}).sort(function(a,b){return b-a})[0]||0;
       dlNoteEl.textContent = miss ? (ar(miss)+' سورة مش متاحة بالجودة الأقل — الحجم المحسوب للمتاح بس.') : '';
       dlPick=have[0].id; paintPick();
