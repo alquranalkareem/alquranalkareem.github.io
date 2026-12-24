@@ -53,7 +53,7 @@
     var lnk=document.querySelector('.ofl[data-q="'+(btn.getAttribute('data-q'))+'"]');
     var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
     if(q.br!==top){
-      var rs=relSize();
+      var rs=(typeof q.bytes==='number'&&q.bytes>0)?q.bytes:relSize();
       if(rs>0){ setLink(rs); btn.textContent=lbl+' \u2014 '+fmtSize(rs); return; }
     }
     function setLink(sz){
