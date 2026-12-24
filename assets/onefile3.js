@@ -87,18 +87,18 @@
   }
   /* low quality lives on GitHub Releases: one click, the browser's own download manager */
   var REL={
-    'عبد الباسط عبد الصمد':'https://github.com/alquranalkareem/alquranalkareem.duckdns.org/releases/download/mushaf-abdulbasit-low/abdulbasit-mp3-893mb.mp3',
-    'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.duckdns.org/releases/download/mushaf-minshawi-32/minshawi-mp3-414mb.mp3',
-    'محمود خليل الحصري':'https://github.com/alquranalkareem/alquranalkareem.duckdns.org/releases/download/mushaf-husary-low/husary-mp3-612mb.mp3',
-    'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.duckdns.org/releases/download/mushaf-sudais-low/sudais-mp3-606mb.mp3',
-    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.duckdns.org/releases/download/mushaf-muaiqly-low/muaiqly-mp3-604mb.mp3',
-    'سعد الغامدي':'https://github.com/alquranalkareem/alquranalkareem.duckdns.org/releases/download/mushaf-ghamidi-low/ghamidi-mp3-698mb.mp3'
+    'عبد الباسط عبد الصمد':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-abdulbasit-low/abdulbasit-mp3-893mb.mp3',
+    'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-minshawi-32/minshawi-mp3-414mb.mp3',
+    'محمود خليل الحصري':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-husary-low/husary-mp3-612mb.mp3',
+    'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-sudais-low/sudais-mp3-606mb.mp3',
+    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-low/muaiqly-mp3-604mb.mp3',
+    'سعد الغامدي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-ghamidi-low/ghamidi-mp3-698mb.mp3'
   };
   /* high quality under 2 GB also lives on Releases: same one-click download as the low */
   var RELHI={
-    'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.duckdns.org/releases/download/mushaf-minshawi-high/minshawi-mp3-1656mb.mp3',
-    'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.duckdns.org/releases/download/mushaf-sudais-high/sudais-mp3-1806mb.mp3',
-    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.duckdns.org/releases/download/mushaf-muaiqly-high/muaiqly-mp3-1208mb.mp3'
+    'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-minshawi-high/minshawi-mp3-1656mb.mp3',
+    'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-sudais-high/sudais-mp3-1806mb.mp3',
+    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-high/muaiqly-mp3-1208mb.mp3'
   };
   /* file names are ascii: <sheikh>-mp3-<size>mb.mp3 */
   var SLUG={
