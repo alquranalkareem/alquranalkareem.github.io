@@ -1149,7 +1149,8 @@
         /* المشغّل يقف تمامًا على الرواية الجديدة: صوت مقفول + أيقونة «تشغيل» + شريط صفر */
         try{ au.pause(); au.removeAttribute('src'); au.load(); }catch(e){}
         playing=false; cur=list.indexOf(cur)>=0?cur:list[0];
-        try{ au.src=url(cur); au.load(); }catch(e){}
+        /* المصدر بيفضل فاضي: أول ضغطة تشغيل بعد التبديل بتبدأ من جديد على الرواية الجديدة */
+        try{ document.getElementById('dpThumbName').textContent='سورة '+sInfo(cur)[0]; }catch(e){}
         if(typeof paintBtn==='function') paintBtn();
         if(typeof paintWave==='function') paintWave(0);
         (function(){
