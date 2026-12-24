@@ -60,15 +60,16 @@
       if(sz>0){ window.__sz=window.__sz||{}; window.__sz[q.br]=sz; }
       if(lnk) lnk.textContent=linkText(q,sz||0);
     }
-    setLink(q.br===top?(KNOWN[(window.QP||{}).reciter]||0):0);
-    var m=mergedUrl(q);
+    if(typeof q.bytes==='number'&&q.bytes>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(q.bytes); setLink(q.bytes); }
+    else { setLink(0); }
+    var m=q.bytes?null:mergedUrl(q);
     if(m){
       headSize(m,12000).then(function(n){
         if(n>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n); setLink(n); }
         else headSize(m,12000).then(function(n2){ if(n2>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n2); setLink(n2); } });
       });
     }
-    sumParts(q.parts.map(function(p){return p.url;})).then(function(t){
+    if(!(typeof q.bytes==='number'&&q.bytes>0)) sumParts(q.parts.map(function(p){return p.url;})).then(function(t){
       if(t>0 && !exact){ btn.textContent=lbl+' \u2014 '+fmtSize(t); setLink(t); }
     });
   }
