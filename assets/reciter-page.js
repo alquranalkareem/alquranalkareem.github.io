@@ -245,8 +245,8 @@
         +'<td><button class="ib playb'+(on&&playing?' stopib':'')+'" data-play="'+n+'" aria-label="'+(on&&playing?'إيقاف':'استماع')+'">'+(on&&playing
             ? '<span class="bars"><i></i><i></i></span>'
             : '<span class="tri"></span>')+'</button></td>'
-        +'<td><a class="ib mp3b" href="'+url(n)+'" download="'+pad(n,3)+' - '+esc(s[0])+'.mp3" target="_blank" rel="noopener"'
-            +' data-name="'+esc(s[0])+'" data-n="'+n+'"><span class="dlic">\u2913</span><span class="dltx">MP3</span></a></td></tr>';
+        +'<td><button type="button" class="ib mp3b"'
+            +' data-name="'+esc(s[0])+'" data-n="'+n+'" aria-label="تحميل سورة '+esc(s[0])+'"><span class="dlic">\u2913</span><span class="dltx">MP3</span></button></td></tr>';
     });
     document.getElementById('rows').innerHTML=h||'<tr><td colspan="7" style="text-align:center;color:#8A7A55;padding:18px">لا توجد سورة بهذا الاسم أو الرقم</td></tr>';
     [].forEach.call(document.querySelectorAll('.rcb'),function(c){ c.checked=!!sel[c.getAttribute('data-n')]; });
