@@ -307,6 +307,13 @@
         location.href=u;
       });
     });
+    function spanLabel(parts,idx){
+      var p=parts[idx], f=parseInt(p.from,10), t=parseInt(p.to,10);
+      var prev=idx>0?parts[idx-1]:null, next=parts[idx+1]||null;
+      var dupPrev=prev&&parseInt(prev.from,10)===f&&parseInt(prev.to,10)===t;
+      if(f===t) return 'سورة '+ar(f)+(dupPrev?' (تكملة)':'');
+      return 'سور '+ar(f)+' إلى '+ar(t);
+    }
     function expandDirect(q,sel){
       if(!(q&&q.parts&&q.parts.length>1)) return;
       var btn=m.querySelector(sel); if(!btn) return;
@@ -314,7 +321,7 @@
       q.parts.forEach(function(p,idx){
         var bb=document.createElement('button');
         bb.className='ofl'; bb.type='button';
-        bb.textContent='رابط مباشر — الجزء '+ar(idx+1)+' (سور '+ar(p.from)+'–'+ar(p.to)+')';
+        bb.textContent='رابط مباشر — الجزء '+ar(idx+1)+' ('+spanLabel(q.parts,idx)+')';
         bb.addEventListener('click',function(){ st.textContent='التحميل بدأ في التنزيلات.'; location.href=p.url; });
         frag.appendChild(bb);
       });
@@ -363,7 +370,7 @@
         if(q.parts.length>4){
           z.textContent='عدة أجزاء ('+ar(q.parts.length)+') — تُدمج في ملف واحد عند التحميل، وكل جزء متاح لوحده من القائمة';
         }else{
-          var bits=q.parts.map(function(p,i){ return 'الجزء '+ar(i+1)+': سور '+ar(p.from)+'–'+ar(p.to)+(p.size?' ('+p.size+')':''); });
+          var bits=q.parts.map(function(p,i){ return 'الجزء '+ar(i+1)+': '+spanLabel(q.parts,i)+(p.size?' ('+p.size+')':''); });
           z.textContent=bits.join(' — ')+' — تُدمج في ملف واحد عند التحميل';
         }
       }
