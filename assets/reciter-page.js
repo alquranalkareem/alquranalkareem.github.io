@@ -466,7 +466,13 @@
   }
 
   document.getElementById('dlNow').addEventListener('click',function(e){
-    if(dlSingle){ setTimeout(function(){ DLTOK++; dlm.classList.remove('on'); },900); return; } /* native <a download> */
+    if(dlSingle){
+      /* if the sheet's action is a real <a href download> the browser downloads it itself;
+         older markup is still a <button>, so hand it a direct link inside this same gesture */
+      if(dlNowEl.tagName!=='A' || !dlNowEl.getAttribute('href')){ e.preventDefault(); runDownload(); }
+      setTimeout(function(){ DLTOK++; dlm.classList.remove('on'); },900);
+      return;
+    }
     e.preventDefault(); runDownload();
   });
   document.getElementById('dlCancel').addEventListener('click',function(){ DLTOK++; dlm.classList.remove('on'); });
