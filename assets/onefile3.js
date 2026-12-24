@@ -224,6 +224,13 @@
   }
   /* write one archive.org file straight to disk, resuming with Range after any
      drop, so a long download never ends up short */
+  function spanLabel2(parts,idx){
+    var p=parts[idx], f=parseInt(p.from,10), t=parseInt(p.to,10);
+    var prev=idx>0?parts[idx-1]:null;
+    var dupPrev=prev&&parseInt(prev.from,10)===f&&parseInt(prev.to,10)===t;
+    if(f===t) return 'سورة '+ar(f)+(dupPrev?' (تكملة)':'');
+    return 'سور '+ar(f)+' إلى '+ar(t);
+  }
   function open(){
     if(!window.QP||!window.QP.qualities||!window.QP.qualities.length) return;
     var hi=window.QP.qualities[0], lo=window.QP.qualities[1]||window.QP.qualities[0];
@@ -231,21 +238,41 @@
     var m=document.createElement('div'); m.className='ofmenu';
     if(single){
       var sz=(hi.total?ar(hi.total)+' '+(hi.unit||''):'');
-      m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
+      var mp=(hi.parts&&hi.parts.length>1);
+      var h4s=mp?('تحميل المصحف كاملًا — '+ar(hi.parts.length)+' أجزاء تُدمج في ملف واحد'):'تحميل المصحف كاملًا في ملف MP3 واحد';
+      m.innerHTML='<div class="ofbox"><h4>'+h4s+'</h4>'
         +'<button class="ofopt" data-q="0" type="button">تحميل المصحف كاملًا — '+sz+'</button>'
-        +'<button class="ofl" data-q="0" type="button">رابط مباشر — '+sz+'</button>'
+        +(mp?'':'<button class="ofl" data-q="0" type="button">رابط مباشر — '+sz+'</button>')
         +'<div class="ofst"></div>'
         +'<button class="ofx">إلغاء</button></div>';
       document.body.appendChild(m);
       var st1=m.querySelector('.ofst');
-      m.querySelectorAll('.ofopt,.ofl').forEach(function(b){
-        b.addEventListener('click',function(){
+      var dl=m.querySelector('.ofopt[data-q="0"]');
+      dl.addEventListener('click',function(){
+        if(mp){ st1.textContent='بيبدأ التحميل…'; watchProgress(st1); swStart(hi,st1); return; }
+        var u=relHiFor(hi)||mergedUrl(hi);
+        if(!u){ st1.textContent='الرابط لسه مش جاهز.'; return; }
+        st1.textContent='التحميل بدأ في التنزيلات.';
+        location.href=u;
+      });
+      if(mp){
+        var box=m.querySelector('.ofbox'), anchor=m.querySelector('.ofst');
+        hi.parts.forEach(function(p,idx){
+          var bb=document.createElement('button');
+          bb.className='ofl'; bb.type='button';
+          bb.textContent='رابط مباشر — الجزء '+ar(idx+1)+' ('+spanLabel2(hi.parts,idx)+(p.size?' — '+p.size:'')+')';
+          bb.addEventListener('click',function(){ st1.textContent='التحميل بدأ في التنزيلات.'; location.href=p.url; });
+          box.insertBefore(bb,anchor);
+        });
+      }else{
+        var lo1=m.querySelector('.ofl');
+        if(lo1) lo1.addEventListener('click',function(){
           var u=relHiFor(hi)||mergedUrl(hi);
           if(!u){ st1.textContent='الرابط لسه مش جاهز.'; return; }
           st1.textContent='التحميل بدأ في التنزيلات.';
           location.href=u;
         });
-      });
+      }
       m.querySelector('.ofx').addEventListener('click',function(){m.remove();});
       return;
     }
