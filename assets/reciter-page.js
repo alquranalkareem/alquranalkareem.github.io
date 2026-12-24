@@ -325,6 +325,14 @@
       setTimeout(function(){ URL.revokeObjectURL(o); if(a.parentNode) a.parentNode.removeChild(a); },60000);
     }).catch(function(){ openTab(); });
   }
+  /* download from a real anchor click inside the user's gesture: mobile browsers block
+     a programmatic click that happens after an await, which is why this runs synchronously */
+  function dlDirect(u,name){
+    var a=document.createElement('a');
+    a.href=u; a.download=name||''; a.rel='noopener'; a.target='_blank';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
+  }
   function saveUrl(u,name,onDone,onFail){
     dlNav(u,name);
     if(onDone) onDone();
@@ -426,15 +434,14 @@
     if(ns.length===1){
       var n=ns[0];
       dlNoteEl.textContent='جارٍ تحميل الملف…';
-      saveUrl(tierUrl(n,tier), dlName(n,tier),
-        function(){ DLTOK++; dlm.classList.remove('on'); },
-        function(){ dlNoteEl.textContent='تعذر تحميل الملف — جرّب تاني.'; });
+      dlDirect(tierUrl(n,tier), dlName(n,tier));
+      DLTOK++; dlm.classList.remove('on');
     }else{
       /* one file per surah through the download manager — no archive built in the page */
       dlNoteEl.textContent='بنبدأ تنزيل '+ar(ns.length)+' سورة — كل سورة ملف لوحدها في التنزيلات.';
       dlNowEl.disabled=true;
       ns.forEach(function(n,i){
-        setTimeout(function(){ dlNav(tierUrl(n,tier), dlName(n,tier)); }, i*1200);
+        setTimeout(function(){ dlDirect(tierUrl(n,tier), dlName(n,tier)); }, i*1200);
       });
       setTimeout(function(){ dlNowEl.disabled=false; DLTOK++; dlm.classList.remove('on'); }, Math.max(2000, ns.length*1200+600));
     }
