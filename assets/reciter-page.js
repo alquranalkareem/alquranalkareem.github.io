@@ -1522,3 +1522,50 @@
   /* غلاف المصحف بيتعرض كامل، فبنشيل الوسام الدائري والسنابل من حواليه */
   (function(){var rp=document.getElementById('rPhoto');
     if(rp && /cov-green-card/.test(rp.getAttribute('src')||'')){ var rv=rp.closest('.rcov'); if(rv) rv.classList.add('nomedal'); }})();
+/* ===== هالة صورة الشيخ في كارت الترويسة: نفس كود هالة المشغّل ونفس مقاسها =====
+   الكانفس بيتحط ورا .rphoto (z-index 0) فالصورة وغصن الزيتون فوقها،
+   وبيترسم بنفس QAura.paint ونفس الوسائط (size 2 / blurScale 0.8) اللي في المشغّل.
+   واقف = مفيش هالة خالص، شغال = هالة بتتفاعل مع الصوت. */
+(function(){
+  var img=document.getElementById('rPhoto');
+  if(!img||!window.QAura||document.getElementById('heroAura')) return;
+  var host=img.closest('.rcov')||img.parentNode;
+  if(!host) return;
+  if(getComputedStyle(host).position==='static') host.style.position='relative';
+  var cv=document.createElement('canvas');
+  cv.id='heroAura'; cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:absolute;pointer-events:none;z-index:0';
+  host.insertBefore(cv,host.firstChild);
+  var g=cv.getContext('2d'), dpr=Math.min(2,window.devicePixelRatio||1);
+  var ph=0, rot=0, vals=null, N=64;
+  function place(){
+    var pr=img.getBoundingClientRect(), hr=host.getBoundingClientRect();
+    if(!pr.width) return;
+    var pad=pr.width*0.30;
+    cv.style.left=(pr.left-hr.left-pad)+'px'; cv.style.top=(pr.top-hr.top-pad)+'px';
+    cv.style.width=(pr.width+pad*2)+'px'; cv.style.height=(pr.height+pad*2)+'px';
+    cv.width=Math.round((pr.width+pad*2)*dpr); cv.height=Math.round((pr.height+pad*2)*dpr);
+  }
+  function frame(){
+    requestAnimationFrame(frame);
+    var au=document.querySelector('audio'), an=window.__qAnalyser;
+    if(!cv.width) return;
+    if(!an||!au||au.paused){ g.clearRect(0,0,cv.width,cv.height); return; }
+    var dat=new Uint8Array(an.frequencyBinCount);
+    an.getByteFrequencyData(dat);
+    if(!vals){ vals=new Array(N); for(var k=0;k<N;k++) vals[k]=0; }
+    for(var i=0;i<N;i++){
+      var b=2+Math.round(i*42/(N/2)); if(b>dat.length-1) b=dat.length-1;
+      var v=Math.min(1,Math.pow(dat[b]/255,1.15)*1.35);
+      vals[i]=v>vals[i]?v:vals[i]*0.88;
+    }
+    var R=(img.clientWidth/2)*dpr;
+    g.clearRect(0,0,cv.width,cv.height);
+    window.QAura.paint(g,cv,cv.width/2,cv.height/2,R,vals,N,ph,rot,{size:2, blurScale:0.8, dat:dat});
+    ph+=0.045; rot+=0.010;
+  }
+  place();
+  window.addEventListener('resize',place);
+  window.addEventListener('load',place);
+  requestAnimationFrame(frame);
+})();
