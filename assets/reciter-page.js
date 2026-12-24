@@ -127,15 +127,20 @@
   var MBR={};
   function modeBr(k,cb){
     if(MBR[k]) return cb(MBR[k]);
-    var key='recBr:'+id+':'+k, v=0;
+    var key='recBr:'+id+':'+k, v=0, done=false;
     try{ v=+(localStorage.getItem(key)||0); }catch(e){}
     if(v>0){ MBR[k]=v; return cb(v); }
+    function fin(br){
+      if(done) return; done=true; MBR[k]=br;
+      try{ localStorage.setItem(key,br); }catch(e){}
+      cb(br);
+    }
+    setTimeout(function(){ fin(MBR[k]||128000); },4000);
     var mk=rec.m[k], l2=decode(mk.c);
     fetch(urlOf(mk,l2[0]),{headers:{'Range':'bytes=0-32767'}})
       .then(function(r){ return r.arrayBuffer(); })
-      .then(function(buf){ var i2=parseMp3(buf), br=(i2&&i2.br)||128000; MBR[k]=br;
-        try{ localStorage.setItem(key,br); }catch(e){} cb(br); })
-      .catch(function(){ MBR[k]=128000; cb(128000); });
+      .then(function(buf){ var i2=parseMp3(buf); fin((i2&&i2.br)||128000); })
+      .catch(function(){ fin(128000); });
   }
   function modeDur(k,cb){
     var mk=rec.m[k]; if(!mk) return cb(0);
@@ -207,35 +212,27 @@
     if(baked&&baked.d&&baked.b===mk.sz) return apply(mk.sz,baked.d);
     modeBr(k,function(br){ if(tok!==TOTTOK) return; apply(mk.sz, mk.sz*8/br); });
   }
-  /* ملف المصحف الواحد المرفوع مبني من رواية واحدة — بنحددها بمقارنة مدته بمدة كل رواية */
-  var MMAP=null, MWAIT=[];
-  function mergedMode(cb){
-    if(MMAP!==null) return cb(MMAP);
-    MWAIT.push(cb);
-    if(MWAIT.length>1) return;
-    var q=(window.QP&&window.QP.qualities&&window.QP.qualities[0])||{};
-    var qd=+q.dur||0;
-    if(!qd||!rec.m||rec.m.length<2){ MMAP=-1; var w=MWAIT; MWAIT=[]; w.forEach(function(f){f(-1)}); return; }
-    var left=rec.m.length, best=-1, bestDiff=1e9;
-    rec.m.forEach(function(mk,k){
-      modeDur(k,function(sec){
-        if(sec>0){ var dd=Math.abs(sec-qd); if(dd<bestDiff){ bestDiff=dd; best=k; } }
-        if(--left===0){
-          MMAP=(best>=0 && bestDiff<=qd*0.02)?best:-1;
-          var w2=MWAIT; MWAIT=[]; w2.forEach(function(f){f(MMAP)});
-        }
-      });
-    });
+  /* ملف المصحف الواحد المرفوع مبني من رواية واحدة — المصدر مسجّل في assets/qp-src.json */
+  var QSRC=null, QSRCW=[];
+  function mergedSrc(cb){
+    if(QSRC) return cb(QSRC);
+    QSRCW.push(cb);
+    if(QSRCW.length>1) return;
+    function fin(j){ QSRC=j||{}; var w=QSRCW; QSRCW=[]; w.forEach(function(f){f(QSRC)}); }
+    fetch('assets/qp-src.json').then(function(r){ return r.json(); }).then(fin).catch(function(){ fin({}); });
   }
   function paintQNote(){
     var bar=document.getElementById('rMerge'); if(!bar) return;
+    if(!(window.QP&&window.QP.qualities&&window.QP.qualities.length)) return;
     var el=document.getElementById('rQNote');
     if(!el){
       el=document.createElement('div'); el.id='rQNote'; el.className='zqnote';
       el.style.cssText='font-size:12.5px;color:#7a6a45;margin:6px auto 0;text-align:center;max-width:94%';
       bar.parentNode.insertBefore(el,bar.nextSibling);
     }
-    mergedMode(function(k){
+    mergedSrc(function(map){
+      var src=((map||{})[id]||{}).s||'', k=-1;
+      if(src){ for(var j=0;j<rec.m.length;j++){ if((rec.m[j].s||'').replace(/\/$/,'')===src.replace(/\/$/,'')){ k=j; break; } } }
       if(k<0){ el.textContent=''; el.style.display='none'; return; }
       var mk=rec.m[k], lbl=(mk.t?mk.t+' — ':'')+(mk.r||''), cur=rec.m.indexOf(m);
       el.style.display='block';
@@ -244,6 +241,10 @@
     });
   }
   paintQNote();
+  /* الصفحة بتعيد رسم صناديق الأرقام بعد التحميل — بنثبّت القيم تاني بعد الرسم */
+  setTimeout(paintModeTotals,400);
+  setTimeout(paintQNote,1200);
+  if(document.readyState!=='complete') window.addEventListener('load',function(){ paintModeTotals(); paintQNote(); });
 
   /* متابعة القارئ / تنبيهاته: حالة محفوظة فعلًا وبتتغير على الزرار */
   (function followBtns(){
