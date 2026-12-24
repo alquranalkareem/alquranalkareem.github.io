@@ -14,7 +14,6 @@
   var ICON_HEAD='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.6" y="13.4" width="4" height="6.4" rx="1.6"/><rect x="17.4" y="13.4" width="4" height="6.4" rx="1.6"/></svg>';
   var ICON_BOOK='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 6A2.6 2.6 0 0 1 6.8 3.4H19.4v17.2H6.8A2.6 2.6 0 0 1 4.2 18z"/><path d="M4.2 17.6h15.2"/></svg>';
   function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
-  function fmtNum(v){ return ar(v>=10?Math.round(v):v.toFixed(1)); }
   function pad(n,l){n=String(n);while(n.length<l)n='0'+n;return n}
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   var reqId=window.__REC_ID||(new URLSearchParams(location.search)).get('id');
@@ -111,8 +110,7 @@
     return ar(h)+' س '+ar(m2)+' د';
   }
   function fmtTotSize(b){
-    if(b>=1073741824) return fmtNum(b/1073741824)+' ج.ب';
-    return fmtNum(b/1048576)+' م.ب';
+    return ar(Math.round(b/1048576))+' م.ب';
   }
   var TOT={size:0,br:0}; var DUR0=null;
   /* صندوق إحصائية قيمته مش معروفة بيتشال خالص — مفيش شرطة على الصفحة */
@@ -294,8 +292,8 @@
              {id:'64',ext:'-64k.mp3',nm:'جودة متوسطة',fmt:'MP3'}];
   function fmtSize(b){
     if(!b) return null;
-    if(b>=1048576) return fmtNum(b/1048576)+'\u00a0م.ب';
-    return ar(Math.round(b/1024))+'\u00a0ك.ب';
+    if(b<1048576) return 'أقل من ١ م.ب';
+    return ar(Math.round(b/1048576))+'\u00a0م.ب';
   }
   function baseOf(n){ return m.s+pad(n,3); }
   function tierUrl(n,t){ return m.f ? url(n) : (baseOf(n)+t.ext); }
