@@ -212,36 +212,8 @@
     if(baked&&baked.d&&baked.b===mk.sz) return apply(mk.sz,baked.d);
     modeBr(k,function(br){ if(tok!==TOTTOK) return; apply(mk.sz, mk.sz*8/br); });
   }
-  /* ملف المصحف الواحد المرفوع مبني من رواية واحدة — المصدر مسجّل في assets/qp-src.json */
-  var QSRC=null, QSRCW=[];
-  function mergedSrc(cb){
-    if(QSRC) return cb(QSRC);
-    QSRCW.push(cb);
-    if(QSRCW.length>1) return;
-    function fin(j){ QSRC=j||{}; var w=QSRCW; QSRCW=[]; w.forEach(function(f){f(QSRC)}); }
-    fetch('assets/qp-src.json').then(function(r){ return r.json(); }).then(fin).catch(function(){ fin({}); });
-  }
-  function paintQNote(){
-    var bar=document.getElementById('rMerge'); if(!bar) return;
-    if(!(window.QP&&window.QP.qualities&&window.QP.qualities.length)) return;
-    var el=document.getElementById('rQNote');
-    if(!el){
-      el=document.createElement('div'); el.id='rQNote'; el.className='zqnote';
-      el.style.cssText='font-size:12.5px;color:#7a6a45;margin:4px auto 0;text-align:center;max-width:94%;line-height:1.7';
-      var zi=bar.parentNode.querySelector('.zinfo');
-      if(zi&&zi.parentNode){ zi.parentNode.insertBefore(el,zi.nextSibling); }
-      else { bar.parentNode.insertBefore(el,bar.nextSibling); }
-    }
-    mergedSrc(function(map){
-      var src=((map||{})[id]||{}).s||'', k=-1;
-      if(src){ for(var j=0;j<rec.m.length;j++){ if((rec.m[j].s||'').replace(/\/$/,'')===src.replace(/\/$/,'')){ k=j; break; } } }
-      if(k<0){ el.textContent=''; el.style.display='none'; return; }
-      var mk=rec.m[k], lbl=(mk.t?mk.t+' — ':'')+(mk.r||''), cur=rec.m.indexOf(m);
-      el.style.display='block';
-      el.textContent=(k===cur)? ('ملف المصحف الواحد لرواية «'+lbl+'» — الرواية المختارة دلوقتي')
-                              : ('ملف المصحف الواحد المرفوع لرواية «'+lbl+'»');
-    });
-  }
+  /* سطر رواية الملف المدمج اتشال (قرار محمد) — مفيش أي تسمية رواية تحت الزرار */
+  function paintQNote(){ var el=document.getElementById('rQNote'); if(el&&el.parentNode) el.parentNode.removeChild(el); }
   paintQNote();
   /* الصفحة بتعيد رسم صناديق الأرقام بعد التحميل — بنثبّت القيم تاني بعد الرسم */
   setTimeout(paintModeTotals,400);

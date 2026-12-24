@@ -1,338 +1,449 @@
 {
 "1": {
-"s": "https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/"
+"s": "https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "10": {
-"s": "https://cdn.mp3quran.net/audio/akram-alaqmi/r1/"
+"s": "https://cdn.mp3quran.net/audio/akram-alaqmi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "100": {
-"s": "https://cdn.mp3quran.net/audio/majed-anazi/r1/"
+"s": "https://cdn.mp3quran.net/audio/majed-anazi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "102": {
-"s": "https://cdn.mp3quran.net/audio/maher-muaiqly/r3/"
+"s": "https://cdn.mp3quran.net/audio/maher-muaiqly/r3/",
+"label": "مجود — حفص عن عاصم"
 },
 "104": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-iraoui/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-iraoui/r1/",
+"label": "مرتل — ورش عن نافع"
 },
 "105": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-barrak/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-barrak/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "106": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-tablawi/r2/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-tablawi/r2/",
+"label": "مجود — حفص عن عاصم"
 },
 "107": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "108": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-muhaisni/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-muhaisni/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "109": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/",
+"label": "تلاوة — حفص عن عاصم"
 },
 "110": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-shah/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-shah/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "112": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/",
+"label": "تلاوة — حفص عن عاصم"
 },
 "115": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-abdulkareem/r2/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-abdulkareem/r2/",
+"label": "مرتل — ورش عن نافع"
 },
 "116": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-abdullah/r2/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-abdullah/r2/",
+"label": "مرتل — الدوري عن الكسائي"
 },
 "118": {
-"s": "https://cdn.mp3quran.net/audio/mahmoud-husary/r1/"
+"s": "https://cdn.mp3quran.net/audio/mahmoud-husary/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "12": {
-"s": "https://cdn.mp3quran.net/audio/idrees-abkar/r1/"
+"s": "https://cdn.mp3quran.net/audio/idrees-abkar/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "123": {
-"s": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/"
+"s": "https://cdn.mp3quran.net/audio/mishary-alafasy/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "126": {
-"s": "https://cdn.mp3quran.net/audio/mustafa-lahouni/r1/"
+"s": "https://cdn.mp3quran.net/audio/mustafa-lahouni/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "127": {
-"s": "https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/"
+"s": "https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "128": {
-"s": "https://cdn.mp3quran.net/audio/muammar-za/r1/"
+"s": "https://cdn.mp3quran.net/audio/muammar-za/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "129": {
-"s": "https://cdn.mp3quran.net/audio/muftah-saltani/r5/"
+"s": "https://cdn.mp3quran.net/audio/muftah-saltani/r5/",
+"label": "مرتل — ابن ذكوان عن ابن عامر"
 },
 "13": {
-"s": "https://cdn.mp3quran.net/audio/zain-ahmad/r1/"
+"s": "https://cdn.mp3quran.net/audio/zain-ahmad/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "134": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-saayed/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-saayed/r1/",
+"label": "مرتل — ورش عن نافع"
 },
 "135": {
-"s": "https://cdn.mp3quran.net/audio/abdulrahman-suwayid/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdulrahman-suwayid/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "136": {
-"s": "https://cdn.mp3quran.net/audio/abdulelah-aoun/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdulelah-aoun/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "137": {
-"s": "https://cdn.mp3quran.net/audio/ahmad-humaid/r1/"
+"s": "https://cdn.mp3quran.net/audio/ahmad-humaid/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "138": {
-"s": "https://cdn.mp3quran.net/audio/noreen-siddiq/r1/"
+"s": "https://cdn.mp3quran.net/audio/noreen-siddiq/r1/",
+"label": "مرتل — الدوري عن أبي عمرو"
 },
 "139": {
-"s": "https://cdn.mp3quran.net/audio/majed-zamil/r1/"
+"s": "https://cdn.mp3quran.net/audio/majed-zamil/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "14": {
-"s": "https://cdn.mp3quran.net/audio/yassen-jazairi/r1/"
+"s": "https://cdn.mp3quran.net/audio/yassen-jazairi/r1/",
+"label": "مرتل — ورش عن نافع"
 },
 "149": {
-"s": "https://cdn.mp3quran.net/audio/maher-shakhashiro/r1/"
+"s": "https://cdn.mp3quran.net/audio/maher-shakhashiro/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "15": {
-"s": "https://cdn.mp3quran.net/audio/ashri-omran/r1/"
+"s": "https://cdn.mp3quran.net/audio/ashri-omran/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "150": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-monshed/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-monshed/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "151": {
-"s": "https://cdn.mp3quran.net/audio/mahmoud-sheimy/r1/"
+"s": "https://cdn.mp3quran.net/audio/mahmoud-sheimy/r1/",
+"label": "مرتل — الدوري عن الكسائي"
 },
 "152": {
-"s": "https://cdn.mp3quran.net/audio/yasser-salama/r1/"
+"s": "https://cdn.mp3quran.net/audio/yasser-salama/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "153": {
-"s": "https://cdn.mp3quran.net/audio/akhil-rawa/r1/"
+"s": "https://cdn.mp3quran.net/audio/akhil-rawa/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "154": {
-"s": "https://cdn.mp3quran.net/audio/zamri-abdullah/r1/"
+"s": "https://cdn.mp3quran.net/audio/zamri-abdullah/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "159": {
-"s": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/"
+"s": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "16": {
-"s": "https://cdn.mp3quran.net/audio/laayoun-kouchi/r1/"
+"s": "https://cdn.mp3quran.net/audio/laayoun-kouchi/r1/",
+"label": "مرتل — ورش عن نافع"
 },
 "160": {
-"s": "https://cdn.mp3quran.net/audio/adel-kalbani/r1/"
+"s": "https://cdn.mp3quran.net/audio/adel-kalbani/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "161": {
-"s": "https://cdn.mp3quran.net/audio/musa-bilal/r1/"
+"s": "https://cdn.mp3quran.net/audio/musa-bilal/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "162": {
-"s": "https://cdn.mp3quran.net/audio/hussain-sheikh/r1/"
+"s": "https://cdn.mp3quran.net/audio/hussain-sheikh/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "163": {
-"s": "https://cdn.mp3quran.net/audio/hatem-waer/r1/"
+"s": "https://cdn.mp3quran.net/audio/hatem-waer/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "164": {
-"s": "https://cdn.mp3quran.net/audio/ibrahim-jormy/r1/"
+"s": "https://cdn.mp3quran.net/audio/ibrahim-jormy/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "165": {
-"s": "https://cdn.mp3quran.net/audio/mahmoud-rifai/r1/"
+"s": "https://cdn.mp3quran.net/audio/mahmoud-rifai/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "166": {
-"s": "https://cdn.mp3quran.net/audio/nasser-obaid/r1/"
+"s": "https://cdn.mp3quran.net/audio/nasser-obaid/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "167": {
-"s": "https://cdn.mp3quran.net/audio/wasel-methen/r1/"
+"s": "https://cdn.mp3quran.net/audio/wasel-methen/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "17": {
-"s": "https://cdn.mp3quran.net/audio/tawfeeq-sayegh/r1/"
+"s": "https://cdn.mp3quran.net/audio/tawfeeq-sayegh/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "178": {
-"s": "https://cdn.mp3quran.net/audio/ibrahim-dosari/r2/"
+"s": "https://cdn.mp3quran.net/audio/ibrahim-dosari/r2/",
+"label": "مرتل — حفص عن عاصم"
 },
 "18": {
-"s": "https://cdn.mp3quran.net/audio/jamal-abdullah/r1/"
+"s": "https://cdn.mp3quran.net/audio/jamal-abdullah/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "181": {
-"s": "https://cdn.mp3quran.net/audio/jamaan-osaimi/r1/"
+"s": "https://cdn.mp3quran.net/audio/jamaan-osaimi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "183": {
-"s": "https://cdn.mp3quran.net/audio/rodziah-abdulrahman/r1/"
+"s": "https://cdn.mp3quran.net/audio/rodziah-abdulrahman/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "185": {
-"s": "https://cdn.mp3quran.net/audio/sapinah-mamat/r1/"
+"s": "https://cdn.mp3quran.net/audio/sapinah-mamat/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "187": {
-"s": "https://cdn.mp3quran.net/audio/saidin-abdulrahman/r1/"
+"s": "https://cdn.mp3quran.net/audio/saidin-abdulrahman/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "188": {
-"s": "https://cdn.mp3quran.net/audio/abdulghani-abdullah/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdulghani-abdullah/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "189": {
-"s": "https://cdn.mp3quran.net/audio/abdullah-fahmi/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdullah-fahmi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "19": {
-"s": "https://cdn.mp3quran.net/audio/hamad-daghriri/r1/"
+"s": "https://cdn.mp3quran.net/audio/hamad-daghriri/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "190": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-hafiz/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-hafiz/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "191": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-ali/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-ali/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "192": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-anuar/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-anuar/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "193": {
-"s": "https://cdn.mp3quran.net/audio/yousef-ahmad/r1/"
+"s": "https://cdn.mp3quran.net/audio/yousef-ahmad/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "194": {
-"s": "https://cdn.mp3quran.net/audio/jamaluddin-zailai/r1/"
+"s": "https://cdn.mp3quran.net/audio/jamaluddin-zailai/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "197": {
-"s": "https://cdn.mp3quran.net/audio/moeedh-harthi/r1/"
+"s": "https://cdn.mp3quran.net/audio/moeedh-harthi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "198": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-shareef/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-shareef/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "2": {
-"s": "https://cdn.mp3quran.net/audio/ibrahim-jibreen/r1/"
+"s": "https://cdn.mp3quran.net/audio/ibrahim-jibreen/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "20": {
-"s": "https://cdn.mp3quran.net/audio/khalid-jalil/r1/"
+"s": "https://cdn.mp3quran.net/audio/khalid-jalil/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "204": {
-"s": "https://cdn.mp3quran.net/audio/ibrahim-saadan/r1/"
+"s": "https://cdn.mp3quran.net/audio/ibrahim-saadan/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "205": {
-"s": "https://cdn.mp3quran.net/audio/ahmad-hudhaifi/r1/"
+"s": "https://cdn.mp3quran.net/audio/ahmad-hudhaifi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "206": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-khan/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-khan/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "208": {
-"s": "https://cdn.mp3quran.net/audio/dokali-alim/r1/"
+"s": "https://cdn.mp3quran.net/audio/dokali-alim/r1/",
+"label": "مرتل — قالون عن نافع"
 },
 "211": {
-"s": "https://cdn.mp3quran.net/audio/fateh-zubair/r1/"
+"s": "https://cdn.mp3quran.net/audio/fateh-zubair/r1/",
+"label": "مرتل — الدوري عن أبي عمرو"
 },
 "212": {
-"s": "https://cdn.mp3quran.net/audio/tareq-daawob/r1/"
+"s": "https://cdn.mp3quran.net/audio/tareq-daawob/r1/",
+"label": "مرتل — قالون عن نافع"
 },
 "228": {
-"s": "https://cdn.mp3quran.net/audio/abdulmajeed-arkani/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdulmajeed-arkani/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "231": {
-"s": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/"
+"s": "https://cdn.mp3quran.net/audio/hazza-balushi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "255": {
-"s": "https://cdn.mp3quran.net/audio/haitham-jadani/r1/"
+"s": "https://cdn.mp3quran.net/audio/haitham-jadani/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "257": {
-"s": "https://cdn.mp3quran.net/audio/saad-muqrin/r1/"
+"s": "https://cdn.mp3quran.net/audio/saad-muqrin/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "267": {
-"s": "https://cdn.mp3quran.net/audio/abdullah-kamel/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdullah-kamel/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "27": {
-"s": "https://cdn.mp3quran.net/audio/rachid-belalia/r1/"
+"s": "https://cdn.mp3quran.net/audio/rachid-belalia/r1/",
+"label": "مرتل — ورش عن نافع"
 },
 "274": {
-"s": "https://cdn.mp3quran.net/audio/muhammad-abusnaina/r1/"
+"s": "https://cdn.mp3quran.net/audio/muhammad-abusnaina/r1/",
+"label": "مرتل — قالون عن نافع"
 },
 "29": {
-"s": "https://cdn.mp3quran.net/audio/abdullah-bukhari/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdullah-bukhari/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "304": {
-"s": "https://cdn.mp3quran.net/audio/abdulkareem-hazmi/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdulkareem-hazmi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "31": {
-"s": "https://cdn.mp3quran.net/audio/saud-shuraim/r1/"
+"s": "https://cdn.mp3quran.net/audio/saud-shuraim/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "4": {
-"s": "https://cdn.mp3quran.net/audio/abubakr-shatri/r1/"
+"s": "https://cdn.mp3quran.net/audio/abubakr-shatri/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "46": {
-"s": "https://cdn.mp3quran.net/audio/salah-bukhatir/r1/"
+"s": "https://cdn.mp3quran.net/audio/salah-bukhatir/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "5": {
-"s": "https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/"
+"s": "https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "51": {
 "s": "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/"
 },
 "54": {
-"s": "https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "57": {
-"s": "https://cdn.mp3quran.net/audio/abdullah-buraimi/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdullah-buraimi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "6": {
-"s": "https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/"
+"s": "https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "60": {
-"s": "https://cdn.mp3quran.net/audio/abdullah-basfar/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdullah-basfar/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "67": {
-"s": "https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "68": {
-"s": "https://cdn.mp3quran.net/audio/abdulmohsen-askar/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdulmohsen-askar/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "77": {
-"s": "https://cdn.mp3quran.net/audio/ali-souissi/r1/"
+"s": "https://cdn.mp3quran.net/audio/ali-souissi/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "78": {
-"s": "https://cdn.mp3quran.net/audio/imad-hafez/r1/"
+"s": "https://cdn.mp3quran.net/audio/imad-hafez/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "83": {
-"s": "https://cdn.mp3quran.net/audio/fahad-kandari/r1/"
+"s": "https://cdn.mp3quran.net/audio/fahad-kandari/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "9": {
-"s": "https://cdn.mp3quran.net/audio/ahmad-naina/r1/"
+"s": "https://cdn.mp3quran.net/audio/ahmad-naina/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "9019": {
-"s": "https://archive.org/download/shahryar-parhizkar/"
+"s": "https://archive.org/download/shahryar-parhizkar/",
+"label": "مرتل — حفص عن عاصم"
 },
 "9034": {
-"s": "https://archive.org/download/mohammed-bin-ahmed-maabad/"
+"s": "https://archive.org/download/mohammed-bin-ahmed-maabad/",
+"label": "مرتل — حفص عن عاصم"
 },
 "9037": {
-"s": "https://archive.org/download/abdul-rahman-abdul-khaliq-al-yousef/"
+"s": "https://archive.org/download/abdul-rahman-abdul-khaliq-al-yousef/",
+"label": "مرتل — حفص عن عاصم"
 },
 "9047": {
-"s": "https://archive.org/download/mhmedemadabdelftah/"
+"s": "https://archive.org/download/mhmedemadabdelftah/",
+"label": "مرتل — حفص عن عاصم"
 },
 "9071": {
-"s": "https://archive.org/download/zzzz002_20220526/"
+"s": "https://archive.org/download/zzzz002_20220526/",
+"label": "مرتل"
 },
 "9077": {
-"s": "https://archive.org/download/002c1118_201911cccccccccccccccccccc/"
+"s": "https://archive.org/download/002c1118_201911cccccccccccccccccccc/",
+"label": "مرتل — قالون عن نافع"
 },
 "9084": {
-"s": "https://archive.org/download/002_20200604cccccccccccccccccccccccc/"
+"s": "https://archive.org/download/002_20200604cccccccccccccccccccccccc/",
+"label": "مرتل — قراءة يعقوب من الطيبة"
 },
 "9088": {
-"s": "https://archive.org/download/002x0626x/"
+"s": "https://archive.org/download/002x0626x/",
+"label": "مرتل — حفص عن عاصم"
 },
 "9097": {
-"s": "https://archive.org/download/m2_2021mmmmmmmmmmmmmmmmmmmmmmmmmmm0418/"
+"s": "https://archive.org/download/m2_2021mmmmmmmmmmmmmmmmmmmmmmmmmmm0418/",
+"label": "مرتل — حفص عن عاصم"
 },
 "9108": {
-"s": "https://archive.org/download/ziy2018_gmail_011111111111111111/"
+"s": "https://archive.org/download/ziy2018_gmail_011111111111111111/",
+"label": "مرتل — حفص عن عاصم"
 },
 "9112": {
-"s": "https://archive.org/download/massjidomar_hotmail_002/"
+"s": "https://archive.org/download/massjidomar_hotmail_002/",
+"label": "مرتل"
 },
 "9122": {
-"s": "https://archive.org/download/002_2020jjjjsss00408/"
+"s": "https://archive.org/download/002_2020jjjjsss00408/",
+"label": "مرتل — حفص عن عاصم"
 },
 "9146": {
-"s": "https://archive.org/download/002_20bbbb220602/"
+"s": "https://archive.org/download/002_20bbbb220602/",
+"label": "مرتل"
 },
 "92": {
-"s": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/"
+"s": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "95": {
-"s": "https://cdn.mp3quran.net/audio/yasser-mazrouei/r1/"
+"s": "https://cdn.mp3quran.net/audio/yasser-mazrouei/r1/",
+"label": "مرتل — رويس عن يعقوب"
 },
 "96": {
-"s": "https://cdn.mp3quran.net/audio/yahya-hawwa/r1/"
+"s": "https://cdn.mp3quran.net/audio/yahya-hawwa/r1/",
+"label": "مرتل — حفص عن عاصم"
 },
 "98": {
-"s": "https://cdn.mp3quran.net/audio/abdullah-abdal/r1/"
+"s": "https://cdn.mp3quran.net/audio/abdullah-abdal/r1/",
+"label": "مرتل — حفص عن عاصم"
 }
 }
