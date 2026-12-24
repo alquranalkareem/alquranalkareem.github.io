@@ -20,7 +20,15 @@
   var id=reqId;
   var idMissing=!!reqId&&!R[reqId];
   if(!R[id]) id='123';
-  rec=R[id]; m=rec.m[0];
+  rec=R[id];
+  /* ترتيب الروايات: «مجود — حفص عن عاصم» الأول والافتراضي، وإلا أول رواية حفص */
+  (function(){
+    var ms=rec.m||[], k=-1, i;
+    for(i=0;i<ms.length;i++){ if(/مجود/.test(ms[i].t||'')&&/حفص/.test(ms[i].r||'')){ k=i; break; } }
+    if(k<0) for(i=0;i<ms.length;i++){ if(/حفص/.test(ms[i].r||'')){ k=i; break; } }
+    if(k>0){ var mv=ms.splice(k,1)[0]; ms.unshift(mv); }
+  })();
+  m=rec.m[0];
   function decode(c){
     var out=[];
     String(c||'1-114').split(',').forEach(function(p){
@@ -32,7 +40,8 @@
   }
   list=decode(m.c);
   function fileFor(n){ if(m.u&&m.u[n]) return encodeURI(m.u[n]); return m.f ? m.f.replace('{n}',pad(n,3)) : (pad(n,3)+'.mp3'); }
-  function url(n){ var f=fileFor(n); return /^https?:/i.test(f)?f:(m.s+f); }
+  function urlOf(mk,n){ var f=(mk.u&&mk.u[n])?encodeURI(mk.u[n]):(mk.f?mk.f.replace('{n}',pad(n,3)):(pad(n,3)+'.mp3')); return /^https?:/i.test(f)?f:(mk.s+f); }
+  function url(n){ return urlOf(m,n); }
   function szSpan(n){
     var b=(window.SZ&&window.SZ[url(n)])||0;
     if(!b) return '';
@@ -49,7 +58,8 @@
     while(n.scrollWidth>n.clientWidth+1&&fs>11&&g++<80){fs-=0.5;n.style.fontSize=fs+'px';}})();
   function paintSub(){document.getElementById('rSub').innerHTML=(m.r?'<span class="bk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 6.2A2.6 2.6 0 0 1 7.2 3.6h11.8v16.8H7.2a2.6 2.6 0 0 1-2.6-2.6z"/><path d="M4.6 17.8h14.4"/><path d="M15 3.6v6.4l-2.1-1.4-2.1 1.4V3.6"/></svg>رواية '+esc(m.rd||m.r)+(m.rt?' · '+esc(m.rt):'')+'</span><i></i>':'')+'<span>'+esc(m.t)+'</span>';}
   paintSub();
-  document.getElementById('rBio').innerHTML=(rec.b ? esc(rec.b)+' ' : 'تلاوة المصحف الكريم بصوت '+esc(rec.n)+(m.r?' برواية '+esc(m.rd||m.r)+(m.rt?' '+esc(m.rt):''):'')+' بنمط '+esc(m.t)+'. ')+'متاح على الموقع '+ar(list.length)+' سورة بصيغة <span class="lat">MP3</span> للاستماع والتحميل.';
+  function paintBio(){ document.getElementById('rBio').innerHTML=(rec.b ? esc(rec.b)+' ' : 'تلاوة المصحف الكريم بصوت '+esc(rec.n)+(m.r?' برواية '+esc(m.rd||m.r)+(m.rt?' '+esc(m.rt):''):'')+' بنمط '+esc(m.t)+'. ')+'متاح على الموقع '+ar(list.length)+' سورة بصيغة <span class="lat">MP3</span> للاستماع والتحميل.'; }
+  paintBio();
   /* لو سطر الرواية طويل (زي ورش من طريق الأزرق) بيلفّ سطرين ويدخل على النبذة — نزقّها لتحته */
   (function(){
     var sub=document.getElementById('rSub'), bio=document.getElementById('rBio');
@@ -113,6 +123,27 @@
     return ar(Math.round(b/1048576))+' م.ب';
   }
   var TOT={size:0,br:0}; var DUR0=null;
+  /* مدة كل رواية: الحجم × ٨ ÷ البِت ريت المقروء من أول سورة في الرواية نفسها */
+  var MBR={};
+  function modeBr(k,cb){
+    if(MBR[k]) return cb(MBR[k]);
+    var key='recBr:'+id+':'+k, v=0;
+    try{ v=+(localStorage.getItem(key)||0); }catch(e){}
+    if(v>0){ MBR[k]=v; return cb(v); }
+    var mk=rec.m[k], l2=decode(mk.c);
+    fetch(urlOf(mk,l2[0]),{headers:{'Range':'bytes=0-32767'}})
+      .then(function(r){ return r.arrayBuffer(); })
+      .then(function(buf){ var i2=parseMp3(buf), br=(i2&&i2.br)||128000; MBR[k]=br;
+        try{ localStorage.setItem(key,br); }catch(e){} cb(br); })
+      .catch(function(){ MBR[k]=128000; cb(128000); });
+  }
+  function modeDur(k,cb){
+    var mk=rec.m[k]; if(!mk) return cb(0);
+    var baked=(window.REC_DUR||{})[id];
+    if(baked&&baked.d&&mk.sz&&baked.b===mk.sz) return cb(baked.d);
+    if(!mk.sz) return cb(0);
+    modeBr(k,function(br){ cb(mk.sz*8/br); });
+  }
   /* صندوق إحصائية قيمته مش معروفة بيتشال خالص — مفيش شرطة على الصفحة */
   function tidyStats(){
     var row=document.querySelector('.ovrow'); if(!row) return;
@@ -144,33 +175,75 @@
     if(typeof paintMergeNote==='function') paintMergeNote();
     if(typeof tidyStats==='function') tidyStats();
   }
-  (function computeTotals(){
-    var BAKED=(window.REC_DUR||{})[id];
-    if(BAKED&&BAKED.d){ paintTotals(BAKED.b,BAKED.d,0); return; }
-    var key='recTotals:'+id+':'+list.length+':'+(m.s||'');
-    var cache=null; try{ cache=JSON.parse(localStorage.getItem(key)||'null'); }catch(e){}
-    if(cache&&cache.size>0&&cache.ts&&(Date.now()-cache.ts)<604800000){ paintTotals(cache.size,null,0); return; }
-    fetch(url(list[0]),{headers:{'Range':'bytes=0-32767'}}).then(function(r){ return r.arrayBuffer(); })
-      .then(function(buf){ var info=parseMp3(buf); return (info&&info.br)?info.br:128000; })
-      .catch(function(){ return 128000; })
-      .then(function(br){
-        var total=0, i=0, live=0, fails=0;
-        function one(){
-          if(i>=list.length){ if(live===0) done(br); return; }
-          var n=list[i++]; live++;
-          fetch(url(n),{method:'HEAD'}).then(function(r){ return +(r.headers.get('content-length')||0); })
-            .then(function(sz){ if(sz>0) total+=sz; else fails++; }).catch(function(){ fails++; })
-            .then(function(){ live--; one(); });
-        }
-        for(var k=0;k<6;k++) one();
-        function done(br2){
-          if(fails===0 && total>0){
-            paintTotals(total,null,0);
-            try{ localStorage.setItem(key,JSON.stringify({size:total,ts:Date.now()})); }catch(e){}
-          }
+  var TOTTOK=0;
+  function paintModeTotals(){
+    var k=rec.m.indexOf(m), mk=rec.m[k]||rec.m[0], tok=++TOTTOK;
+    var szEl=document.getElementById('stSize'), dEl=document.getElementById('stDur');
+    if(!mk) return;
+    if(szEl) szEl.textContent = mk.sz?fmtTotSize(mk.sz):'';
+    if(dEl) dEl.textContent='';
+    function apply(size,sec){
+      if(tok!==TOTTOK) return;
+      if(size&&szEl) szEl.textContent=fmtTotSize(size);
+      if(sec&&dEl) dEl.textContent=fmtTotDur(sec);
+      if(k===0&&sec) DUR0=sec;
+      if(typeof paintMergeNote==='function') paintMergeNote();
+      if(typeof tidyStats==='function') tidyStats();
+    }
+    if(!mk.sz){
+      /* مفيش مجموع محفوظ للرواية دي: بنجمعه من أحجام السور نفسها */
+      var l3=decode(mk.c), total=0, i=0, live=0, fails=0;
+      function one(){
+        if(i>=l3.length){ if(live===0) apply(total,null); return; }
+        var n=l3[i++]; live++;
+        fetch(urlOf(mk,n),{method:'HEAD'}).then(function(r){ return +(r.headers.get('content-length')||0); })
+          .then(function(sz){ if(sz>0) total+=sz; else fails++; }).catch(function(){ fails++; })
+          .then(function(){ live--; one(); });
+      }
+      for(var q=0;q<6;q++) one();
+      return;
+    }
+    var baked=(window.REC_DUR||{})[id];
+    if(baked&&baked.d&&baked.b===mk.sz) return apply(mk.sz,baked.d);
+    modeBr(k,function(br){ if(tok!==TOTTOK) return; apply(mk.sz, mk.sz*8/br); });
+  }
+  /* ملف المصحف الواحد المرفوع مبني من رواية واحدة — بنحددها بمقارنة مدته بمدة كل رواية */
+  var MMAP=null, MWAIT=[];
+  function mergedMode(cb){
+    if(MMAP!==null) return cb(MMAP);
+    MWAIT.push(cb);
+    if(MWAIT.length>1) return;
+    var q=(window.QP&&window.QP.qualities&&window.QP.qualities[0])||{};
+    var qd=+q.dur||0;
+    if(!qd||!rec.m||rec.m.length<2){ MMAP=-1; var w=MWAIT; MWAIT=[]; w.forEach(function(f){f(-1)}); return; }
+    var left=rec.m.length, best=-1, bestDiff=1e9;
+    rec.m.forEach(function(mk,k){
+      modeDur(k,function(sec){
+        if(sec>0){ var dd=Math.abs(sec-qd); if(dd<bestDiff){ bestDiff=dd; best=k; } }
+        if(--left===0){
+          MMAP=(best>=0 && bestDiff<=qd*0.02)?best:-1;
+          var w2=MWAIT; MWAIT=[]; w2.forEach(function(f){f(MMAP)});
         }
       });
-  })();
+    });
+  }
+  function paintQNote(){
+    var bar=document.getElementById('rMerge'); if(!bar) return;
+    var el=document.getElementById('rQNote');
+    if(!el){
+      el=document.createElement('div'); el.id='rQNote'; el.className='zqnote';
+      el.style.cssText='font-size:12.5px;color:#7a6a45;margin:6px auto 0;text-align:center;max-width:94%';
+      bar.parentNode.insertBefore(el,bar.nextSibling);
+    }
+    mergedMode(function(k){
+      if(k<0){ el.textContent=''; el.style.display='none'; return; }
+      var mk=rec.m[k], lbl=(mk.t?mk.t+' — ':'')+(mk.r||''), cur=rec.m.indexOf(m);
+      el.style.display='block';
+      el.textContent=(k===cur)? ('ملف المصحف الواحد لرواية «'+lbl+'» — الرواية المختارة دلوقتي')
+                              : ('ملف المصحف الواحد المرفوع لرواية «'+lbl+'»');
+    });
+  }
+  paintQNote();
 
   /* متابعة القارئ / تنبيهاته: حالة محفوظة فعلًا وبتتغير على الزرار */
   (function followBtns(){
@@ -192,7 +265,7 @@
     wire(document.getElementById('btnFollow'),'recFollow:'+id,'متابَع');
   })();
   document.getElementById('tblTitle').textContent='سور بصوت '+rec.n;
-  document.getElementById('tblSub').textContent='استمع وحمّل كل السور بصيغة MP3 · '+(m.r?esc(m.r)+' · ':'')+esc(m.t);
+  document.getElementById('tblSub').textContent='استمع وحمّل كل السور بصيغة MP3 · '+(m.r?m.r+' · ':'')+m.t;
   var crumb=document.getElementById('crumbName'); if(crumb) crumb.textContent=rec.n;
 
   var FULL=window.REC_FULL_MUSHAF||{};
@@ -1072,11 +1145,21 @@
         m=src; list=decode(m.c);
         [].forEach.call(box.children,function(x){x.classList.remove('on')});
         b.classList.add('on');
+        /* اللاعب يقف على الرواية الجديدة من غير تشغيل تلقائي */
+        try{ au.pause(); }catch(e){}
+        playing=false; cur=list.indexOf(cur)>=0?cur:list[0];
+        try{ au.src=url(cur); au.load(); }catch(e){}
+        document.getElementById('dpTitle').textContent=sInfo(cur)[0];
+        document.getElementById('dpSub').textContent=(m.r?m.r+' · ':'')+m.t;
         paintSub();
+        paintBio();
+        document.getElementById('tblSub').textContent='استمع وحمّل كل السور بصيغة MP3 · '+(m.r?m.r+' · ':'')+m.t;
         paintMergeNote();
         syncMergeVis();
         syncStats();
         render();
+        paintQNote();
+        try{ window.dispatchEvent(new CustomEvent('recModeChange',{detail:{id:id,mode:rec.m.indexOf(m)}})); }catch(e){}
       };
       box.appendChild(b);
     });
@@ -1085,10 +1168,9 @@
   })();
 
   function syncStats(){
-    var sz=document.getElementById('stSize');
-    if(sz) sz.textContent = m.sz ? fmtTotSize(m.sz) : '';
+
     var d=document.getElementById('stDur');
-    if(d) d.textContent = ((rec.m&&rec.m[0]===m)&&DUR0) ? fmtTotDur(DUR0) : '';
+    if(d) paintModeTotals();
     var n=document.getElementById('stN'); if(n) n.textContent=ar(list.length);
     var t=document.getElementById('rMergeTitle');
     if(t) t.textContent=(list.length===114?'تحميل المصحف كاملًا — ملف MP3 واحد':'تحميل السور المتاحة — ملف MP3 واحد');
