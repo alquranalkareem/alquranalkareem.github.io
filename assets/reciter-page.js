@@ -287,7 +287,7 @@
       dlNowEl=document.getElementById('dlNow'), dlTitleEl=document.getElementById('dlTitle'),
       dlBadgeEl=document.getElementById('dlBadge'), dlRecEl=document.getElementById('dlRecName'),
       dlSubEl=document.getElementById('dlRecSub');
-  var DLTOK=0, dlPick=null, dlRowsMap={}, dlData={};
+  var DLTOK=0, dlPick=null, dlRowsMap={}, dlData={}, dlSingle=false;
   var TIERS=[{id:'orig',ext:'.mp3',nm:'جودة عالية',fmt:'MP3'},
              {id:'64',ext:'-64k.mp3',nm:'جودة متوسطة',fmt:'MP3'}];
   function fmtSize(b){
@@ -350,10 +350,22 @@
   function paintPick(){
     for(var k in dlRowsMap){ dlRowsMap[k].classList.toggle('on', k===dlPick); }
     var d=dlData[dlPick];
-    if(d){ dlNowEl.disabled=false; dlNowEl.textContent='تحميل الآن — '+fmtSize(d.size); }
+    if(d){
+      dlNowEl.disabled=false;
+      dlNowEl.textContent = d.size ? ('تحميل الآن — '+fmtSize(d.size)) : 'تحميل الآن';
+      var ns=(dlNowEl.getAttribute('data-ns')||'').split(',').filter(Boolean).map(Number);
+      var tier=TIERS.filter(function(t){return t.id===dlPick})[0]||TIERS[0];
+      if(dlSingle&&ns.length===1){
+        dlNowEl.setAttribute('href',tierUrl(ns[0],tier));
+        dlNowEl.setAttribute('download',dlName(ns[0],tier));
+      }else{
+        dlNowEl.removeAttribute('href'); dlNowEl.removeAttribute('download');
+      }
+    }
   }
   function openDlg(ns){
     var tok=++DLTOK, single=ns.length===1;
+    dlSingle=single;
     dlRowsEl.innerHTML=''; dlRowsMap={}; dlData={}; dlPick=null;
     dlNoteEl.textContent='جارٍ حساب الأحجام…'; dlNowEl.disabled=true; dlNowEl.textContent='تحميل الآن';
     if(single){
@@ -453,7 +465,10 @@
     }
   }
 
-  document.getElementById('dlNow').addEventListener('click',runDownload);
+  document.getElementById('dlNow').addEventListener('click',function(e){
+    if(dlSingle){ setTimeout(function(){ DLTOK++; dlm.classList.remove('on'); },900); return; } /* native <a download> */
+    e.preventDefault(); runDownload();
+  });
   document.getElementById('dlCancel').addEventListener('click',function(){ DLTOK++; dlm.classList.remove('on'); });
   dlm.addEventListener('click',function(e){ if(e.target===dlm){ DLTOK++; dlm.classList.remove('on'); } });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ DLTOK++; dlm.classList.remove('on'); } });
