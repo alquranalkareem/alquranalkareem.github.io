@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://alquranalkareem.github.io/sitemap.xml
+Sitemap: https://alquranalkareem.duckdns.org/sitemap.xml
