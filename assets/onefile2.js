@@ -1,18 +1,12 @@
 /* Single download button + two-choice menu that streams the whole mushaf into one file. */
 (function(){
   function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
-  function fmtSize(b){
-    if(b>=1e9){ var g=(b/1e9).toFixed(2).replace('.','\u066b'); return ar(g)+' جيجا'; }
-    return ar(Math.round(b/1e6))+' م.ب';
-  }
+  function fmtSize(b){return ar(Math.round(b/1048576))+' م.ب';}
   function totalBytes(q){
     var t=parseFloat(String(q.total).replace(/[^\d.]/g,''))||0;
     return (q.unit&&q.unit.indexOf('م.ب')>=0)? t*1048576 : t*1e9;
   }
-  function sizeLabel(q){
-    var u=(q.unit||'').indexOf('م.ب')>=0?'ميجا':'جيجا';
-    return ar(q.total)+' '+u;
-  }
+  function sizeLabel(q){var b=(typeof q.bytes==='number'&&q.bytes>0)?q.bytes:totalBytes(q);return fmtSize(b);}
   function headSize(u,ms){
     return new Promise(function(res){
       var done=false, ac=(typeof AbortController!=='undefined')?new AbortController():null;
