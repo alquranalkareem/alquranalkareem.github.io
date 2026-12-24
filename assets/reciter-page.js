@@ -370,9 +370,11 @@
     var dur=null, durReady=null;
     if(single){
       durReady=new Promise(function(res){
+        var done=false, fin=function(v){ if(done) return; done=true; res(v); };
+        setTimeout(function(){ fin(null); },3000);   /* the sheet must never wait on the audio probe */
         var t=new Audio(); t.preload='metadata';
-        t.addEventListener('loadedmetadata',function(){ res(isFinite(t.duration)&&t.duration>0?t.duration:null); });
-        t.addEventListener('error',function(){ res(null); });
+        t.addEventListener('loadedmetadata',function(){ fin(isFinite(t.duration)&&t.duration>0?t.duration:null); });
+        t.addEventListener('error',function(){ fin(null); });
         t.src=tierUrl(ns[0],TIERS[0]);
       });
     }else{ durReady=Promise.resolve(null); }
