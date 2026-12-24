@@ -33,6 +33,12 @@
   list=decode(m.c);
   function fileFor(n){ if(m.u&&m.u[n]) return encodeURI(m.u[n]); return m.f ? m.f.replace('{n}',pad(n,3)) : (pad(n,3)+'.mp3'); }
   function url(n){ var f=fileFor(n); return /^https?:/i.test(f)?f:(m.s+f); }
+  function szSpan(n){
+    var b=(window.SZ&&window.SZ[url(n)])||0;
+    if(!b) return '';
+    var v=(b/1048576).toFixed(1);
+    return '<span class="fsz">'+ar(v).replace('.','\u066b')+'\u00a0\u0645.\u0628</span>';
+  }
   function sInfo(n){ return S[n-1]||['سورة '+n,'',0]; }
   function mmss(t){ t=Math.floor(t||0); return ar(Math.floor(t/60))+':'+ar(('0'+(t%60)).slice(-2)); }
 
@@ -241,7 +247,7 @@
             ? '<span class="bars"><i></i><i></i></span>'
             : '<span class="tri"></span>')+'</button></td>'
         +'<td><a class="ib mp3b" href="'+url(n)+'" download="'+pad(n,3)+' - '+esc(s[0])+'.mp3" target="_blank" rel="noopener"'
-            +' data-name="'+esc(s[0])+'" data-n="'+n+'"><span class="dlic">\u2913</span><span class="dltx">MP3</span></a></td></tr>';
+            +' data-name="'+esc(s[0])+'" data-n="'+n+'"><span class="dlic">\u2913</span><span class="dltx">MP3</span></a>'+szSpan(n)+'</td></tr>';
     });
     document.getElementById('rows').innerHTML=h||'<tr><td colspan="7" style="text-align:center;color:#8A7A55;padding:18px">لا توجد سورة بهذا الاسم أو الرقم</td></tr>';
     [].forEach.call(document.querySelectorAll('.rcb'),function(c){ c.checked=!!sel[c.getAttribute('data-n')]; });
