@@ -227,8 +227,10 @@
     var el=document.getElementById('rQNote');
     if(!el){
       el=document.createElement('div'); el.id='rQNote'; el.className='zqnote';
-      el.style.cssText='font-size:12.5px;color:#7a6a45;margin:6px auto 0;text-align:center;max-width:94%';
-      bar.parentNode.insertBefore(el,bar.nextSibling);
+      el.style.cssText='font-size:12.5px;color:#7a6a45;margin:4px auto 0;text-align:center;max-width:94%;line-height:1.7';
+      var zi=bar.parentNode.querySelector('.zinfo');
+      if(zi&&zi.parentNode){ zi.parentNode.insertBefore(el,zi.nextSibling); }
+      else { bar.parentNode.insertBefore(el,bar.nextSibling); }
     }
     mergedSrc(function(map){
       var src=((map||{})[id]||{}).s||'', k=-1;
