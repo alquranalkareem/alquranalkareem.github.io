@@ -1146,10 +1146,18 @@
         m=src; list=decode(m.c);
         [].forEach.call(box.children,function(x){x.classList.remove('on')});
         b.classList.add('on');
-        /* اللاعب يقف على الرواية الجديدة من غير تشغيل تلقائي */
-        try{ au.pause(); }catch(e){}
+        /* المشغّل يقف تمامًا على الرواية الجديدة: صوت مقفول + أيقونة «تشغيل» + شريط صفر */
+        try{ au.pause(); au.removeAttribute('src'); au.load(); }catch(e){}
         playing=false; cur=list.indexOf(cur)>=0?cur:list[0];
         try{ au.src=url(cur); au.load(); }catch(e){}
+        if(typeof paintBtn==='function') paintBtn();
+        if(typeof paintWave==='function') paintWave(0);
+        (function(){
+          var c=document.getElementById('dpCur'); if(c) c.textContent='٠:٠٠';
+          var d=document.getElementById('dpDur'); if(d) d.textContent='';
+          var w=document.getElementById('dpWave'); if(w) w.style.backgroundSize='0% 100%';
+          var big=document.getElementById('dpPlayBig'); if(big) big.classList.remove('on');
+        })();
         document.getElementById('dpTitle').textContent=sInfo(cur)[0];
         document.getElementById('dpSub').textContent=(m.r?m.r+' · ':'')+m.t;
         paintSub();
