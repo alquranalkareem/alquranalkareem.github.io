@@ -338,11 +338,14 @@
     if(onDone) onDone();
   }
   function head(url){
-    return fetch(url,{method:'HEAD'}).then(function(r){
+    var ac=(typeof AbortController!=='undefined')?new AbortController():null;
+    var to=setTimeout(function(){ try{ if(ac) ac.abort(); }catch(e){} },6000);
+    return fetch(url,{method:'HEAD',signal:ac?ac.signal:undefined}).then(function(r){
+      clearTimeout(to);
       var cl=+(r.headers.get('content-length')||0);
       if(!r.ok||!cl) throw 0;
       return cl;
-    });
+    },function(e){ clearTimeout(to); throw 0; });
   }
   function paintPick(){
     for(var k in dlRowsMap){ dlRowsMap[k].classList.toggle('on', k===dlPick); }
@@ -368,6 +371,7 @@
     dlNowEl.setAttribute('data-ns',ns.join(','));
     dlm.classList.add('on');
     var dur=null, durReady=null;
+    var tiers=m.f?[TIERS[0]]:TIERS;
     if(single){
       durReady=new Promise(function(res){
         var done=false, fin=function(v){ if(done) return; done=true; res(v); };
@@ -380,7 +384,7 @@
     }else{ durReady=Promise.resolve(null); }
     durReady.then(function(d){
       dur=d;
-      return Promise.all(TIERS.map(function(t){
+      return Promise.all(tiers.map(function(t){
         return Promise.all(ns.map(function(n){
           var known=(window.SZ||{})[tierUrl(n,t)];
           if(known) return Promise.resolve(known);
