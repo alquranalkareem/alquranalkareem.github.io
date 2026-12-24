@@ -136,7 +136,7 @@
   function css(){
     var s=document.createElement('style');
     s.textContent='.ofmenu{position:fixed;inset:0;background:rgba(12,26,20,.45);display:flex;align-items:center;justify-content:center;z-index:9999}'
-      +'.ofbox{background:#fffdf6;border:1px solid #e6dcc3;border-radius:18px;padding:16px;width:min(340px,88vw);direction:rtl;font-family:inherit;box-shadow:0 12px 40px rgba(0,0,0,.25)}'
+      +'.ofbox{background:#fffdf6;border:1px solid #e6dcc3;border-radius:18px;padding:16px;width:min(340px,88vw);max-height:82vh;overflow-y:auto;direction:rtl;font-family:inherit;box-shadow:0 12px 40px rgba(0,0,0,.25)}'
       +'.ofbox h4{margin:0 0 10px;font-size:15px;color:#1d4d3b}'
       +'.ofopt{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1px solid #e6dcc3;background:#fff;font:inherit;font-weight:700;color:#173a2d;cursor:pointer;text-align:center}'
       +'.ofopt:hover{border-color:#c9a94f;background:#fffdf3}'
@@ -360,8 +360,12 @@
       if(t) t.textContent='تحميل المصحف كاملًا — '+ar(q.parts.length)+' أجزاء (تُدمج في ملف واحد)';
       var z=document.querySelector('.zinfo');
       if(z){
-        var bits=q.parts.map(function(p,i){ return 'الجزء '+ar(i+1)+': سور '+ar(p.from)+'–'+ar(p.to)+(p.size?' ('+p.size+')':''); });
-        z.textContent=bits.join(' — ')+' — تُدمج في ملف واحد عند التحميل';
+        if(q.parts.length>4){
+          z.textContent='عدة أجزاء ('+ar(q.parts.length)+') — تُدمج في ملف واحد عند التحميل، وكل جزء متاح لوحده من القائمة';
+        }else{
+          var bits=q.parts.map(function(p,i){ return 'الجزء '+ar(i+1)+': سور '+ar(p.from)+'–'+ar(p.to)+(p.size?' ('+p.size+')':''); });
+          z.textContent=bits.join(' — ')+' — تُدمج في ملف واحد عند التحميل';
+        }
       }
     }catch(e){}
   }
