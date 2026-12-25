@@ -171,6 +171,10 @@
   }
   /* صندوق إحصائية قيمته مش معروفة بيتشال خالص — مفيش شرطة على الصفحة */
   function tidyStats(){
+    /* مفيش ملف مدمج منشور؟ خلية «حجم المصحف» تتشال (الرقم بيبقى لملف مش موجود) */
+    try{ var _hr=false,_q=(window.QP&&window.QP.qualities)||[];
+      for(var _i=0;_i<_q.length;_i++){ if(_q[_i].rel){ _hr=true; break; } }
+      if(!_hr){ var _s=document.getElementById('stSize'); if(_s) _s.textContent=''; } }catch(e){}
     var row=document.querySelector('.ovrow'); if(!row) return;
     var boxes=[].slice.call(row.querySelectorAll('.ovs'));
     boxes.forEach(function(b){
