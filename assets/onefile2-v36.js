@@ -6,6 +6,10 @@
   function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function styleOf(q){return (q&&q.st)||((window.QP||{}).st)||'مرتل';}
   function riwOf(q){return (q&&q.riw)||((window.QP||{}).riw)||'حفص عن عاصم';}
+  function kbpsOf(q){
+    var m=/\(~?\s*([\d٠-٩]+)\s*kbps\)/.exec((q&&q.label)||'');
+    return m?ar(m[2]):'';
+  }
   function twoLines(el,main,riw){
     if(!el) return;
     el.innerHTML=esc(main)+(riw?'<br><span class="ofrw">'+esc(riw)+'</span>':'');
@@ -55,7 +59,8 @@
   function linkText(q,sz){
     var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
     var lbl=(q&&q.label)?q.label:(q.br===top?'جودة عالية':'جودة أقل');
-    return 'رابط مباشر — '+lbl+' — '+styleOf(q)+(sz?' — '+fmtSize(sz):'');
+    var kb=kbpsOf(q);
+    return 'رابط مباشر — '+(kb?kb+' kbps':lbl)+' — '+styleOf(q);
   }
   function label(btn,lbl,q){
     var exact=false, rw=riwOf(q);
@@ -242,7 +247,7 @@
       var sz=(hi.total?ar(hi.total)+' '+(hi.unit||''):'');
       var stl=styleOf(hi), rwh=riwOf(hi), rcn=(window.QP&&window.QP.reciter)||'';
       var l1='تحميل المصحف كاملًا — '+sz+' — '+stl;
-      var l2='رابط مباشر — '+sz+' — '+stl;
+      var l2='رابط مباشر — '+(kbpsOf(hi)?kbpsOf(hi)+' kbps':sz)+' — '+stl;
       m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
         +(rcn?'<div class="ofrec">القارئ: '+esc(rcn)+'</div>':'')
         +'<button class="ofopt" data-q="0" type="button">'+esc(l1)+'<br><span class="ofrw">'+esc(rwh)+'</span></button>'
