@@ -257,11 +257,9 @@
       var sz=(hi.total?ar(hi.total)+' '+(hi.unit||''):'');
       var stl=styleOf(hi), rwh=riwOf(hi);
       var l1='تحميل المصحف كاملًا — '+(kbpsOf(hi)?kbpsOf(hi)+' kbps — ':'')+stl+' — '+sz;
-      var l2='رابط مباشر — '+(kbpsOf(hi)?kbpsOf(hi)+' kbps':sz)+' — '+stl;
       m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
         +(rwh?'<div class="ofrec">'+esc(rwh)+'</div>':'')
         +'<button class="ofopt" data-q="0" type="button">'+esc(l1)+'</button>'
-        +'<button class="ofl" data-q="0" type="button">'+esc(l2)+'</button>'
         +'<div class="ofst"></div>'
         +'<button class="ofx">إلغاء</button></div>';
       document.body.appendChild(m);
