@@ -1,0 +1,394 @@
+/* Single download button + two-choice menu that streams the whole mushaf into one file. */
+(function(){
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+  function fmtSize(b){return ar(Math.round(b/1048576))+' م.ب';}
+  /* نصّ التلاوة (مرتل/مجود) والرواية لكل جودة، مع افتراضي حفص مرتل */
+  function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function styleOf(q){return (q&&q.st)||((window.QP||{}).st)||'مرتل';}
+  function riwOf(q){return (q&&q.riw)||((window.QP||{}).riw)||'حفص عن عاصم';}
+  function twoLines(el,main,riw){
+    if(!el) return;
+    el.innerHTML=esc(main)+(riw?'<br><span class="ofrw">'+esc(riw)+'</span>':'');
+  }
+  function totalBytes(q){
+    var t=parseFloat(String(q.total).replace(/[^\d.]/g,''))||0;
+    return (q.unit&&q.unit.indexOf('م.ب')>=0)? t*1048576 : t*1e9;
+  }
+  function sizeLabel(q){var b=(typeof q.bytes==='number'&&q.bytes>0)?q.bytes:totalBytes(q);return fmtSize(b);}
+  function headSize(u,ms){
+    return new Promise(function(res){
+      var done=false, ac=(typeof AbortController!=='undefined')?new AbortController():null;
+      var to=setTimeout(function(){ if(done) return; done=true; try{ if(ac) ac.abort(); }catch(e){} res(0); },ms||9000);
+      var opt={method:'HEAD',mode:'cors'}; if(ac) opt.signal=ac.signal;
+      fetch(u,opt).then(function(r){
+        if(done) return; done=true; clearTimeout(to);
+        var n=r.ok?(parseInt(r.headers.get('Content-Length')||'0',10)||0):0;
+        res(n>0?n:0);
+      }).catch(function(){ if(done) return; done=true; clearTimeout(to); res(0); });
+    });
+  }
+  function sumParts(urls){
+    var t=0, got=0, i=0, CONC=6;
+    function one(u,tries){
+      return fetch(u,{method:'HEAD',mode:'cors'}).then(function(r){
+        var n=r.ok?(parseInt(r.headers.get('Content-Length')||'0',10)||0):0;
+        if(n>0){ t+=n; got++; return; }
+        if(tries>1) return one(u,tries-1);
+      }).catch(function(){ if(tries>1) return one(u,tries-1); });
+    }
+    function worker(){ if(i>=urls.length) return Promise.resolve(); var u=urls[i++]; return one(u,3).then(worker); }
+    var ws=[]; for(var k=0;k<CONC;k++) ws.push(worker());
+    /* only a COMPLETE total is trustworthy: a partial sum is a wrong size */
+    return Promise.all(ws).then(function(){ return got===urls.length ? t : 0; });
+  }
+  async function measure(q){
+    var t=await sumParts(q.parts.map(function(p){return p.url;}));
+    if(t>0) return t;
+    var m=mergedUrl(q);
+    if(m) return await headSize(m,9000);
+    return 0;
+  }
+  /* show the parts total at once (it equals the merged size for our byte-joined files),
+     then replace it with the exact archive file size when the HEAD lands */
+  /* real merged size of each reciter's top quality, measured from the verified files */
+  var KNOWN={'عبد الباسط عبد الصمد':2678869882,'محمد صديق المنشاوي':1655911362,'محمود خليل الحصري':2446637764,'عبدالرحمن السديس':1806129927,'ماهر المعيقلي':1207547983,'سعد الغامدي':2851784960};
+  function linkText(q,sz){
+    var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
+    var lbl=(q&&q.label)?q.label:(q.br===top?'جودة عالية':'جودة أقل');
+    return 'رابط مباشر — '+lbl+' — '+styleOf(q)+(sz?' — '+fmtSize(sz):'');
+  }
+  function label(btn,lbl,q){
+    var exact=false, rw=riwOf(q);
+    var lnk=document.querySelector('.ofl[data-q="'+(btn.getAttribute('data-q'))+'"]');
+    var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
+    if(q.br!==top){
+      var rs=(typeof q.bytes==='number'&&q.bytes>0)?q.bytes:relSize();
+      if(rs>0){ setLink(rs); twoLines(btn,lbl+' \u2014 '+fmtSize(rs),rw); return; }
+    }
+    function setLink(sz){
+      if(sz>0){ window.__sz=window.__sz||{}; window.__sz[q.br]=sz; }
+      if(lnk) twoLines(lnk,linkText(q,sz||0),rw);
+    }
+    if(typeof q.bytes==='number'&&q.bytes>0){ exact=true; twoLines(btn,lbl+' \u2014 '+fmtSize(q.bytes),rw); setLink(q.bytes); }
+    else { setLink(0); }
+    var m=q.bytes?null:mergedUrl(q);
+    if(m){
+      headSize(m,12000).then(function(n){
+        if(n>0){ exact=true; twoLines(btn,lbl+' \u2014 '+fmtSize(n),rw); setLink(n); }
+        else headSize(m,12000).then(function(n2){ if(n2>0){ exact=true; twoLines(btn,lbl+' \u2014 '+fmtSize(n2),rw); setLink(n2); } });
+      });
+    }
+    if(!(typeof q.bytes==='number'&&q.bytes>0)) sumParts(q.parts.map(function(p){return p.url;})).then(function(t){
+      if(t>0 && !exact){ twoLines(btn,lbl+' \u2014 '+fmtSize(t),rw); setLink(t); }
+    });
+  }
+  function mergedUrl(q){
+    try{
+      /* the published single-file URL is stored on the quality itself */
+      if(q&&q.rel) return q.rel;
+      var u=q.parts[0].url;
+      var base=u.substring(0,u.lastIndexOf('/')+1);
+      return base+'full-'+q.br+'.mp3';
+    }catch(e){ return null; }
+  }
+  /* low quality lives on GitHub Releases: one click, the browser's own download manager */
+  var REL={
+    'عبد الباسط عبد الصمد':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-abdulbasit-low/abdulbasit-mp3-893mb.mp3',
+    'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-minshawi-32/minshawi-mp3-414mb.mp3',
+    'محمود خليل الحصري':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-husary-low/husary-mp3-612mb.mp3',
+    'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-sudais-low/sudais-mp3-606mb.mp3',
+    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-low/muaiqly-mp3-604mb.mp3',
+    'سعد الغامدي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-ghamidi-low/ghamidi-mp3-698mb.mp3'
+  };
+  /* high quality under 2 GB also lives on Releases: same one-click download as the low */
+  var RELHI={
+    'محمد صديق المنشاوي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-minshawi-high/minshawi-mp3-1656mb.mp3',
+    'عبدالرحمن السديس':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-sudais-high/sudais-mp3-1806mb.mp3',
+    'ماهر المعيقلي':'https://github.com/alquranalkareem/alquranalkareem.github.io/releases/download/mushaf-muaiqly-high/muaiqly-mp3-1208mb.mp3'
+  };
+  /* file names are ascii: <sheikh>-mp3-<size>mb.mp3 */
+  var SLUG={
+    'عبد الباسط عبد الصمد':'abdulbasit',
+    'محمد صديق المنشاوي':'minshawi',
+    'محمود خليل الحصري':'husary',
+    'عبدالرحمن السديس':'sudais',
+    'ماهر المعيقلي':'muaiqly',
+    'سعد الغامدي':'ghamidi'
+  };
+  function relFor(){ return REL[(window.QP||{}).reciter]||null; }
+  function relHiFor(q){
+    if(q&&q.rel) return q.rel;
+    var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
+    if(q.br!==top) return null;
+    return RELHI[(window.QP||{}).reciter]||null;
+  }
+  /* the release file name carries its size: <sheikh>-mp3-<size>mb.mp3 */
+  function relSize(){
+    var r=relFor(); if(!r) return 0;
+    var m=/-(\d+)mb\.mp3$/i.exec(r);
+    return m?parseInt(m[1],10)*1e6:0;
+  }
+  function sizeFor(q){ return (window.__sz||{})[q.br]||0; }
+  function titleFor(q,sz){
+    var r=(window.QP&&window.QP.reciter)?window.QP.reciter:'';
+    return 'القرآن الكريم كاملًا — '+r+' — MP3'+(sz?' — '+fmtSize(sz):'');
+  }
+  function nameFor(q){
+    var r=(window.QP&&window.QP.reciter)||'';
+    var slug=SLUG[r]||'mushaf';
+    var sz=sizeFor(q);
+    return slug+'-mp3-'+(sz?Math.round(sz/1e6):'')+'mb.mp3';
+  }
+  function css(){
+    var s=document.createElement('style');
+    s.textContent='.ofmenu{position:fixed;inset:0;background:rgba(12,26,20,.45);display:flex;align-items:center;justify-content:center;z-index:9999}'
+      +'.ofbox{background:#fffdf6;border:1px solid #e6dcc3;border-radius:18px;padding:16px;width:min(340px,88vw);direction:rtl;font-family:inherit;box-shadow:0 12px 40px rgba(0,0,0,.25)}'
+      +'.ofbox h4{margin:0 0 10px;font-size:15px;color:#1d4d3b}'
+      +'.ofopt{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1px solid #e6dcc3;background:#fff;font:inherit;font-weight:700;color:#173a2d;cursor:pointer;text-align:center}'
+      +'.ofopt:hover{border-color:#c9a94f;background:#fffdf3}'
+      +'.ofl{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1px solid #e6dcc3;background:#fff;font:inherit;font-weight:700;color:#173a2d;cursor:pointer;text-align:center}'
+      +'.ofl:hover{border-color:#c9a94f;background:#fffdf3}'
+      +'.ofx{display:block;width:100%;margin-top:4px;padding:8px;border:0;background:transparent;color:#6b7a6f;font:inherit;cursor:pointer}'
+      +'.ofst{font-size:12.5px;color:#4d5f54;margin-top:6px;line-height:1.7;text-align:center}'
+      +'.ofopt,.ofl{white-space:normal;line-height:1.45}'
+      +'.ofrw{display:block;font-size:12px;font-weight:400;color:#5b6f62;margin-top:3px}'
+      +'.ofrec{font-size:13px;color:#1d4d3b;font-weight:700;text-align:center;margin:0 0 8px}'
+      +'.ofbar{height:6px;background:#eee6d0;border-radius:99px;overflow:hidden;margin-top:6px}.ofbar i{display:block;height:100%;background:#c9a94f;width:0}';
+    document.head.appendChild(s);
+  }
+  var __onefileMsg=false, __progress=false;
+  function watchProgress(st){
+    if(__onefileMsg) return;
+    __onefileMsg=true;
+    if(navigator.serviceWorker){
+      navigator.serviceWorker.addEventListener('message',function(e){
+        var d=e.data||{};
+        if(d.onefile==='progress'){ __progress=true; st.textContent='بيتحمّل في المتصفح… ('+ar(d.i)+' من '+ar(d.n)+')'; }
+        if(d.onefile==='bytes'){ __progress=true;
+          if(d.got>0){ st.textContent='بيتحمّل… '+(d.total?fmtSize(d.got)+' من '+fmtSize(d.total):fmtSize(d.got)); }
+        }
+        if(d.onefile==='err'){ window.__swErr=JSON.stringify(d); }
+        if(d.onefile==='start'){ __progress=true; window.__swStart=JSON.stringify(d); }
+        if(d.onefile==='done'){
+          st.textContent = d.aborted ? 'اتقطع التحميل قبل الآخر — جرّب تاني.' : 'خلص التحميل ✓ '+(d.total?fmtSize(d.total):'');
+        }
+      });
+    }
+  }
+  function fallbackUI(q,st){
+    st.innerHTML='<div style="margin:6px 0 8px;font-size:13px;color:#8a3b2e">التحميل ما بدأش. يتيمه برنامج تحميل خطف الطلب.</div>'
+      +'<button class="ofopt" data-act="retry" style="margin:4px 0">جرّب تاني</button>'
+      +'<button class="ofopt" data-act="direct" style="margin:4px 0">فتح الرابط المباشر</button>';
+    st.querySelector('[data-act="retry"]').addEventListener('click',function(){
+      st.textContent=''; swStart(q,st);
+    });
+    st.querySelector('[data-act="direct"]').addEventListener('click',function(){
+      var m=mergedUrl(q)||q.parts[0].url;
+      var a=document.createElement('a');
+      a.href=m; a.target='_blank'; a.rel='noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
+      st.textContent='اتفتح الرابط المباشر في تاب جديد.';
+    });
+  }
+  /* the synthetic download only goes through the service worker when THIS page is
+     controlled by it; on a first visit the worker is not in control yet, so wait for it */
+  function ensureSW(){
+    if(!('serviceWorker' in navigator)) return Promise.resolve(false);
+    if(navigator.serviceWorker.controller) return Promise.resolve(true);
+    return navigator.serviceWorker.register('./sw-onefile.js?v=3',{scope:'./'})
+      .then(function(){ return navigator.serviceWorker.ready; })
+      .then(function(){
+        if(navigator.serviceWorker.controller) return true;
+        return new Promise(function(res){
+          var t0=Date.now();
+          var iv=setInterval(function(){
+            if(navigator.serviceWorker.controller){ clearInterval(iv); res(true); }
+            else if(Date.now()-t0>3500){ clearInterval(iv); res(false); }
+          },150);
+        });
+      })
+      .catch(function(){ return false; });
+  }
+  function swStart(q,st){
+    var urls=q.parts.map(function(p){return p.url;});
+    st.textContent='بيبدأ التحميل…';
+    watchProgress(st);
+    return navigator.serviceWorker.register('./sw-onefile.js?v=3',{scope:'./'})
+      .then(function(){return navigator.serviceWorker.ready;})
+      .then(function(){
+        var u='./__onefile?name='+encodeURIComponent(nameFor(q))+'&parts='+encodeURIComponent(JSON.stringify(urls));
+        var a=document.createElement('a');
+        a.href=u; a.download=nameFor(q); a.rel='noopener';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); },5000);
+        st.textContent='التحميل بدأ في المتصفح…';
+        setTimeout(function(){
+          var t=(st.textContent||'');
+          if(t.indexOf('بيتحمّل في المتصفح')<0 && t.indexOf('تم')<0) fallbackUI(q,st);
+        },15000);
+        return true;
+      })
+      .catch(function(){ return false; });
+  }
+  /* write one archive.org file straight to disk, resuming with Range after any
+     drop, so a long download never ends up short */
+  function open(){
+    if(!window.QP||!window.QP.qualities||!window.QP.qualities.length) return;
+    var hi=window.QP.qualities[0], lo=window.QP.qualities[1]||window.QP.qualities[0];
+    var single=!!(window.QP.single||window.QP.qualities.length===1);
+    var m=document.createElement('div'); m.className='ofmenu';
+    if(single){
+      var sz=(hi.total?ar(hi.total)+' '+(hi.unit||''):'');
+      var stl=styleOf(hi), rwh=riwOf(hi), rcn=(window.QP&&window.QP.reciter)||'';
+      var l1='تحميل المصحف كاملًا — '+sz+' — '+stl;
+      var l2='رابط مباشر — '+sz+' — '+stl;
+      m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
+        +(rcn?'<div class="ofrec">القارئ: '+esc(rcn)+'</div>':'')
+        +'<button class="ofopt" data-q="0" type="button">'+esc(l1)+'<br><span class="ofrw">'+esc(rwh)+'</span></button>'
+        +'<button class="ofl" data-q="0" type="button">'+esc(l2)+'<br><span class="ofrw">'+esc(rwh)+'</span></button>'
+        +'<div class="ofst"></div>'
+        +'<button class="ofx">إلغاء</button></div>';
+      document.body.appendChild(m);
+      var st1=m.querySelector('.ofst');
+      m.querySelectorAll('.ofopt,.ofl').forEach(function(b){
+        b.addEventListener('click',function(){
+          var u=relHiFor(hi)||mergedUrl(hi);
+          if(!u){ st1.textContent='الرابط لسه مش جاهز.'; return; }
+          st1.textContent='التحميل بدأ في التنزيلات.';
+          location.href=u;
+        });
+      });
+      m.querySelector('.ofx').addEventListener('click',function(){m.remove();});
+      return;
+    }
+    m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
+      +'<div class="ofst"></div>'
+      +'<button class="ofx">إلغاء</button></div>';
+    document.body.appendChild(m);
+    var st=m.querySelector('.ofst');
+    /* كل جودة لها زرّين (تحميل + رابط مباشر) بنصّ ليبلها، عشان الصفحات بثلاث جودات تبان واضحة */
+    (function(){
+      var box=m.querySelector('.ofbox'), anchor=m.querySelector('.ofst');
+      window.QP.qualities.forEach(function(q,i){
+        var lbl=((q&&q.label)?q.label:('جودة '+ar(i+1)))+' — '+styleOf(q);
+        var rw=riwOf(q);
+        var b=document.createElement('button');
+        b.className='ofopt'; b.type='button'; b.setAttribute('data-q',String(i));
+        b.title=(q&&q.br)?(ar(q.br)+' كيلوبت'):'';
+        twoLines(b,lbl,rw);
+        var l=document.createElement('button');
+        l.className='ofl'; l.type='button'; l.setAttribute('data-q',String(i));
+        twoLines(l,'رابط مباشر — '+lbl,rw);
+        box.insertBefore(b,anchor); box.insertBefore(l,anchor);
+        try{ label(b,lbl,q); }catch(e){}
+      });
+      var rc=(window.QP&&window.QP.reciter)||'';
+      if(rc){ var rcEl=document.createElement('div'); rcEl.className='ofrec'; rcEl.textContent='القارئ: '+rc; box.insertBefore(rcEl,box.querySelector('h4').nextSibling); }
+    })();
+    m.querySelectorAll('.ofopt').forEach(function(b){
+      b.addEventListener('click',function(){
+        m.querySelectorAll('.ofopt').forEach(function(x){x.disabled=true;});
+        var qi=parseInt(b.getAttribute('data-q'),10)||0;
+        var q=window.QP.qualities[qi]||hi;
+        var mu=mergedUrl(q);
+        var rel=(q&&q.rel)?q.rel:((q===lo)?relFor():relHiFor(q));
+        if(rel){
+          /* same tab: the browser turns this navigation into a download and the page stays put,
+             so no empty tab is left behind and the transfer is owned by the download manager */
+          st.textContent='التحميل بدأ في التنزيلات.';
+          location.href=rel;
+          return;
+        }
+        if(mu){
+          st.textContent='بيبدأ التحميل…';
+          watchProgress(st);
+          __progress=false;
+          /* hand the stream to the browser's download manager at once: a plain navigation to the
+             worker URL becomes a download, so it keeps going after the page changes or closes */
+          function go(){
+            st.textContent='التحميل بدأ في التنزيلات.';
+            location.href='./__onefile?direct='+encodeURIComponent(mu)+'&name='+encodeURIComponent(nameFor(q));
+          }
+          if(navigator.serviceWorker&&navigator.serviceWorker.controller){ go(); return; }
+          ensureSW().then(function(ok){
+            if(ok){ go(); return; }
+            throw new Error('sw-not-controlling');
+          }).catch(function(){
+            st.textContent='التحميل بدأ في التنزيلات.';
+            location.href=mu;
+          });
+          return;
+        }
+        st.textContent='مفيش ملف مدمج للقارئ ده — نزّل السور سورة سورة من صفحة القارئ.';
+      });
+    });
+    m.querySelectorAll('.ofl').forEach(function(b){
+      b.addEventListener('click',function(){
+        var qi2=parseInt(b.getAttribute('data-q'),10)||0;
+        var q=window.QP.qualities[qi2]||hi;
+        var u=(q&&q.rel)?q.rel:(relHiFor(q)||mergedUrl(q));
+        if(!u){ st.textContent='الرابط المباشر لسه مش جاهز.'; return; }
+        st.textContent='التحميل بدأ في التنزيلات.';
+        location.href=u;
+      });
+    });
+    m.querySelector('.ofx').addEventListener('click',function(){m.remove();});
+  }
+  /* the stats card is filled from a bitrate estimate, not from the real file:
+     replace it with the measured merged-file size of the top quality */
+  /* «٢٦ س ١٣ د» من عدد الثواني */
+  function fmtDur(sec){
+    sec=Math.round(sec||0);
+    var h=Math.floor(sec/3600), m=Math.round((sec%3600)/60);
+    if(m===60){ h++; m=0; }
+    return ar(h)+' س '+ar(m)+' د';
+  }
+  function fixStatSize(){
+    var el=document.getElementById('stSize');
+    if(!window.QP||!window.QP.qualities||!window.QP.qualities[0]) return;
+    var q=window.QP.qualities[0];
+    /* the published duration of the merged file, measured with ffprobe at publish time */
+    var dEl=document.getElementById('stDur');
+    if(dEl&&q.dur) dEl.textContent=fmtDur(q.dur);
+    if(!el) return;
+    if(!mergedUrl(q)) return;
+    measure(q).then(function(n){
+      if(!(n>0)) return;
+      /* the page paints its own estimate asynchronously; write ours again after it */
+      el.textContent=fmtSize(n);
+      setTimeout(function(){ if(el) el.textContent=fmtSize(n); },4000);
+      setTimeout(function(){ if(el) el.textContent=fmtSize(n); },12000);
+    });
+  }
+  function boot(){
+    css();
+    fixStatSize();
+    if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw-onefile.js?v=3',{scope:'./'}).catch(function(){}); }catch(e){} }
+    /* the legacy note under the button shows a stale stored size - hide it */
+    var note=document.getElementById('rMergeNote');
+    if(note){ note.textContent=''; note.style.display='none'; }
+    var btn=document.getElementById('rMerge');
+    if(btn){
+      /* show the single-file button only when a merged file really exists */
+      var hasMerged=false;
+      try{
+        hasMerged=!!(window.QP&&window.QP.qualities&&window.QP.qualities.length&&mergedUrl(window.QP.qualities[0]));
+      }catch(e){ hasMerged=false; }
+      if(!hasMerged){
+        /* reciter-page.js owns the notice on pages without a merged file; just don't wire the button */
+        return;
+      }
+      btn.style.display='';
+      ['click','pointerdown','mousedown'].forEach(function(t){
+        document.addEventListener(t,function(e){
+          var el=e.target&&e.target.closest?e.target.closest('#rMerge'):null;
+          if(!el) return;
+          e.preventDefault(); e.stopPropagation();
+          if(t==='click') open();
+        },true);
+      });
+    }
+  }
+  if(document.readyState!=='loading') boot(); else document.addEventListener('DOMContentLoaded',boot);
+})();
