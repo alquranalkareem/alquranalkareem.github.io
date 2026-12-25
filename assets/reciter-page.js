@@ -109,7 +109,7 @@
   /* زر «المصحف كاملًا في ملف MP3 واحد» يظهر فقط عند اكتمال ١١٤ سورة في التلاوة المختارة */
   function syncMergeVis(){
     var mg=document.getElementById('rMerge');
-    var full=(availCount()===114);
+    var full=(list.length===114);
     /* الزر يظهر فقط لو فيه ملف مدمج منشور فعلًا مربوط بالصفحة (window.QP) */
     var hasMerged=false;
     try{ hasMerged=!!(window.QP&&window.QP.qualities&&window.QP.qualities.length&&window.QP.qualities[0]&&window.QP.qualities[0].rel); }catch(e){ hasMerged=false; }
