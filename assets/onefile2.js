@@ -338,6 +338,23 @@
     if(note){ note.textContent=''; note.style.display='none'; }
     var btn=document.getElementById('rMerge');
     if(btn){
+      /* show the single-file button only when a merged file really exists */
+      var hasMerged=false;
+      try{
+        hasMerged=!!(window.QP&&window.QP.qualities&&window.QP.qualities.length&&mergedUrl(window.QP.qualities[0]));
+      }catch(e){ hasMerged=false; }
+      if(!hasMerged){
+        btn.style.display='none';
+        var host=btn.parentNode;
+        if(host&&!document.getElementById('rMergeMissing')){
+          var d2=document.createElement('div');
+          d2.id='rMergeMissing';
+          d2.textContent='الملف المدمج لسه مش متاح — التحميل متاح سورة سورة';
+          d2.style.cssText='margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.7';
+          host.insertBefore(d2,btn.nextSibling);
+        }
+        return;
+      }
       btn.style.display='';
       ['click','pointerdown','mousedown'].forEach(function(t){
         document.addEventListener(t,function(e){
