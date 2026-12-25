@@ -116,6 +116,17 @@
     /* سطر «ملف واحد متصل، بدون فواصل بين السور» يخصّ الملف الواحد الكامل فقط */
     var zi=document.querySelector('.zinfo');
     if(zi) zi.style.display=show?'block':'none';
+    /* نص «غير متاح الآن»: بس لما الصفحة فيها ١١٤ سورة ومفيش ملف مدمج منشور */
+    var nm=document.getElementById('rMergeMissing');
+    if(full&&!hasMerged){
+      if(!nm&&mg&&mg.parentNode){
+        nm=document.createElement('div');
+        nm.id='rMergeMissing';
+        nm.textContent='غير متاح الآن';
+        nm.style.cssText='margin:8px 0;font-size:14px;line-height:1.7;opacity:.85';
+        mg.parentNode.insertBefore(nm,mg.nextSibling);
+      }
+    } else if(nm&&nm.parentNode){ nm.parentNode.removeChild(nm); }
   }
 
   /* الأرقام الحقيقية للكارت: مجموع أحجام الملفات ومجموع مدتها (الحجم × ٨ ÷ البِت ريت المقروء من الملف) */
@@ -1715,8 +1726,8 @@
     if(!btn) return;
     if(hasMerged()) return;
     btn.style.display='none';
-    /* سور ناقصة (أقل من ١١٤): مفيش زر ومفيش نص خالص */
-    if(!(list&&list.length===114)) return;
+    /* النص بيتحكم فيه syncMergeVis بعد ما عدد السور يتعرف — مفيش نص من هنا */
+    return;
     var host=btn.parentNode;
     if(!host) return;
     var note=document.createElement('div');
