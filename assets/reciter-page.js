@@ -98,7 +98,7 @@
    if(PH[id]){ _im.src=PH[id]; }
    else { _im.src=COVER; if(_bx) _bx.className='rphoto plain'; }})();
   document.getElementById('stN').textContent=ar(availCount());
-  (function(){var full=list.length===114;
+  (function(){var full=availCount()===114;
    var lb=document.getElementById('stNLbl'); if(lb) lb.textContent=full?'سورة كاملة':'سورة متاحة';
    var zt=document.getElementById('rMergeTitle'); if(zt&&!full) zt.textContent='تحميل السور المتاحة — ملف MP3 واحد';
    var zr=document.getElementById('rMerge'); if(zr&&!full) zr.setAttribute('aria-label','تحميل السور المتاحة في ملف MP3 واحد');
