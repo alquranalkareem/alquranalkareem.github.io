@@ -75,6 +75,8 @@
   }
   function mergedUrl(q){
     try{
+      /* the published single-file URL is stored on the quality itself */
+      if(q&&q.rel) return q.rel;
       var u=q.parts[0].url;
       var base=u.substring(0,u.lastIndexOf('/')+1);
       return base+'full-'+q.br+'.mp3';
