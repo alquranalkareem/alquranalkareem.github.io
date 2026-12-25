@@ -221,6 +221,17 @@
         if(typeof tidyStats==='function') tidyStats();
         return;
       }
+      /* مفيش سجل في rec-dur.js: نستخدم الملف المدمج نفسه (طوله الحقيقي + مدته المنشورة) */
+      var Q0=null;
+      try{ Q0=window.QP&&window.QP.qualities&&window.QP.qualities[0]; }catch(e){ Q0=null; }
+      if(Q0&&Q0.bytes){
+        if(szEl) szEl.textContent=fmtTotSize(Q0.bytes);
+        if(dEl&&Q0.dur) dEl.textContent=fmtTotDur(Q0.dur);
+        if(Q0.dur) DUR0=Q0.dur;
+        if(typeof paintMergeNote==='function') paintMergeNote();
+        if(typeof tidyStats==='function') tidyStats();
+        return;
+      }
       /* مفيش مجموع محفوظ للرواية دي: بنجمعه من أحجام السور نفسها */
       var l3=decode(mk.c), total=0, i=0, live=0, fails=0;
       function one(){
