@@ -138,6 +138,16 @@
     var r=(window.QP&&window.QP.reciter)?window.QP.reciter:'';
     return 'القرآن الكريم كاملًا — '+r+' — MP3'+(sz?' — '+fmtSize(sz):'');
   }
+  /* archive.org serves audio/mpeg with no Content-Disposition, so a plain navigation plays the
+     file in the browser. Send anything that is not GitHub through the dl.js worker, which
+     re-serves it with an attachment header and lets the download manager own the transfer. */
+  function saveRel(url,name){
+    function nav(){ location.href=url; }
+    function pull(){ try{ if(window.DL&&window.DL.pull){ window.DL.pull(url,name); return; } }catch(e){} nav(); }
+    if(/^https?:\/\/github\.com\//i.test(url)) return nav();
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller) return pull();
+    ensureSW().then(function(ok){ if(ok) pull(); else nav(); }).catch(nav);
+  }
   function nameFor(q){
     var r=(window.QP&&window.QP.reciter)||'';
     var slug=SLUG[r]||'mushaf';
@@ -261,7 +271,7 @@
           var u=relHiFor(hi)||mergedUrl(hi);
           if(!u){ st1.textContent='الرابط لسه مش جاهز.'; return; }
           st1.textContent='التحميل بدأ في التنزيلات.';
-          location.href=u;
+          saveRel(u,nameFor(hi));
         });
       });
       m.querySelector('.ofx').addEventListener('click',function(){m.remove();});
@@ -302,7 +312,7 @@
           /* same tab: the browser turns this navigation into a download and the page stays put,
              so no empty tab is left behind and the transfer is owned by the download manager */
           st.textContent='التحميل بدأ في التنزيلات.';
-          location.href=rel;
+          saveRel(rel,nameFor(q));
           return;
         }
         if(mu){
