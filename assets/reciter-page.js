@@ -1721,8 +1721,6 @@
   }
   function apply(){
     var btn=document.getElementById('rMerge');
-    var old=document.getElementById('rMergeMissing');
-    if(old&&old.parentNode) old.parentNode.removeChild(old);
     if(!btn) return;
     if(hasMerged()) return;
     btn.style.display='none';
