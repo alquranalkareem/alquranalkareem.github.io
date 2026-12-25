@@ -248,7 +248,14 @@
     }
     var baked=(window.REC_DUR||{})[id];
     if(baked&&baked.d&&baked.b===mk.sz) return apply(mk.sz,baked.d);
-    modeBr(k,function(br){ if(tok!==TOTTOK) return; apply(mk.sz, mk.sz*8/br); });
+    /* المدة المقيسة للمصحف ده (مجموع مدد السور) — مفيش تخمين بحجم÷بت ريت */
+    var mkey='';
+    try{ mkey=String(mk.s||'').split('/audio/')[1]||''; }catch(e){}
+    mkey=mkey.replace(/\/$/,'');
+    var mdr=(window.MDUR||{})[mkey];
+    if(mdr&&mdr>0) return apply(mk.sz,mdr);
+    /* لسه ما اتقاستش: بنسيب المدة فاضية بدل رقم غلط */
+    return apply(mk.sz,null);
   }
   /* سطر رواية الملف المدمج اتشال (قرار محمد) — مفيش أي تسمية رواية تحت الزرار */
   function paintQNote(){ var el=document.getElementById('rQNote'); if(el&&el.parentNode) el.parentNode.removeChild(el); }
