@@ -5,7 +5,7 @@
   /* نصّ التلاوة (مرتل/مجود) والرواية لكل جودة، مع افتراضي حفص مرتل */
   function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function styleOf(q){return (q&&q.st)||((window.QP||{}).st)||'مرتل';}
-  function riwOf(q){return (q&&q.riw)||((window.QP||{}).riw)||'حفص عن عاصم';}
+  function riwOf(q){return (q&&q.riw)||((window.QP||{}).riw)||'';}
   function kbpsOf(q){
     var m=/\(~?\s*([\d٠-٩]+)\s*kbps\)/.exec((q&&q.label)||'');
     return m?ar(m[1]):'';
@@ -245,11 +245,11 @@
     var m=document.createElement('div'); m.className='ofmenu';
     if(single){
       var sz=(hi.total?ar(hi.total)+' '+(hi.unit||''):'');
-      var stl=styleOf(hi), rwh=riwOf(hi), rcn=(window.QP&&window.QP.reciter)||'';
+      var stl=styleOf(hi), rwh=riwOf(hi);
       var l1='تحميل المصحف كاملًا — '+sz+' — '+stl;
       var l2='رابط مباشر — '+(kbpsOf(hi)?kbpsOf(hi)+' kbps':sz)+' — '+stl;
       m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
-        +(rcn?'<div class="ofrec">القارئ: '+esc(rcn)+'</div>':'')
+        +(rwh?'<div class="ofrec">'+esc(rwh)+'</div>':'')
         +'<button class="ofopt" data-q="0" type="button">'+esc(l1)+'</button>'
         +'<button class="ofl" data-q="0" type="button">'+esc(l2)+'</button>'
         +'<div class="ofst"></div>'
@@ -288,8 +288,8 @@
         box.insertBefore(b,anchor); box.insertBefore(l,anchor);
         try{ label(b,lbl,q); }catch(e){}
       });
-      var rc=(window.QP&&window.QP.reciter)||'';
-      if(rc){ var rcEl=document.createElement('div'); rcEl.className='ofrec'; rcEl.textContent='القارئ: '+rc; box.insertBefore(rcEl,box.querySelector('h4').nextSibling); }
+      var rwTop=riwOf(hi);
+      if(rwTop){ var rcEl=document.createElement('div'); rcEl.className='ofrec'; rcEl.textContent=rwTop; box.insertBefore(rcEl,box.querySelector('h4').nextSibling); }
     })();
     m.querySelectorAll('.ofopt').forEach(function(b){
       b.addEventListener('click',function(){
