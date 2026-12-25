@@ -141,10 +141,11 @@
 /* المفضلة + التحميلات */
 .flrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #EFE8D6}
 .flrow:last-child{border-bottom:0}
-.fltile{width:38px;height:38px;border-radius:11px;background:#1F4A3A;color:#E6CD92;display:grid;place-items:center;
+.fltile{position:relative;overflow:hidden;width:38px;height:38px;border-radius:11px;background:#1F4A3A;color:#E6CD92;display:grid;place-items:center;
   font-family:AmiriB,Amiri,serif;font-size:16px;flex:0 0 auto}
 .fltile.dhikr{background:#B98C34}
 .fltile.reciter{background:#14563D;border-radius:50%}
+.fltile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .flmeta{flex:1 1 auto;min-width:0}
 .flmeta b{display:block;font-size:13px;color:#14563D;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .flmeta span{display:block;font-size:10.5px;color:#8A7C5C;margin-top:2px}
@@ -548,7 +549,8 @@
      html+='<div class="flgrp"><h4>'+names[k]+' <b>'+ar(items.length)+'</b></h4>';
      items.forEach(function(x){
        var letter=(x.t||'?').replace(/^سورة\s*/,'').replace(/^ال/,'').slice(0,1);
-       html+='<div class="flrow"><span class="fltile '+(x.k||'')+'">'+letter+'</span>'+
+       var tile=(x.k==='reciter'&&x.id)?(letter+'<img src="photos/rec/'+encodeURIComponent(x.id)+'.jpg" alt="" onerror="this.remove()">'):letter;
+       html+='<div class="flrow"><span class="fltile '+(x.k||'')+'">'+tile+'</span>'+
          '<div class="flmeta"><b>'+(x.t||'—')+'</b><span>'+(names[x.k]||'')+
          (x.ts?(' · '+dmy(new Date(x.ts))):'')+'</span></div>'+
          '<a class="flico" href="'+(x.h||'#')+'" title="افتح">↗</a>'+
