@@ -58,7 +58,8 @@
     while(n.scrollWidth>n.clientWidth+1&&fs>11&&g++<80){fs-=0.5;n.style.fontSize=fs+'px';}})();
   function paintSub(){document.getElementById('rSub').innerHTML=(m.r?'<span class="bk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 6.2A2.6 2.6 0 0 1 7.2 3.6h11.8v16.8H7.2a2.6 2.6 0 0 1-2.6-2.6z"/><path d="M4.6 17.8h14.4"/><path d="M15 3.6v6.4l-2.1-1.4-2.1 1.4V3.6"/></svg>رواية '+esc(m.rd||m.r)+(m.rt?' · '+esc(m.rt):'')+'</span><i></i>':'')+'<span>'+esc(m.t)+'</span>';}
   paintSub();
-  function paintBio(){ document.getElementById('rBio').innerHTML=(rec.b ? esc(rec.b)+' ' : 'تلاوة المصحف الكريم بصوت '+esc(rec.n)+(m.r?' برواية '+esc(m.rd||m.r)+(m.rt?' '+esc(m.rt):''):'')+' بنمط '+esc(m.t)+'. ')+'متاح على الموقع '+ar(list.length)+' سورة بصيغة <span class="lat">MP3</span> للاستماع والتحميل.'; }
+  function paintBio(){ var _b=rec.b?String(rec.b):''; _b=_b.replace(/\s*متاح على الموقع\s*[٠-٩0-9]+\s*سورة[^.]*\.?\s*$/,'');
+    document.getElementById('rBio').innerHTML=(_b? esc(_b)+' ' : 'تلاوة المصحف الكريم بصوت '+esc(rec.n)+(m.r?' برواية '+esc(m.rd||m.r)+(m.rt?' '+esc(m.rt):''):'')+' بنمط '+esc(m.t)+'. ')+'متاح على الموقع '+ar(availCount())+' سورة بصيغة <span class="lat">MP3</span> للاستماع والتحميل.'; }
   paintBio();
   /* لو سطر الرواية طويل (زي ورش من طريق الأزرق) بيلفّ سطرين ويدخل على النبذة — نزقّها لتحته */
   (function(){
@@ -1218,6 +1219,7 @@
     var d=document.getElementById('stDur');
     if(d) paintModeTotals();
     var navail=availCount();
+    try{ paintBio(); }catch(e){}
     var n=document.getElementById('stN'); if(n) n.textContent=ar(navail);
     var t=document.getElementById('rMergeTitle');
     if(t) t.textContent=(navail===114?'تحميل المصحف كاملًا — ملف MP3 واحد':'تحميل السور المتاحة — ملف MP3 واحد');
