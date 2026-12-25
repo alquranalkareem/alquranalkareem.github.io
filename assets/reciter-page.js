@@ -113,19 +113,6 @@
     try{ hasMerged=!!(window.QP&&window.QP.qualities&&window.QP.qualities.length&&window.QP.qualities[0]&&window.QP.qualities[0].rel); }catch(e){ hasMerged=false; }
     var show=(full&&hasMerged);
     if(mg) mg.style.display=show?'':'none';
-    (function(){
-      var host=mg?mg.parentNode:null;
-      var note=document.getElementById('rMergeMissing');
-      if(!show){
-        if(host&&!note){
-          note=document.createElement('div');
-          note.id='rMergeMissing';
-          note.textContent='الملف المدمج لسه مش متاح — التحميل متاح سورة سورة';
-          note.style.cssText='margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.7';
-          host.insertBefore(note,mg);
-        }
-      }else if(note&&note.parentNode){ note.parentNode.removeChild(note); }
-    })();
     /* سطر «ملف واحد متصل، بدون فواصل بين السور» يخصّ الملف الواحد الكامل فقط */
     var zi=document.querySelector('.zinfo');
     if(zi) zi.style.display=show?'block':'none';
@@ -1699,4 +1686,34 @@
   window.addEventListener('resize',place);
   window.addEventListener('load',place);
   requestAnimationFrame(frame);
+})();
+
+/* ===== حالة زر الملف المدمج (نهائي) =====
+   فيه ملف مدمج منشور: مفيش أي نص، والزر شغال.
+   مفيش ملف: الزر مخفي ونص «غير متاح الآن» تحت مكان الزر. */
+(function(){
+  function hasMerged(){
+    try{
+      var q=window.QP&&window.QP.qualities;
+      return !!(q&&q.length&&(q[0].rel||q[0].parts));
+    }catch(e){ return false; }
+  }
+  function apply(){
+    var btn=document.getElementById('rMerge');
+    var old=document.getElementById('rMergeMissing');
+    if(old&&old.parentNode) old.parentNode.removeChild(old);
+    if(!btn) return;
+    if(hasMerged()) return;
+    btn.style.display='none';
+    var host=btn.parentNode;
+    if(!host) return;
+    var note=document.createElement('div');
+    note.id='rMergeMissing';
+    note.textContent='غير متاح الآن';
+    note.style.cssText='margin:8px 0;font-size:14px;line-height:1.7;opacity:.85';
+    host.insertBefore(note,btn.nextSibling);
+  }
+  if(document.readyState==='complete') apply();
+  else window.addEventListener('load',apply);
+  setTimeout(apply,2500);
 })();
