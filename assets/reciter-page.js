@@ -108,7 +108,24 @@
   function syncMergeVis(){
     var mg=document.getElementById('rMerge');
     var full=(list.length===114);
-    if(mg) mg.style.display=full?'':'none';
+    /* الزر يظهر فقط لو فيه ملف مدمج منشور فعلًا مربوط بالصفحة (window.QP) */
+    var hasMerged=false;
+    try{ hasMerged=!!(window.QP&&window.QP.qualities&&window.QP.qualities.length&&window.QP.qualities[0]&&window.QP.qualities[0].rel); }catch(e){ hasMerged=false; }
+    var show=(full&&hasMerged);
+    if(mg) mg.style.display=show?'':'none';
+    (function(){
+      var host=mg?mg.parentNode:null;
+      var note=document.getElementById('rMergeMissing');
+      if(!show){
+        if(host&&!note){
+          note=document.createElement('div');
+          note.id='rMergeMissing';
+          note.textContent='الملف المدمج لسه مش متاح — التحميل متاح سورة سورة';
+          note.style.cssText='margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.7';
+          host.insertBefore(note,mg);
+        }
+      }else if(note&&note.parentNode){ note.parentNode.removeChild(note); }
+    })();
     /* سطر «ملف واحد متصل، بدون فواصل بين السور» يخصّ الملف الواحد الكامل فقط */
     var zi=document.querySelector('.zinfo');
     if(zi) zi.style.display=full?'block':'none';
