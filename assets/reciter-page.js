@@ -317,6 +317,18 @@
     b.className = n? 'pbtn g' : 'pbtn';
     b.textContent = n? ('تحميل السور المختارة ('+ar(n)+')') : 'تحميل السور المختارة';
   }
+  function missOf(){
+    var k='';
+    try{ k=String(m&&m.s||'').split('/audio/')[1]||''; }catch(e){ k=''; }
+    k=k.replace(/\/$/,'');
+    var arr=(window.MMISS||{})[k];
+    return arr||[];
+  }
+  function availCount(){
+    var miss=missOf(), c=0;
+    for(var i=0;i<list.length;i++){ if(miss.indexOf(list[i])<0) c++; }
+    return c;
+  }
   function filtered(){
     var t=toEn(q).trim(); if(!t) return list;
     var num=/^\d+$/.test(t)?+t:null, nq=norm(t);
@@ -326,9 +338,18 @@
     var rows=filtered(), per=showAllRows?rows.length:PER;
     var pages=Math.max(1,Math.ceil(rows.length/per));
     if(page>pages) page=pages;
-    var slice=rows.slice((page-1)*per,page*per), h='';
+    var slice=rows.slice((page-1)*per,page*per), h='', miss=missOf();
     slice.forEach(function(n){
       var s=sInfo(n), on=(n===cur);
+      if(miss.indexOf(n)>=0){
+        h+='<tr class="missrow" data-n="'+n+'">'
+          +'<td></td>'
+          +'<td><span class="rnum">'+ar(n)+'</span></td>'
+          +'<td><b>'+esc(s[0])+'</b><span class="miss">غير متاح عند هذا القارئ</span></td>'
+          +'<td class="ktype"><span class="pillx'+(s[1]==='مدنية'?' d':'')+'">'+esc(s[1])+'</span></td>'
+          +'<td colspan="3" style="color:#9a8b66">—</td></tr>';
+        return;
+      }
       h+='<tr class="'+(on?'on':'')+'" data-n="'+n+'">'
         +'<td><input type="checkbox" class="rcb" data-n="'+n+'" aria-label="تحديد سورة '+esc(s[0])+'"></td>'
         +'<td><span class="rnum'+(on?' on':'')+'">'+ar(n)+'</span></td>'
@@ -1200,10 +1221,11 @@
 
     var d=document.getElementById('stDur');
     if(d) paintModeTotals();
-    var n=document.getElementById('stN'); if(n) n.textContent=ar(list.length);
+    var navail=availCount();
+    var n=document.getElementById('stN'); if(n) n.textContent=ar(navail);
     var t=document.getElementById('rMergeTitle');
-    if(t) t.textContent=(list.length===114?'تحميل المصحف كاملًا — ملف MP3 واحد':'تحميل السور المتاحة — ملف MP3 واحد');
-    var nl=document.getElementById('stNLbl'); if(nl) nl.textContent=(list.length===114?'سورة كاملة':'سورة متاحة');
+    if(t) t.textContent=(navail===114?'تحميل المصحف كاملًا — ملف MP3 واحد':'تحميل السور المتاحة — ملف MP3 واحد');
+    var nl=document.getElementById('stNLbl'); if(nl) nl.textContent=(navail===114?'سورة كاملة':'سورة متاحة');
     if(typeof tidyStats==='function') tidyStats();
   }
   function stripTags(u8){
