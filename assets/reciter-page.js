@@ -98,6 +98,8 @@
    if(PH[id]){ _im.src=PH[id]; }
    else { _im.src=COVER; if(_bx) _bx.className='rphoto plain'; }})();
   document.getElementById('stN').textContent=ar(availCount());
+  (function(){var av=availCount();if(av===114)return;var b=document.getElementById('rBio');
+   if(b&&b.innerHTML.indexOf('١١٤')>=0){b.innerHTML=b.innerHTML.replace(/١١٤(\s*)سورة/,ar(av)+'$1سورة');}})();
   (function(){var full=availCount()===114;
    var lb=document.getElementById('stNLbl'); if(lb) lb.textContent=full?'سورة كاملة':'سورة متاحة';
    var zt=document.getElementById('rMergeTitle'); if(zt&&!full) zt.textContent='تحميل السور المتاحة — ملف MP3 واحد';
@@ -1244,7 +1246,8 @@
   function paintMergeNote(){
     var n=document.getElementById('rMergeNote');
     if(!n) return;
-    n.textContent = m.sz ? (fmtSize(m.sz)+' · '+ar(list.length)+' سورة') : (ar(list.length)+' سورة');
+    var av=availCount();
+    n.textContent = m.sz ? (fmtSize(m.sz)+' · '+ar(av)+' سورة') : (ar(av)+' سورة');
   }
   /* ===== تحميل المصحف كاملًا في ملف MP3 واحد =====
      مجموع السور ~١٫٧ ج.ب — أكبر من إن تاب المتصفح يشيله في الذاكرة. الطريقة القديمة
