@@ -128,7 +128,7 @@
     })();
     /* سطر «ملف واحد متصل، بدون فواصل بين السور» يخصّ الملف الواحد الكامل فقط */
     var zi=document.querySelector('.zinfo');
-    if(zi) zi.style.display=full?'block':'none';
+    if(zi) zi.style.display=show?'block':'none';
   }
 
   /* الأرقام الحقيقية للكارت: مجموع أحجام الملفات ومجموع مدتها (الحجم × ٨ ÷ البِت ريت المقروء من الملف) */
