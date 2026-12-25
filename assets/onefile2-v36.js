@@ -8,11 +8,11 @@
   function riwOf(q){return (q&&q.riw)||((window.QP||{}).riw)||'حفص عن عاصم';}
   function kbpsOf(q){
     var m=/\(~?\s*([\d٠-٩]+)\s*kbps\)/.exec((q&&q.label)||'');
-    return m?ar(m[2]):'';
+    return m?ar(m[1]):'';
   }
   function twoLines(el,main,riw){
     if(!el) return;
-    el.innerHTML=esc(main)+(riw?'<br><span class="ofrw">'+esc(riw)+'</span>':'');
+    el.textContent=main;
   }
   function totalBytes(q){
     var t=parseFloat(String(q.total).replace(/[^\d.]/g,''))||0;
@@ -250,8 +250,8 @@
       var l2='رابط مباشر — '+(kbpsOf(hi)?kbpsOf(hi)+' kbps':sz)+' — '+stl;
       m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
         +(rcn?'<div class="ofrec">القارئ: '+esc(rcn)+'</div>':'')
-        +'<button class="ofopt" data-q="0" type="button">'+esc(l1)+'<br><span class="ofrw">'+esc(rwh)+'</span></button>'
-        +'<button class="ofl" data-q="0" type="button">'+esc(l2)+'<br><span class="ofrw">'+esc(rwh)+'</span></button>'
+        +'<button class="ofopt" data-q="0" type="button">'+esc(l1)+'</button>'
+        +'<button class="ofl" data-q="0" type="button">'+esc(l2)+'</button>'
         +'<div class="ofst"></div>'
         +'<button class="ofx">إلغاء</button></div>';
       document.body.appendChild(m);
