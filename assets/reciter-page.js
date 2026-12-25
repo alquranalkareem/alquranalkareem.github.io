@@ -327,6 +327,13 @@
     var arr=(window.MMISS||{})[k];
     return arr||[];
   }
+  function availOf(mm){ /* العدد الحقيقي لمصحف أي قارئ: ناقص السور اللي مش بترجع له على المصدر */
+    var k=''; try{ k=String(mm&&mm.s||'').split('/audio/')[1]||''; }catch(e){ k=''; }
+    k=k.replace(/\/$/,'');
+    var miss=(window.MMISS||{})[k]||[], L=decode(mm&&mm.c||''), c=0;
+    for(var i=0;i<L.length;i++){ if(miss.indexOf(L[i])<0) c++; }
+    return c;
+  }
   function availCount(){
     var miss=missOf(), c=0;
     for(var i=0;i<list.length;i++){ if(miss.indexOf(list[i])<0) c++; }
@@ -1632,7 +1639,7 @@
       h+='<div class="rother">'
         +'<a class="ring'+(PH[o]?'':' mush')+'" href="reciter-'+o+'.html"><div class="ph">'+(PH[o]?'<img src="'+PH[o]+'" alt="" onerror="this.onerror=null;this.src=\''+MUSH_IMG+'\'" loading="lazy" decoding="async">':'<img src="'+MUSH_IMG+'" alt="" loading="lazy" decoding="async">')+'</div></a>'
         +'<div style="min-width:0"><a href="reciter-'+o+'.html" style="text-decoration:none"><b>'+esc(r2.n)+'</b></a>'
-        +(mm.t?'<span>'+esc(mm.t)+'</span>':'')+'<span class="sc">'+ar(decode(mm.c).length)+' سورة</span></div>'
+        +(mm.t?'<span>'+esc(mm.t)+'</span>':'')+'<span class="sc">'+ar(availOf(mm))+' سورة</span></div>'
         +'<button class="pl" data-other="'+o+'" aria-label="تشغيل"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M8 5.4v13.2L19 12z" fill="currentColor"/></svg></button></div>';
     });
     box.innerHTML='<div class="rtrack" id="rtrack">'+h+'</div>';
