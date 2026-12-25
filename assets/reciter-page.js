@@ -332,9 +332,12 @@
     return c;
   }
   function filtered(){
-    var t=toEn(q).trim(); if(!t) return list;
+    /* السور اللي مش متاحة عند القارئ مش بتظهر في الجدول خالص */
+    var miss=missOf();
+    var avail=list.filter(function(n){ return miss.indexOf(n)<0; });
+    var t=toEn(q).trim(); if(!t) return avail;
     var num=/^\d+$/.test(t)?+t:null, nq=norm(t);
-    return list.filter(function(n){ var s=sInfo(n); return n===num || norm(s[0]).indexOf(nq)>=0; });
+    return avail.filter(function(n){ var s=sInfo(n); return n===num || norm(s[0]).indexOf(nq)>=0; });
   }
   function render(){
     var rows=filtered(), per=showAllRows?rows.length:PER;
@@ -343,15 +346,6 @@
     var slice=rows.slice((page-1)*per,page*per), h='', miss=missOf();
     slice.forEach(function(n){
       var s=sInfo(n), on=(n===cur);
-      if(miss.indexOf(n)>=0){
-        h+='<tr class="missrow" data-n="'+n+'">'
-          +'<td></td>'
-          +'<td><span class="rnum">'+ar(n)+'</span></td>'
-          +'<td><b>'+esc(s[0])+'</b><span class="miss">غير متاح عند هذا القارئ</span></td>'
-          +'<td class="ktype"><span class="pillx'+(s[1]==='مدنية'?' d':'')+'">'+esc(s[1])+'</span></td>'
-          +'<td colspan="3" style="color:#9a8b66">—</td></tr>';
-        return;
-      }
       h+='<tr class="'+(on?'on':'')+'" data-n="'+n+'">'
         +'<td><input type="checkbox" class="rcb" data-n="'+n+'" aria-label="تحديد سورة '+esc(s[0])+'"></td>'
         +'<td><span class="rnum'+(on?' on':'')+'">'+ar(n)+'</span></td>'
