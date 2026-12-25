@@ -256,7 +256,7 @@
     if(single){
       var sz=(hi.total?ar(hi.total)+' '+(hi.unit||''):'');
       var stl=styleOf(hi), rwh=riwOf(hi);
-      var l1=((hi&&hi.label)?hi.label:'تحميل المصحف كاملًا')+' — '+stl+' — '+sz;
+      var l1='تحميل المصحف كاملًا — '+(kbpsOf(hi)?kbpsOf(hi)+' kbps — ':'')+stl+' — '+sz;
       var l2='رابط مباشر — '+(kbpsOf(hi)?kbpsOf(hi)+' kbps':sz)+' — '+stl;
       m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
         +(rwh?'<div class="ofrec">'+esc(rwh)+'</div>':'')
