@@ -1749,6 +1749,7 @@
     host.insertBefore(note,btn.nextSibling);
   }
   if(document.readyState==='complete') apply();
-  else window.addEventListener('load',apply);
+  else { document.addEventListener('DOMContentLoaded',apply); window.addEventListener('load',apply); }
+  setTimeout(apply,300);
   setTimeout(apply,2500);
 })();
