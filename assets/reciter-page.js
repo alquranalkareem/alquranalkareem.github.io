@@ -200,6 +200,16 @@
       if(typeof tidyStats==='function') tidyStats();
     }
     if(!mk.sz){
+      /* الأرقام المحفوظة في rec-dur.js (الحجم الحقيقي + مجموع مدد السور) أولى من أي قياس حيّ */
+      var BK=(window.REC_DUR||{})[id];
+      if(BK&&BK.b&&(rec.m.length===1||k===0)){
+        if(szEl) szEl.textContent=fmtTotSize(BK.b);
+        if(dEl&&BK.d) dEl.textContent=fmtTotDur(BK.d);
+        if(BK.d) DUR0=BK.d;
+        if(typeof paintMergeNote==='function') paintMergeNote();
+        if(typeof tidyStats==='function') tidyStats();
+        return;
+      }
       /* مفيش مجموع محفوظ للرواية دي: بنجمعه من أحجام السور نفسها */
       var l3=decode(mk.c), total=0, i=0, live=0, fails=0;
       function one(){
