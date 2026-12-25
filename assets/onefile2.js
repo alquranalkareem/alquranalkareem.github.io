@@ -46,7 +46,8 @@
   var KNOWN={'عبد الباسط عبد الصمد':2678869882,'محمد صديق المنشاوي':1655911362,'محمود خليل الحصري':2446637764,'عبدالرحمن السديس':1806129927,'ماهر المعيقلي':1207547983,'سعد الغامدي':2851784960};
   function linkText(q,sz){
     var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
-    return 'رابط مباشر — '+(q.br===top?'جودة عالية':'جودة أقل')+(sz?' '+fmtSize(sz):'');
+    var lbl=(q&&q.label)?q.label:(q.br===top?'جودة عالية':'جودة أقل');
+    return 'رابط مباشر — '+lbl+(sz?' '+fmtSize(sz):'');
   }
   function label(btn,lbl,q){
     var exact=false;
@@ -264,6 +265,7 @@
         l.className='ofl'; l.type='button'; l.setAttribute('data-q',String(i));
         l.textContent='رابط مباشر — '+lbl;
         box.insertBefore(b,anchor); box.insertBefore(l,anchor);
+        try{ label(b,lbl,q); }catch(e){}
       });
     })();
     m.querySelectorAll('.ofopt').forEach(function(b){
