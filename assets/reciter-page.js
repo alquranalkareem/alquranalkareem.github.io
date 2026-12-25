@@ -1715,6 +1715,8 @@
     if(!btn) return;
     if(hasMerged()) return;
     btn.style.display='none';
+    /* سور ناقصة (أقل من ١١٤): مفيش زر ومفيش نص خالص */
+    if(!(list&&list.length===114)) return;
     var host=btn.parentNode;
     if(!host) return;
     var note=document.createElement('div');
