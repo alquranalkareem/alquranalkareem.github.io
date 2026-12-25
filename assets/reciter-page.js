@@ -128,6 +128,8 @@
       }
     } else if(nm&&nm.parentNode){ nm.parentNode.removeChild(nm); }
   }
+  /* الحالة النهائية بتتحسب تاني بعد ما window.QP وعدد السور يكونوا اتقروا */
+  try{ window.__syncMergeVis=syncMergeVis; }catch(e){}
 
   /* الأرقام الحقيقية للكارت: مجموع أحجام الملفات ومجموع مدتها (الحجم × ٨ ÷ البِت ريت المقروء من الملف) */
   function fmtTotDur(sec){
@@ -1731,6 +1733,7 @@
     }catch(e){ return false; }
   }
   function apply(){
+    try{ if(window.__syncMergeVis){ window.__syncMergeVis(); return; } }catch(e){}
     var btn=document.getElementById('rMerge');
     if(!btn) return;
     if(hasMerged()) return;
