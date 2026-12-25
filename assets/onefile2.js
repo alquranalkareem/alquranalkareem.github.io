@@ -247,21 +247,30 @@
       return;
     }
     m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
-      +'<button class="ofopt" data-q="0" title="'+ar(hi.br)+' كيلوبت">جودة عالية</button>'
-      +'<button class="ofl" data-q="0" type="button">رابط مباشر — جودة عالية</button>'
-      +'<button class="ofopt" data-q="1" title="'+ar(lo.br)+' كيلوبت">جودة أقل</button>'
-      +'<button class="ofl" data-q="1" type="button">رابط مباشر — جودة أقل</button>'
       +'<div class="ofst"></div>'
       +'<button class="ofx">إلغاء</button></div>';
     document.body.appendChild(m);
     var st=m.querySelector('.ofst');
-    var hiBtn=m.querySelector('.ofopt[data-q="0"]'), loBtn=m.querySelector('.ofopt[data-q="1"]');
-    var hiLbl=hiBtn.textContent, loLbl=loBtn.textContent;
-    label(hiBtn,hiLbl,hi); label(loBtn,loLbl,lo);
+    /* كل جودة لها زرّين (تحميل + رابط مباشر) بنصّ ليبلها، عشان الصفحات بثلاث جودات تبان واضحة */
+    (function(){
+      var box=m.querySelector('.ofbox'), anchor=m.querySelector('.ofst');
+      window.QP.qualities.forEach(function(q,i){
+        var lbl=(q&&q.label)?q.label:('جودة '+ar(i+1));
+        var b=document.createElement('button');
+        b.className='ofopt'; b.type='button'; b.setAttribute('data-q',String(i));
+        b.title=(q&&q.br)?(ar(q.br)+' كيلوبت'):'';
+        b.textContent=lbl;
+        var l=document.createElement('button');
+        l.className='ofl'; l.type='button'; l.setAttribute('data-q',String(i));
+        l.textContent='رابط مباشر — '+lbl;
+        box.insertBefore(b,anchor); box.insertBefore(l,anchor);
+      });
+    })();
     m.querySelectorAll('.ofopt').forEach(function(b){
       b.addEventListener('click',function(){
         m.querySelectorAll('.ofopt').forEach(function(x){x.disabled=true;});
-        var q=b.getAttribute('data-q')==='1'?lo:hi;
+        var qi=parseInt(b.getAttribute('data-q'),10)||0;
+        var q=window.QP.qualities[qi]||hi;
         var mu=mergedUrl(q);
         var rel=(q&&q.rel)?q.rel:((q===lo)?relFor():relHiFor(q));
         if(rel){
@@ -296,8 +305,9 @@
     });
     m.querySelectorAll('.ofl').forEach(function(b){
       b.addEventListener('click',function(){
-        var q=b.getAttribute('data-q')==='1'?lo:hi;
-        var u=relHiFor(q)||((q===lo)?(relFor()||mergedUrl(lo)):mergedUrl(hi));
+        var qi2=parseInt(b.getAttribute('data-q'),10)||0;
+        var q=window.QP.qualities[qi2]||hi;
+        var u=(q&&q.rel)?q.rel:(relHiFor(q)||mergedUrl(q));
         if(!u){ st.textContent='الرابط المباشر لسه مش جاهز.'; return; }
         st.textContent='التحميل بدأ في التنزيلات.';
         location.href=u;
