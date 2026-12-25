@@ -1222,6 +1222,13 @@
   })();
 
   function syncStats(){
+    /* خلية «حجم المصحف» مالهاش معنى لو مفيش ملف مدمج منشور (اتشال أو مش موجود) */
+    try{
+      var hasRel=false, qs=(window.QP&&window.QP.qualities)||[];
+      for(var qi=0;qi<qs.length;qi++){ if(qs[qi].rel){ hasRel=true; break; } }
+      var szEl=document.getElementById('stSize');
+      if(szEl&&szEl.parentElement){ szEl.parentElement.style.display = hasRel?'':'none'; }
+    }catch(e){}
 
     var d=document.getElementById('stDur');
     if(d) paintModeTotals();
