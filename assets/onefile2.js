@@ -2,6 +2,18 @@
 (function(){
   function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
   function fmtSize(b){return ar(Math.round(b/1048576))+' م.ب';}
+  /* نصّ التلاوة (مرتل/مجود) والرواية لكل جودة، مع افتراضي حفص مرتل */
+  function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function styleOf(q){return (q&&q.st)||((window.QP||{}).st)||'مرتل';}
+  function riwOf(q){return (q&&q.riw)||((window.QP||{}).riw)||'';}
+  function kbpsOf(q){
+    var m=/\(~?\s*([\d٠-٩]+)\s*kbps\)/.exec((q&&q.label)||'');
+    return m?ar(m[1]):'';
+  }
+  function twoLines(el,main,riw){
+    if(!el) return;
+    el.textContent=main;
+  }
   function totalBytes(q){
     var t=parseFloat(String(q.total).replace(/[^\d.]/g,''))||0;
     return (q.unit&&q.unit.indexOf('م.ب')>=0)? t*1048576 : t*1e9;
@@ -47,31 +59,32 @@
   function linkText(q,sz){
     var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
     var lbl=(q&&q.label)?q.label:(q.br===top?'جودة عالية':'جودة أقل');
-    return 'رابط مباشر — '+lbl+(sz?' '+fmtSize(sz):'');
+    var kb=kbpsOf(q);
+    return 'رابط مباشر — '+(kb?kb+' kbps':lbl)+' — '+styleOf(q);
   }
   function label(btn,lbl,q){
-    var exact=false;
+    var exact=false, rw=riwOf(q);
     var lnk=document.querySelector('.ofl[data-q="'+(btn.getAttribute('data-q'))+'"]');
     var top=((window.QP&&window.QP.qualities&&window.QP.qualities[0])||{}).br;
     if(q.br!==top){
       var rs=(typeof q.bytes==='number'&&q.bytes>0)?q.bytes:relSize();
-      if(rs>0){ setLink(rs); btn.textContent=lbl+' \u2014 '+fmtSize(rs); return; }
+      if(rs>0){ setLink(rs); twoLines(btn,lbl+' \u2014 '+fmtSize(rs),rw); return; }
     }
     function setLink(sz){
       if(sz>0){ window.__sz=window.__sz||{}; window.__sz[q.br]=sz; }
-      if(lnk) lnk.textContent=linkText(q,sz||0);
+      if(lnk) twoLines(lnk,linkText(q,sz||0),rw);
     }
-    if(typeof q.bytes==='number'&&q.bytes>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(q.bytes); setLink(q.bytes); }
+    if(typeof q.bytes==='number'&&q.bytes>0){ exact=true; twoLines(btn,lbl+' \u2014 '+fmtSize(q.bytes),rw); setLink(q.bytes); }
     else { setLink(0); }
     var m=q.bytes?null:mergedUrl(q);
     if(m){
       headSize(m,12000).then(function(n){
-        if(n>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n); setLink(n); }
-        else headSize(m,12000).then(function(n2){ if(n2>0){ exact=true; btn.textContent=lbl+' \u2014 '+fmtSize(n2); setLink(n2); } });
+        if(n>0){ exact=true; twoLines(btn,lbl+' \u2014 '+fmtSize(n),rw); setLink(n); }
+        else headSize(m,12000).then(function(n2){ if(n2>0){ exact=true; twoLines(btn,lbl+' \u2014 '+fmtSize(n2),rw); setLink(n2); } });
       });
     }
     if(!(typeof q.bytes==='number'&&q.bytes>0)) sumParts(q.parts.map(function(p){return p.url;})).then(function(t){
-      if(t>0 && !exact){ btn.textContent=lbl+' \u2014 '+fmtSize(t); setLink(t); }
+      if(t>0 && !exact){ twoLines(btn,lbl+' \u2014 '+fmtSize(t),rw); setLink(t); }
     });
   }
   function mergedUrl(q){
@@ -142,6 +155,9 @@
       +'.ofl:hover{border-color:#c9a94f;background:#fffdf3}'
       +'.ofx{display:block;width:100%;margin-top:4px;padding:8px;border:0;background:transparent;color:#6b7a6f;font:inherit;cursor:pointer}'
       +'.ofst{font-size:12.5px;color:#4d5f54;margin-top:6px;line-height:1.7;text-align:center}'
+      +'.ofopt,.ofl{white-space:normal;line-height:1.45}'
+      +'.ofrw{display:block;font-size:12px;font-weight:400;color:#5b6f62;margin-top:3px}'
+      +'.ofrec{font-size:13px;color:#1d4d3b;font-weight:700;text-align:center;margin:0 0 8px}'
       +'.ofbar{height:6px;background:#eee6d0;border-radius:99px;overflow:hidden;margin-top:6px}.ofbar i{display:block;height:100%;background:#c9a94f;width:0}';
     document.head.appendChild(s);
   }
@@ -229,9 +245,13 @@
     var m=document.createElement('div'); m.className='ofmenu';
     if(single){
       var sz=(hi.total?ar(hi.total)+' '+(hi.unit||''):'');
+      var stl=styleOf(hi), rwh=riwOf(hi);
+      var l1='تحميل المصحف كاملًا — '+sz+' — '+stl;
+      var l2='رابط مباشر — '+(kbpsOf(hi)?kbpsOf(hi)+' kbps':sz)+' — '+stl;
       m.innerHTML='<div class="ofbox"><h4>تحميل المصحف كاملًا في ملف MP3 واحد</h4>'
-        +'<button class="ofopt" data-q="0" type="button">تحميل المصحف كاملًا — '+sz+'</button>'
-        +'<button class="ofl" data-q="0" type="button">رابط مباشر — '+sz+'</button>'
+        +(rwh?'<div class="ofrec">'+esc(rwh)+'</div>':'')
+        +'<button class="ofopt" data-q="0" type="button">'+esc(l1)+'</button>'
+        +'<button class="ofl" data-q="0" type="button">'+esc(l2)+'</button>'
         +'<div class="ofst"></div>'
         +'<button class="ofx">إلغاء</button></div>';
       document.body.appendChild(m);
@@ -256,17 +276,20 @@
     (function(){
       var box=m.querySelector('.ofbox'), anchor=m.querySelector('.ofst');
       window.QP.qualities.forEach(function(q,i){
-        var lbl=(q&&q.label)?q.label:('جودة '+ar(i+1));
+        var lbl=((q&&q.label)?q.label:('جودة '+ar(i+1)))+' — '+styleOf(q);
+        var rw=riwOf(q);
         var b=document.createElement('button');
         b.className='ofopt'; b.type='button'; b.setAttribute('data-q',String(i));
         b.title=(q&&q.br)?(ar(q.br)+' كيلوبت'):'';
-        b.textContent=lbl;
+        twoLines(b,lbl,rw);
         var l=document.createElement('button');
         l.className='ofl'; l.type='button'; l.setAttribute('data-q',String(i));
-        l.textContent='رابط مباشر — '+lbl;
+        twoLines(l,'رابط مباشر — '+lbl,rw);
         box.insertBefore(b,anchor); box.insertBefore(l,anchor);
         try{ label(b,lbl,q); }catch(e){}
       });
+      var rwTop=riwOf(hi);
+      if(rwTop){ var rcEl=document.createElement('div'); rcEl.className='ofrec'; rcEl.textContent=rwTop; box.insertBefore(rcEl,box.querySelector('h4').nextSibling); }
     })();
     m.querySelectorAll('.ofopt').forEach(function(b){
       b.addEventListener('click',function(){
