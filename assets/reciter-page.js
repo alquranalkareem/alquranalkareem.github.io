@@ -113,7 +113,7 @@
     var full=(list.length===114);
     /* الزر يظهر فقط لو فيه ملف مدمج منشور فعلًا مربوط بالصفحة (window.QP) */
     var hasMerged=false;
-    try{ hasMerged=!!(window.QP&&window.QP.qualities&&window.QP.qualities.length&&window.QP.qualities[0]&&window.QP.qualities[0].rel); }catch(e){ hasMerged=false; }
+    try{ var q0=window.QP&&window.QP.qualities&&window.QP.qualities[0]; hasMerged=!!(q0&&(q0.rel||q0.rel_off||(q0.parts&&q0.parts.length&&q0.parts[0]&&q0.parts[0].url))); }catch(e){ hasMerged=false; }
     var show=(full&&hasMerged);
     if(mg) mg.style.display=show?'':'none';
     /* سطر «ملف واحد متصل، بدون فواصل بين السور» يخصّ الملف الواحد الكامل فقط */
