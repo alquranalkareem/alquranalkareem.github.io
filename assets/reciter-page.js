@@ -325,6 +325,7 @@
     b.textContent = n? ('تحميل السور المختارة ('+ar(n)+')') : 'تحميل السور المختارة';
   }
   function missOf(){
+    try{ if(window.QP&&Array.isArray(window.QP.miss)) return window.QP.miss; }catch(e){}
     var k='';
     try{ k=String(m&&m.s||'').split('/audio/')[1]||''; }catch(e){ k=''; }
     k=k.replace(/\/$/,'');
